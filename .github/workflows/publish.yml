@@ -1,14 +1,20 @@
 name: Publish
 
-# Push a tag matching package.json, e.g. `npm version patch && git push --follow-tags`.
+# Bump "version" in package.json on main (e.g. in a PR) to release it.
+# Skips versions npm already has, so other package.json changes and re-runs are safe.
 # Uses npm trusted publishing (OIDC): no NPM_TOKEN secret, provenance is automatic.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [package.json, .github/workflows/publish.yml]
 
 permissions:
-  contents: write # create the GitHub release
+  contents: write # create the GitHub release and its tag
   id-token: write # npm trusted publishing
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -19,10 +25,21 @@ jobs:
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
-      - name: Check tag matches package.json version
-        run: test "${GITHUB_REF_NAME}" = "v$(node -p 'require("./package.json").version')"
-      - run: npm ci
-      - run: npm publish # prepublishOnly runs `npm run check`
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+      - name: Check if npm has this version
+        id: version
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "pi-binder@$version" version >/dev/null 2>&1; then
+            echo "npm already has $version: nothing to publish"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.new
+        run: npm ci
+      - if: steps.version.outputs.new
+        run: npm publish # prepublishOnly runs `npm run check`
+      - if: steps.version.outputs.new
+        run: gh release create "v${{ steps.version.outputs.version }}" --target "$GITHUB_SHA" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
