@@ -1,0 +1,1039 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Artifacts tab > lists artifacts with caption, size and owning event, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│▌   ❏ test-output.txt · Full test log         Check: npm test · step 2  120 B │
+│    ❏ diff-view.png · Plan edits diff      Deviation: Pi's diff helper…  70 B │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space first lines · e editor · o open · r reveal · y copy path   │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Artifacts tab > lists artifacts with caption, size and owning event, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│▌   ❏ test-output.txt · Full test log                                                 Check: npm test · step 2  120 B │
+│    ❏ diff-view.png · Plan edits diff                                              Deviation: Pi's diff helper…  70 B │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space first lines · e editor · o open · r reveal · y copy path                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Artifacts tab > opens a text artifact to its first lines and an image to a text line without image support, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│    ❏ test-output.txt · Full test log                                         │
+│  │ 120 B                                                                     │
+│  │ artifacts/aaaaaaaaaaaa-test-output.txt                                    │
+│  │ test line 1                                                               │
+│  │ test line 2                                                               │
+│  │ test line 3                                                               │
+│  │ test line 4                                                               │
+│  │ test line 5                                                               │
+│  │ test line 6                                                               │
+│  │ test line 7                                                               │
+│  │ test line 8                                                               │
+│  │ test line 9                                                               │
+│  │ test line 10                                                              │
+│  │ ▸ 10 more lines                                                           │
+│  │ 10:00                                                                     │
+│  │ → Check: npm test · step 2                                                │
+│▌   ❏ diff-view.png · Plan edits diff                                         │
+│  │ 70 B                                                                      │
+│  │ artifacts/bbbbbbbbbbbb-diff-view.png                                      │
+│  │ [Image: bbbbbbbbbbbb-diff-view.png [image/png] 1x1]                       │
+│  │ 10:20                                                                     │
+│  │ → Deviation: Pi's diff helpers instead of jsdiff                          │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space collapse · o open · r reveal · y copy path                 │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Artifacts tab > opens a text artifact to its first lines and an image to a text line without image support, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│    ❏ test-output.txt · Full test log                                                                                 │
+│  │ 120 B                                                                                                             │
+│  │ artifacts/aaaaaaaaaaaa-test-output.txt                                                                            │
+│  │ test line 1                                                                                                       │
+│  │ test line 2                                                                                                       │
+│  │ test line 3                                                                                                       │
+│  │ test line 4                                                                                                       │
+│  │ test line 5                                                                                                       │
+│  │ test line 6                                                                                                       │
+│  │ test line 7                                                                                                       │
+│  │ test line 8                                                                                                       │
+│  │ test line 9                                                                                                       │
+│  │ test line 10                                                                                                      │
+│  │ ▸ 10 more lines                                                                                                   │
+│  │ 10:00                                                                                                             │
+│  │ → Check: npm test · step 2                                                                                        │
+│▌   ❏ diff-view.png · Plan edits diff                                                                                 │
+│  │ 70 B                                                                                                              │
+│  │ artifacts/bbbbbbbbbbbb-diff-view.png                                                                              │
+│  │ [Image: bbbbbbbbbbbb-diff-view.png [image/png] 1x1]                                                               │
+│  │ 10:20                                                                                                             │
+│  │ → Deviation: Pi's diff helpers instead of jsdiff                                                                  │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space collapse · o open · r reveal · y copy path                                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Findings tab > shows all findings with comments grouped by thread and an open finding's thread, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ▸ ⚑ Finding: Hook runs twice                              reviewer  P2 open │
+│▌ ▾ ⚑ Finding: Copy drops blocked notes                                       │
+│  │ A blocked step loses its note when it is copied.                          │
+│  │ 10:05 · reviewer · P1 · blocked · head 9f8e7d6                            │
+│  │ → src/plan.ts:312                                                         │
+│  │ → step 2 Copy plan                                                        │
+│  │ ▸ ↩ Reply: Which notes exactly?                                      User │
+│  │ ▸ ⊘ Blocked                                                               │
+│  ▸ ⚑ Finding: Unused import                           reviewer  P4 cancelled │
+│  ▾ ✉ Comments: Why not a lock file?                                          │
+│  │ ▸ ✉ Comment: Why not a lock file?                    alice (gh)  resolved │
+│  │   ✉ Comment: O_EXCL is not safe on NFS                     bob (gh)  open │
+│    ✉ Comment: Typo in the README                            alice (gh)  open │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space collapse · e editor · l binders                            │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Findings tab > shows all findings with comments grouped by thread and an open finding's thread, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  ▸ ⚑ Finding: Hook runs twice                                                                      reviewer  P2 open │
+│▌ ▾ ⚑ Finding: Copy drops blocked notes                                                                               │
+│  │ A blocked step loses its note when it is copied.                                                                  │
+│  │ 10:05 · reviewer · P1 · blocked · head 9f8e7d6                                                                    │
+│  │ → src/plan.ts:312                                                                                                 │
+│  │ → step 2 Copy plan                                                                                                │
+│  │ ▸ ↩ Reply: Which notes exactly?                                                                              User │
+│  │ ▸ ⊘ Blocked                                                                                                       │
+│  ▸ ⚑ Finding: Unused import                                                                   reviewer  P4 cancelled │
+│  ▾ ✉ Comments: Why not a lock file?                                                                                  │
+│  │ ▸ ✉ Comment: Why not a lock file?                                                            alice (gh)  resolved │
+│  │   ✉ Comment: O_EXCL is not safe on NFS                                                             bob (gh)  open │
+│    ✉ Comment: Typo in the README                                                                    alice (gh)  open │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space collapse · e editor · l binders                                                                    │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Findings tab > shows open and blocked findings by default, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Filter: state open + blocked · 4 of 5 shown                                 │
+│▌ ▸ ⚑ Finding: Hook runs twice                              reviewer  P2 open │
+│  ▸ ⚑ Finding: Copy drops blocked notes                  reviewer  P1 blocked │
+│    ✉ Comment: O_EXCL is not safe on NFS                       bob (gh)  open │
+│    ✉ Comment: Typo in the README                            alice (gh)  open │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space open · e editor · l binders                                │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Findings tab > shows open and blocked findings by default, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  Filter: state open + blocked · 4 of 5 shown                                                                         │
+│▌ ▸ ⚑ Finding: Hook runs twice                                                                      reviewer  P2 open │
+│  ▸ ⚑ Finding: Copy drops blocked notes                                                          reviewer  P1 blocked │
+│    ✉ Comment: O_EXCL is not safe on NFS                                                               bob (gh)  open │
+│    ✉ Comment: Typo in the README                                                                    alice (gh)  open │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space open · e editor · l binders                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > shows Plan edits for the latest and the first revision, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Plan edits · revision 2 of 2 · Tue 16 Dec 10:25 · main                      │
+│                                                                              │
+│  Step changes                                                                │
+│  ↻ 3 Session lookup · reset                                                  │
+│  ~ 4 TUI viewer · description changed                                        │
+│                                                                              │
+│  Plan text                                                                   │
+│     ...                                                                      │
+│   4                                                                          │
+│   5 ## Steps                                                                 │
+│   6                                                                          │
+│   7 - Store and tools                                                        │
+│  -8 - Copy plan                                                              │
+│  +8 - Copy plan                                                              │
+│  +9 - Session lookup                                                         │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ - older · e editor · Esc close                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > shows Plan edits for the latest and the first revision, at 80 columns 2`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Plan edits · revision 1 of 2 · Tue 16 Dec 09:10 · main                      │
+│                                                                              │
+│  Step changes                                                                │
+│  + 1 Store and tools · added                                                 │
+│  + 2 Copy plan · added                                                       │
+│  + 3 Context injection · added                                               │
+│  + 4 TUI viewer · added                                                      │
+│  + 5 Docs · added                                                            │
+│                                                                              │
+│  Plan text                                                                   │
+│  +1 # pi-binder extension                                                    │
+│  +2                                                                          │
+│  +3 Store, copy, view.                                                       │
+│  +4                                                                          │
+│  +5 ## Steps                                                                 │
+│  +6                                                                          │
+│  +7 - Store and tools                                                        │
+│  +8 - Copy plan                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ = newer · e editor · Esc close                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > shows Plan edits for the latest and the first revision, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  Plan edits · revision 2 of 2 · Tue 16 Dec 10:25 · main                                                              │
+│                                                                                                                      │
+│  Step changes                                                                                                        │
+│  ↻ 3 Session lookup · reset                                                                                          │
+│  ~ 4 TUI viewer · description changed                                                                                │
+│                                                                                                                      │
+│  Plan text                                                                                                           │
+│     ...                                                                                                              │
+│   4                                                                                                                  │
+│   5 ## Steps                                                                                                         │
+│   6                                                                                                                  │
+│   7 - Store and tools                                                                                                │
+│  -8 - Copy plan                                                                                                      │
+│  +8 - Copy plan                                                                                                      │
+│  +9 - Session lookup                                                                                                 │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ - older · e editor · Esc close                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > shows Plan edits for the latest and the first revision, at 120 columns 2`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  Plan edits · revision 1 of 2 · Tue 16 Dec 09:10 · main                                                              │
+│                                                                                                                      │
+│  Step changes                                                                                                        │
+│  + 1 Store and tools · added                                                                                         │
+│  + 2 Copy plan · added                                                                                               │
+│  + 3 Context injection · added                                                                                       │
+│  + 4 TUI viewer · added                                                                                              │
+│  + 5 Docs · added                                                                                                    │
+│                                                                                                                      │
+│  Plan text                                                                                                           │
+│  +1 # pi-binder extension                                                                                            │
+│  +2                                                                                                                  │
+│  +3 Store, copy, view.                                                                                               │
+│  +4                                                                                                                  │
+│  +5 ## Steps                                                                                                         │
+│  +6                                                                                                                  │
+│  +7 - Store and tools                                                                                                │
+│  +8 - Copy plan                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ = newer · e editor · Esc close                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main             │
+│                                                                              │
+│  pi-binder extension                                                         │
+│                                                                              │
+│  Store, copy, view.                                                          │
+│                                                                              │
+│  Steps                                                                       │
+│                                                                              │
+│  - Store and tools                                                           │
+│  - Copy plan                                                                 │
+│  - Session lookup                                                            │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ scroll · d plan edits · e editor · l binders                              │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > shows the latest revision as Markdown under a header, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main                                                     │
+│                                                                                                                      │
+│  pi-binder extension                                                                                                 │
+│                                                                                                                      │
+│  Store, copy, view.                                                                                                  │
+│                                                                                                                      │
+│  Steps                                                                                                               │
+│                                                                                                                      │
+│  - Store and tools                                                                                                   │
+│  - Copy plan                                                                                                         │
+│  - Session lookup                                                                                                    │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ scroll · d plan edits · e editor · l binders                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 1`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps  Findings (0)  Artifacts (0)                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  No plan.                                                                    │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ scroll · l binders                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 2`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  [Steps]  Findings (0)  Artifacts (0)                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  No plan.                                                                    │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · l binders                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 3`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  [Plan]  Steps  Findings (0)  Artifacts (0)                                                                 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                                      │
+│  No plan.                                                                                                            │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ scroll · l binders                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 4`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  [Steps]  Findings (0)  Artifacts (0)                                                                 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  No plan.                                                                                                            │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · l binders                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Steps tab > shows the collapsed tab, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  pi-binder extension · revision 2 of 2 · 5 steps                             │
+│                                                                              │
+│▌ ▸ 1 Store and tools  ✓ done         a1b2c3d  ✓ npm test                     │
+│  ▸ 2 Copy plan        ● in progress           ✗ npm test                     │
+│  ▸ 3 Session lookup   ○ pending                                              │
+│  ▸ 4 TUI viewer       ⊘ blocked               Needs pi-subagents layout      │
+│  ▸ 5 Docs             ✕ cancelled             Covered by step 3              │
+│                                                                              │
+│  Deviations (4)                                                              │
+│  ▸ ⇄ step 2  Pi's diff helpers instead of jsdiff                           ❏ │
+│  ▸ ▤ rev 2   Plan changed: ↻ 3 Session lookup, ~ 4 TUI viewer                │
+│  ▸ ✕ step 5  Cancelled: Covered by step 3                                    │
+│  ▸ ⇄ —       Fixed a crash on an empty events.jsonl                          │
+│                                                                              │
+│  ▸ Earlier steps (1)                                                         │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space open · e editor · l binders                                │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Steps tab > shows the collapsed tab, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  pi-binder extension · revision 2 of 2 · 5 steps                                                                     │
+│                                                                                                                      │
+│▌ ▸ 1 Store and tools  ✓ done         a1b2c3d  ✓ npm test                                                             │
+│  ▸ 2 Copy plan        ● in progress           ✗ npm test                                                             │
+│  ▸ 3 Session lookup   ○ pending                                                                                      │
+│  ▸ 4 TUI viewer       ⊘ blocked               Needs pi-subagents layout                                              │
+│  ▸ 5 Docs             ✕ cancelled             Covered by step 3                                                      │
+│                                                                                                                      │
+│  Deviations (4)                                                                                                      │
+│  ▸ ⇄ step 2  Pi's diff helpers instead of jsdiff                                                                   ❏ │
+│  ▸ ▤ rev 2   Plan changed: ↻ 3 Session lookup, ~ 4 TUI viewer                                                        │
+│  ▸ ✕ step 5  Cancelled: Covered by step 3                                                                            │
+│  ▸ ⇄ —       Fixed a crash on an empty events.jsonl                                                                  │
+│                                                                                                                      │
+│  ▸ Earlier steps (1)                                                                                                 │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space open · e editor · l binders                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Steps tab > shows the steps, an open step with its history, deviations and earlier steps, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
+│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  pi-binder extension · revision 2 of 2 · 5 steps                             │
+│                                                                              │
+│  ▸ 1 Store and tools  ✓ done         a1b2c3d  ✓ npm test                     │
+│  ▾ 2 Copy plan                                                               │
+│  │ Copy steps and their statuses from another binder.                        │
+│  │ ● in progress · ✗ npm test                                                │
+│  │   ▤ Added in plan revision 1                                              │
+│  │   ● Started                                                               │
+│  │ ▸ ✗ Check: npm test                                               ❏  fail │
+│  │ ▸ ⚑ Finding: Copy drops blocked notes                reviewer  P1 blocked │
+│  │ ▸ ⇄ Deviation: Pi's diff helpers instead of jsdiff                      ❏ │
+│  ▸ 3 Session lookup   ○ pending                                              │
+│  ▸ 4 TUI viewer       ⊘ blocked               Needs pi-subagents layout      │
+│  ▸ 5 Docs             ✕ cancelled             Covered by step 3              │
+│                                                                              │
+│  Deviations (4)                                                              │
+│  ▸ ⇄ step 2  Pi's diff helpers instead of jsdiff                           ❏ │
+│  ▾ ▤ rev 2   Plan changed: ↻ 3 Session lookup, ~ 4 TUI viewer                │
+│  │ ↻ 3 Session lookup                                                        │
+│  │ ~ 4 TUI viewer                                                            │
+│  │ plan text changed                                                         │
+│  │ 10:25                                                                     │
+│  │ → plan edits, revision 2                                                  │
+│  ▾ ✕ step 5  Cancelled: Covered by step 3                                    │
+│  │ Covered by step 3                                                         │
+│  │ 10:41                                                                     │
+│  │ → step 5 Docs                                                             │
+│  ▸ ⇄ —       Fixed a crash on an empty events.jsonl                          │
+│                                                                              │
+│  ▾ Earlier steps (1)                                                         │
+│▌ │ ▾ 3 Context injection (rev 1)                                             │
+│  │ │ ○ pending                                                               │
+│  │ │   ▤ Added in plan revision 1                                            │
+│  │ │ ▸ ⚑ Finding: Hook runs twice                          reviewer  P2 open │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space collapse · e editor · l binders · p parent                 │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Steps tab > shows the steps, an open step with its history, deviations and earlier steps, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
+│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  pi-binder extension · revision 2 of 2 · 5 steps                                                                     │
+│                                                                                                                      │
+│  ▸ 1 Store and tools  ✓ done         a1b2c3d  ✓ npm test                                                             │
+│  ▾ 2 Copy plan                                                                                                       │
+│  │ Copy steps and their statuses from another binder.                                                                │
+│  │ ● in progress · ✗ npm test                                                                                        │
+│  │   ▤ Added in plan revision 1                                                                                      │
+│  │   ● Started                                                                                                       │
+│  │ ▸ ✗ Check: npm test                                                                                       ❏  fail │
+│  │ ▸ ⚑ Finding: Copy drops blocked notes                                                        reviewer  P1 blocked │
+│  │ ▸ ⇄ Deviation: Pi's diff helpers instead of jsdiff                                                              ❏ │
+│  ▸ 3 Session lookup   ○ pending                                                                                      │
+│  ▸ 4 TUI viewer       ⊘ blocked               Needs pi-subagents layout                                              │
+│  ▸ 5 Docs             ✕ cancelled             Covered by step 3                                                      │
+│                                                                                                                      │
+│  Deviations (4)                                                                                                      │
+│  ▸ ⇄ step 2  Pi's diff helpers instead of jsdiff                                                                   ❏ │
+│  ▾ ▤ rev 2   Plan changed: ↻ 3 Session lookup, ~ 4 TUI viewer                                                        │
+│  │ ↻ 3 Session lookup                                                                                                │
+│  │ ~ 4 TUI viewer                                                                                                    │
+│  │ plan text changed                                                                                                 │
+│  │ 10:25                                                                                                             │
+│  │ → plan edits, revision 2                                                                                          │
+│  ▾ ✕ step 5  Cancelled: Covered by step 3                                                                            │
+│  │ Covered by step 3                                                                                                 │
+│  │ 10:41                                                                                                             │
+│  │ → step 5 Docs                                                                                                     │
+│  ▸ ⇄ —       Fixed a crash on an empty events.jsonl                                                                  │
+│                                                                                                                      │
+│  ▾ Earlier steps (1)                                                                                                 │
+│▌ │ ▾ 3 Context injection (rev 1)                                                                                     │
+│  │ │ ○ pending                                                                                                       │
+│  │ │   ▤ Added in plan revision 1                                                                                    │
+│  │ │ ▸ ⚑ Finding: Hook runs twice                                                                  reviewer  P2 open │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space collapse · e editor · l binders · p parent                                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;

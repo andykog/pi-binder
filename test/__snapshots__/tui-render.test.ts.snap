@@ -1,0 +1,436 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Timeline > collapsed, with artifacts, day separators and badges, at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────╮
+│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ── Tue 16 Dec ──                                                            │
+│    ≡ Branch: feat/binder-store                                               │
+│  ▸ ≡ PR #7                                                                   │
+│    ◆ Requirement: works without pi-subagents                            User │
+│  ▸ ▤ Plan revision 1 · 3 steps                                               │
+│    ● Step 1 started                                                          │
+│    ✓ Step 1 done · a1b2c3d                                                   │
+│  ▸ ✓ Check: npm test · step 1                                           pass │
+│    ▸ ❏ test-output.txt · Full test log                                  3 KB │
+│  ▸ ⚑ Finding: Race in manifest create                  reviewer  P1 resolved │
+│    ⚑ Finding: Unused import                           reviewer  P4 cancelled │
+│  ▸ ✕ Cancelled finding: Unused import                               reviewer │
+│  ▸ ⇄ Deviation: Pi's diff helpers instead of jsdiff                          │
+│    ▸ ❏ diff-view.png · Plan edits diff                                 14 KB │
+│  ▸ ▤ Plan revision 2 · + step 4                                              │
+│  ── Wed 17 Dec ──                                                            │
+│  ▸ ✓ Resolved finding: Race in manifest create · d4e5f6a                     │
+│    ✉ Comment: Why not a lock file?                          alice (gh)  open │
+│    · Note: try a lock file                                            ci-bot │
+│▌ ▸ ✗ Check: TUI at 120 columns · step 4                                 fail │
+│    ▸ ❏ tui.png · Timeline at 120 columns                              210 KB │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space open · e editor · t telemetry · l binders                  │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Timeline > collapsed, with artifacts, day separators and badges, at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────────────────────────────────────────────╮
+│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  ── Tue 16 Dec ──                                                                                                    │
+│    ≡ Branch: feat/binder-store                                                                                       │
+│  ▸ ≡ PR #7                                                                                                           │
+│    ◆ Requirement: works without pi-subagents                                                                    User │
+│  ▸ ▤ Plan revision 1 · 3 steps                                                                                       │
+│    ● Step 1 started                                                                                                  │
+│    ✓ Step 1 done · a1b2c3d                                                                                           │
+│  ▸ ✓ Check: npm test · step 1                                                                                   pass │
+│    ▸ ❏ test-output.txt · Full test log                                                                          3 KB │
+│  ▸ ⚑ Finding: Race in manifest create                                                          reviewer  P1 resolved │
+│    ⚑ Finding: Unused import                                                                   reviewer  P4 cancelled │
+│  ▸ ✕ Cancelled finding: Unused import                                                                       reviewer │
+│  ▸ ⇄ Deviation: Pi's diff helpers instead of jsdiff                                                                  │
+│    ▸ ❏ diff-view.png · Plan edits diff                                                                         14 KB │
+│  ▸ ▤ Plan revision 2 · + step 4                                                                                      │
+│  ── Wed 17 Dec ──                                                                                                    │
+│  ▸ ✓ Resolved finding: Race in manifest create · d4e5f6a                                                             │
+│    ✉ Comment: Why not a lock file?                                                                  alice (gh)  open │
+│    · Note: try a lock file                                                                                    ci-bot │
+│▌ ▸ ✗ Check: TUI at 120 columns · step 4                                                                         fail │
+│    ▸ ❏ tui.png · Timeline at 120 columns                                                                      210 KB │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Space open · e editor · t telemetry · l binders                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Timeline > opens an empty binder (only the session event) and a binder without a plan 1`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
+│ [Timeline]  Plan  Steps  Findings (0)  Artifacts (0)                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Nothing recorded yet.                                                       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · l binders                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Timeline > opens an empty binder (only the session event) and a binder without a plan 2`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
+│ [Timeline]  Plan  Steps  Findings (0)  Artifacts (0)                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ── Tue 16 Dec ──                                                            │
+│    ◆ Requirement: No plan here                                          User │
+│▌   · Note: Just a note                                                       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · e editor · t telemetry · l binders                               │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Timeline > with open entries (finding with links, deviation with an open artifact, plan revision), at 80 columns 1`] = `
+"╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────╮
+│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ── Tue 16 Dec ──                                                            │
+│    ≡ Branch: feat/binder-store                                               │
+│  ▸ ≡ PR #7                                                                   │
+│    ◆ Requirement: works without pi-subagents                            User │
+│  ▸ ▤ Plan revision 1 · 3 steps                                               │
+│    ● Step 1 started                                                          │
+│    ✓ Step 1 done · a1b2c3d                                                   │
+│  ▸ ✓ Check: npm test · step 1                                           pass │
+│    ▸ ❏ test-output.txt · Full test log                                  3 KB │
+│  ▸ ⚑ Finding: Race in manifest create                  reviewer  P1 resolved │
+│    ⚑ Finding: Unused import                           reviewer  P4 cancelled │
+│  ▸ ✕ Cancelled finding: Unused import                               reviewer │
+│  ▾ ⇄ Deviation: Pi's diff helpers instead of jsdiff                          │
+│  │ Planned jsdiff. Used Pi's generateDiffString and renderDiff: same look as │
+│  │ the edit tool, one dependency less.                                       │
+│  │ 10:20 · head a1b2c3d+                                                     │
+│  │ → step 2 Copy plan                                                        │
+│  │ ▾ ❏ diff-view.png · Plan edits diff                                       │
+│  │ │ 14 KB                                                                   │
+│  │ │ artifacts/bbbbbbbbbbbb-diff-view.png                                    │
+│  │ │ (file missing)                                                          │
+│  ▾ ▤ Plan revision 2 · + step 4                                              │
+│  │ + 4 TUI viewer                                                            │
+│  │ plan text changed                                                         │
+│  │ 10:25                                                                     │
+│  │ → plan edits, revision 2                                                  │
+│  ── Wed 17 Dec ──                                                            │
+│  ▾ ✓ Resolved finding: Race in manifest create · d4e5f6a                     │
+│  │ Lock with O_EXCL; the second create retries.                              │
+│  │ 10:30 · head = commit                                                     │
+│  │ → finding: Race in manifest create                                        │
+│▌   ✉ Comment: Why not a lock file?                          alice (gh)  open │
+│    · Note: try a lock file                                            ci-bot │
+│  ▸ ✗ Check: TUI at 120 columns · step 4                                 fail │
+│    ▸ ❏ tui.png · Timeline at 120 columns                              210 KB │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · e editor · t telemetry · l binders                               │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Timeline > with open entries (finding with links, deviation with an open artifact, plan revision), at 120 columns 1`] = `
+"╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────────────────────────────────────────────╮
+│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  ── Tue 16 Dec ──                                                                                                    │
+│    ≡ Branch: feat/binder-store                                                                                       │
+│  ▸ ≡ PR #7                                                                                                           │
+│    ◆ Requirement: works without pi-subagents                                                                    User │
+│  ▸ ▤ Plan revision 1 · 3 steps                                                                                       │
+│    ● Step 1 started                                                                                                  │
+│    ✓ Step 1 done · a1b2c3d                                                                                           │
+│  ▸ ✓ Check: npm test · step 1                                                                                   pass │
+│    ▸ ❏ test-output.txt · Full test log                                                                          3 KB │
+│  ▸ ⚑ Finding: Race in manifest create                                                          reviewer  P1 resolved │
+│    ⚑ Finding: Unused import                                                                   reviewer  P4 cancelled │
+│  ▸ ✕ Cancelled finding: Unused import                                                                       reviewer │
+│  ▾ ⇄ Deviation: Pi's diff helpers instead of jsdiff                                                                  │
+│  │ Planned jsdiff. Used Pi's generateDiffString and renderDiff: same look as the edit tool, one dependency less.     │
+│  │ 10:20 · head a1b2c3d+                                                                                             │
+│  │ → step 2 Copy plan                                                                                                │
+│  │ ▾ ❏ diff-view.png · Plan edits diff                                                                               │
+│  │ │ 14 KB                                                                                                           │
+│  │ │ artifacts/bbbbbbbbbbbb-diff-view.png                                                                            │
+│  │ │ (file missing)                                                                                                  │
+│  ▾ ▤ Plan revision 2 · + step 4                                                                                      │
+│  │ + 4 TUI viewer                                                                                                    │
+│  │ plan text changed                                                                                                 │
+│  │ 10:25                                                                                                             │
+│  │ → plan edits, revision 2                                                                                          │
+│  ── Wed 17 Dec ──                                                                                                    │
+│  ▾ ✓ Resolved finding: Race in manifest create · d4e5f6a                                                             │
+│  │ Lock with O_EXCL; the second create retries.                                                                      │
+│  │ 10:30 · head = commit                                                                                             │
+│  │ → finding: Race in manifest create                                                                                │
+│▌   ✉ Comment: Why not a lock file?                                                                  alice (gh)  open │
+│    · Note: try a lock file                                                                                    ci-bot │
+│  ▸ ✗ Check: TUI at 120 columns · step 4                                                                         fail │
+│    ▸ ❏ tui.png · Timeline at 120 columns                                                                      210 KB │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · e editor · t telemetry · l binders                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`Timeline > wraps the full title of an open entry and moves author and badges to the meta line 1`] = `
+"╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
+│ [Timeline]  Plan  Steps  Findings (1)  Artifacts (0)                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ── Tue 16 Dec ──                                                            │
+│▌ ▾ ⚑ Finding: The reviewer found that two sessions creating the manifest at  │
+│▌     the same time can both pass the exclusive-create check on a network     │
+│▌     file system                                                             │
+│  │ Line 1 of the body.                                                       │
+│  │                                                                           │
+│  │ Line 2 of the body.                                                       │
+│  │                                                                           │
+│  │ Line 3 of the body.                                                       │
+│  │                                                                           │
+│  │ Line 4 of the body.                                                       │
+│  │                                                                           │
+│  │ Line 5 of the body.                                                       │
+│  │                                                                           │
+│  │ Line 6 of the body.                                                       │
+│  │                                                                           │
+│  │ ▸ 47 more lines                                                           │
+│  │ 10:00 · reviewer · major · open                                           │
+│    · Note: After                                                             │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Space collapse · e editor · t telemetry · l binders              │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`binder list > lists the current binder first, then newest first, at 80 columns 1`] = `
+"╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
+│ Filter: type to filter by repo, branch, PR or title                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│    DATE        REPO          BRANCH            PR      TITLE            OPEN │
+│▌ ● 2025-12-16  pi-binder     feat/binder-sto…  #7      pi-binder exte…     1 │
+│    2025-12-20  pi-subagents  fix/flaky-copy-…          Fix the flaky …       │
+│    2025-12-10  other-repo    main                      (untitled)          2 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Enter open · Esc close                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`binder list > lists the current binder first, then newest first, at 120 columns 1`] = `
+"╭─ pi-binder · binders ────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Filter: type to filter by repo, branch, PR or title                                                                  │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│    DATE        REPO          BRANCH               PR      TITLE                                                 OPEN │
+│▌ ● 2025-12-16  pi-binder     feat/binder-store    #7      pi-binder extension                                      1 │
+│    2025-12-20  pi-subagents  fix/flaky-copy-test          Fix the flaky copy test                                    │
+│    2025-12-10  other-repo    main                         (untitled)                                               2 │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ↑↓ select · Enter open · Esc close                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`binder list > says there is no binder for the session above the list 1`] = `
+"╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
+│ Filter: type to filter by repo, branch, PR or title                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  This session has no binder yet.                                             │
+│    DATE        REPO          BRANCH            PR      TITLE            OPEN │
+│▌   2025-12-20  pi-subagents  fix/flaky-copy-…          Fix the flaky …       │
+│    2025-12-16  pi-binder     feat/binder-sto…  #7      pi-binder exte…     1 │
+│    2025-12-10  other-repo    main                      (untitled)          2 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Enter open · Esc close                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`binder list > shows a filtered list and an empty list 1`] = `
+"╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
+│ Filter: flaky▏                                                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│    DATE        REPO          BRANCH            PR      TITLE            OPEN │
+│▌   2025-12-20  pi-subagents  fix/flaky-copy-…          Fix the flaky …       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Enter open · Esc clear filter                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`binder list > shows a filtered list and an empty list 2`] = `
+"╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
+│ Filter: nothing like this▏                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  No binder matches "nothing like this".                                      │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Esc clear filter                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
+
+exports[`binder list > shows a filtered list and an empty list 3`] = `
+"╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
+│ Filter: type to filter by repo, branch, PR or title                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  No binders yet.                                                             │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ↑↓ select · Esc close                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯"
+`;
