@@ -98,7 +98,7 @@ export interface LayoutEnv {
   markdown: (text: string, width: number) => string[];
   /** Lines of an open body before `▸ N more lines`. Default 12. */
   bodyLimit?: number;
-  /** Draw the `│` line left of open content. Default true. */
+  /** Draw the `│` line left of open content. Default true. `false`: no line, the content starts at the icon column. */
   rail?: boolean;
 }
 
@@ -193,7 +193,8 @@ function layout(nodes: readonly Node[], open: ReadonlySet<string>, expanded: Rea
 
     if (isOpen) {
       const inner = [...bars, true];
-      const prefix = env.rail === false ? "" : barPrefix(p, inner);
+      // The marker and its space are 2 cells.
+      const prefix = env.rail === false ? " ".repeat(visibleWidth(barPrefix(p, bars)) + 2) : barPrefix(p, inner);
       const cw = Math.max(1, w - visibleWidth(prefix));
       if (node.body) {
         const body = node.body;

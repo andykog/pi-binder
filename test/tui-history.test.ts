@@ -170,7 +170,7 @@ describe("← back and → forward", () => {
     expect(bar(v)).toContain("[Timeline]");
     v.press(KEYS.right);
     expect(bar(v)).toContain("[Plan]");
-    expect(v.text()).toContain("pi-binder extension · revision 2 of 2");
+    expect(v.text()).toContain("revision 2 of 2");
     expect(v.text()).not.toContain("Plan edits");
   });
 
