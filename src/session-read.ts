@@ -105,6 +105,8 @@ interface Cached {
 }
 
 const cache = new Map<string, Cached>();
+/** The session files that stay in memory: the ones read most recently (enough for the sessions of a few binders). */
+const MAX_CACHED_FILES = 200;
 /** Files that could not be read, by the stamp they had: not tried again until the file changes. */
 const failed = new Map<string, string>();
 
@@ -151,6 +153,11 @@ export function readSessionStamped(path: string): { data: SessionFile | undefine
   }
   const stamp = stampOf(stat);
   let hit = cache.get(path);
+  if (hit) {
+    // Set again, so the Map's order is least recently read first.
+    cache.delete(path);
+    cache.set(path, hit);
+  }
   if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return { data: hit.file, stamp };
   if (failed.get(path) === stamp) return { data: undefined, stamp };
   let fd: number | undefined;
@@ -180,6 +187,7 @@ export function readSessionStamped(path: string): { data: SessionFile | undefine
     fresh.mtimeMs = stat.mtimeMs;
     fresh.size = stat.size;
     cache.set(path, fresh);
+    if (cache.size > MAX_CACHED_FILES) cache.delete(cache.keys().next().value!);
     failed.delete(path);
     return { data: fresh.file, stamp };
   } catch {

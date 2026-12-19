@@ -1,5 +1,5 @@
 import { generateDiffString } from "@earendil-works/pi-coding-agent";
-import { derive } from "../derive.ts";
+import { deriveCached } from "../derive.ts";
 import type { StepRun } from "../derive.ts";
 import { toDoc } from "../plan-doc.ts";
 import type { ParsedDoc, Renumbered } from "../plan-doc.ts";
@@ -53,7 +53,7 @@ export interface StoredEdit {
  * agent's own `binder_write_plan` is rejected once. Returns undefined when the text is the current one, so nothing was stored.
  */
 export function storeHumanPlan(call: Call, plan: Exclude<ParsedDoc, { error: string }>, send: (customType: string, content: string) => void, intro?: string): StoredEdit | undefined {
-  const previous = derive(call.binder.events()).revisions.at(-1);
+  const previous = deriveCached(call.binder.events()).revisions.at(-1);
   if (!previous) throw new BinderError(NO_PLAN);
   const sessionId = call.plan.sessionId;
   const wroteBefore = call.env.wrote.has(sessionId);
@@ -64,7 +64,7 @@ export function storeHumanPlan(call: Call, plan: Exclude<ParsedDoc, { error: str
     // The user's edit is not the agent's write: it must not make the open-items message come.
     if (!wroteBefore) call.env.wrote.delete(sessionId);
   }
-  const d = derive(call.binder.events());
+  const d = deriveCached(call.binder.events());
   const revision = d.revisions.at(-1)!;
   if (revision.revision === previous.revision) return undefined;
   const message = planEditedText(toDoc(previous.markdown, previous.steps), toDoc(revision.markdown, revision.steps), d.currentSteps, reset, intro);

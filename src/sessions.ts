@@ -1,5 +1,5 @@
 import { closeSync, openSync, readSync, readdirSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 
 export interface SessionHeader {
@@ -74,9 +74,10 @@ export function childFolderOf(parentFile: string): string {
   return join(dirname(parentFile), basename(parentFile, ".jsonl"));
 }
 
-function isInside(folder: string, file: string): boolean {
+/** True when `file` is below `folder` (a folder whose name starts with `..` counts as below). */
+export function isInside(folder: string, file: string): boolean {
   const rel = relative(resolve(folder), resolve(file));
-  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
 }
 
 /** All `.jsonl` files under a folder, at any depth. */

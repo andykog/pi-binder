@@ -401,6 +401,21 @@ function deriveSteps(events: readonly BinderEvent[], d: Derived): void {
   d.deviations.sort((a, b) => a.at - b.at);
 }
 
+const derived = new WeakMap<readonly BinderEvent[], Derived>();
+
+/**
+ * `derive`, remembered per events array. For arrays that never change: `readEvents` (and so `binder.events()`) returns
+ * the same array until the file changes. The result is shared: callers must not change it.
+ */
+export function deriveCached(events: readonly BinderEvent[]): Derived {
+  let d = derived.get(events);
+  if (!d) {
+    d = derive(events);
+    if (events.length > 0) derived.set(events, d);
+  }
+  return d;
+}
+
 /** The latest meta event of a key (file order), e.g. `pr`, `title`, `branch`. */
 export function latestMeta(d: Derived, key: string): BinderEvent | undefined {
   return d.meta.get(key)?.at(-1);

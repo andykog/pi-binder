@@ -1,7 +1,8 @@
 import { Type } from "typebox";
-import { derive, latestMeta } from "../derive.ts";
+import { deriveCached, latestMeta } from "../derive.ts";
 import type { Derived } from "../derive.ts";
 import { currentDoc, readPlan, rangeText, statusLabel } from "../plan.ts";
+import { normalizeTitle } from "../plan-doc.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { Binder } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
@@ -26,7 +27,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   if (events.length === 0) {
     return { text: "No binder yet: it starts with the first write. No plan.", data: { exists: false, revision: null, steps: [], findings: [], verifications: [], deviations: [], requirements: [], decisions: [] } };
   }
-  const d = derive(events);
+  const d = deriveCached(events);
   const current = d.revisions.at(-1);
   const lines: string[] = [];
 
@@ -54,13 +55,12 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   list("Blocked findings", findings.filter((f) => f.state === "blocked").map(findingLine), MAX_ITEMS);
 
   // A failed check counts until a later pass of the same check (same title) or of the same step.
-  const norm = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
   const failed = d.verifications.filter(
     (v, i) =>
       v.state === "fail" &&
       !d.verifications
         .slice(i + 1)
-        .some((w) => w.state === "pass" && (norm(titleOf(w.event)) === norm(titleOf(v.event)) || (v.event.step !== undefined && w.event.step === v.event.step))),
+        .some((w) => w.state === "pass" && (normalizeTitle(titleOf(w.event)) === normalizeTitle(titleOf(v.event)) || (v.event.step !== undefined && w.event.step === v.event.step))),
   );
   list("Failed verifications", failed.map((v) => itemLine(v.id, titleOf(v.event), [v.event.step !== undefined ? `step ${String(v.event.step)}` : undefined])), MAX_ITEMS);
 

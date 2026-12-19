@@ -83,7 +83,10 @@ export interface Renumbered {
 
 export type ParsedDoc = { markdown: string; steps: PlanStep[]; renumbered: Renumbered[] } | { error: string };
 
-const sameTitle = (a: string, b: string): boolean => a.replace(/\s+/g, " ").trim().toLowerCase() === b.replace(/\s+/g, " ").trim().toLowerCase();
+/** A title as comparisons see it: case and repeated white space do not count. */
+export const normalizeTitle = (title: string): string => title.replace(/\s+/g, " ").trim().toLowerCase();
+
+const sameTitle = (a: string, b: string): boolean => normalizeTitle(a) === normalizeTitle(b);
 
 /**
  * Reads a document back. `current` is the revision it is saved on top of: text that did not change keeps its exact stored

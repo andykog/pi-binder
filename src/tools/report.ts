@@ -1,4 +1,4 @@
-import { derive, latestMeta } from "../derive.ts";
+import { deriveCached, latestMeta } from "../derive.ts";
 import type { Derived, FindingView, ItemView, RecordView, StepRun, Update, VerificationView } from "../derive.ts";
 import { statusLabel } from "../plan.ts";
 import type { Binder, BinderEvent } from "../store.ts";
@@ -82,7 +82,7 @@ export function getItem(binder: Binder, id: string): { text: string; data: GetDa
   const events = binder.events();
   const event = events.find((e) => e.id === id);
   if (!event) return undefined;
-  const d = derive(events);
+  const d = deriveCached(events);
   const item = d.byId.get(id);
   const updates = (item?.updates ?? []).map(updateData);
   const artifacts = artifactsOf(binder, item ? eventsOfItem(item) : [event]);
@@ -200,7 +200,7 @@ export function deviationLine(dev: ReportDeviation): string {
 
 export function buildReport(binder: Binder): { text: string; data: Record<string, unknown> } {
   const events = binder.events();
-  const d = derive(events);
+  const d = deriveCached(events);
   const manifest = binder.manifest();
   const current = d.revisions.at(-1);
   const metaValue = (key: string) => {

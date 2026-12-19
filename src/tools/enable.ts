@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { derive } from "../derive.ts";
+import { deriveCached } from "../derive.ts";
 import type { Binder } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { binderTool } from "./shared.ts";
@@ -37,7 +37,7 @@ export function enableState(binder: Binder): { text: string; data: Record<string
   if (events.length === 0) {
     return { text: "No binder yet; it starts with the first write. If you have a plan, record it with binder_write_plan.", data: { binder: "none" } };
   }
-  const d = derive(events);
+  const d = deriveCached(events);
   const current = d.revisions.at(-1);
   if (!current) return { text: "The binder has no plan.", data: { binder: "no_plan" } };
   const open = d.findings.filter((f) => f.state === "open").length;

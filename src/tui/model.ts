@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { derive, latestMeta } from "../derive.ts";
+import { derive, deriveCached, latestMeta } from "../derive.ts";
 import { buildSessionIndex } from "../session-read.ts";
 import type { SessionIndex } from "../session-read.ts";
 import type { Derived, FindingView, StepRun } from "../derive.ts";
@@ -38,18 +38,6 @@ export function factsOf(d: Derived): BinderFacts {
     title: text("title") ?? (plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined),
     openFindings: d.findings.filter(needsAction).length,
   };
-}
-
-const derived = new WeakMap<readonly BinderEvent[], Derived>();
-
-/** `derive`, remembered per events array (`readEvents` returns the same array until the file changes). */
-export function deriveCached(events: readonly BinderEvent[]): Derived {
-  let d = derived.get(events);
-  if (!d) {
-    d = derive(events);
-    if (events.length > 0) derived.set(events, d);
-  }
-  return d;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

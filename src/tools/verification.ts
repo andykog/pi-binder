@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { derive } from "../derive.ts";
+import { deriveCached } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
@@ -30,7 +30,7 @@ export const verificationTools = (env: ToolEnv) => [
     run(call, p) {
       const items = checkList(p.verifications, "verifications");
       const author = checkAuthor(p.author);
-      const d = derive(call.binder.events());
+      const d = deriveCached(call.binder.events());
       const events = items.map((item, i) =>
         forItem("verification", i, items.length, (): NewEvent => {
           const title = checkTitle(item.title);
