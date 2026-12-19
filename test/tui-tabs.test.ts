@@ -43,7 +43,7 @@ describe("Plan tab", () => {
   it("has a header with the title, revision, time and author, and the rendered text", () => {
     const v = open();
     v.press("2");
-    expect(v.text()).toContain("pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main");
+    expect(v.text()).toContain("revision 2 of 2 · Tue 16 Dec 10:25 · main");
     expect(v.text()).toContain("Session lookup");
     expect(footer(v)).toBe("↑↓ select · Space collapse · d plan edits · e editor · l binders");
   });
@@ -71,7 +71,7 @@ describe("Plan tab", () => {
     v.press("-");
     expect(v.text()).toContain("revision 1 of 2");
     v.press(KEYS.escape);
-    expect(v.text()).toContain("pi-binder extension · revision 2 of 2");
+    expect(v.text()).toContain("revision 2 of 2");
     expect(v.text()).not.toContain("Plan edits");
     expect(v.done).not.toHaveBeenCalled();
     v.press(KEYS.escape);
@@ -108,15 +108,15 @@ describe("Plan tab", () => {
     v.press("2");
     expect(v.text()).not.toContain("Paragraph 30.");
     for (let i = 0; i < 6; i++) v.press(KEYS.ctrlD);
-    expect(v.text()).not.toContain("Long plan ·");
+    expect(v.text()).not.toContain("revision 1 of 1 ·");
     v.press("g");
-    expect(v.text()).toContain("Long plan ·");
+    expect(v.text()).toContain("revision 1 of 1 ·");
   });
 
-  it("Intro and every step open and collapse with Space; they start open; ↑/↓ select them", () => {
+  it("The plan text and every step open and collapse with Space; they start open; ↑/↓ select them", () => {
     const v = open();
     v.press("2");
-    expect(v.selected()).toContain("Intro");
+    expect(v.selected()).toContain("pi-binder extension");
     expect(v.text()).toContain("Store, copy, view.");
     expect(v.text()).toContain("Create the store and the tools.");
     v.press(KEYS.space);
@@ -144,7 +144,7 @@ describe("Plan tab", () => {
     v.render(80); // the first render measures the text
     v.press(KEYS.ctrlD);
     const scrolled = v.text();
-    expect(scrolled).not.toContain("Long plan ·");
+    expect(scrolled).not.toContain("revision 1 of 1 ·");
     v.press("=", "-");
     expect(v.text()).toBe(scrolled);
     expect(footer(v)).not.toContain("revision");
@@ -211,7 +211,7 @@ describe("Plan tab", () => {
     const a = open("steps-only", 20);
     a.press("2");
     expect(a.text()).not.toContain("No plan text."); // the steps are the plan
-    expect(a.text()).toContain("Plan · revision 1 of 1");
+    expect(a.text()).toContain("revision 1 of 1");
     expect(a.text()).toContain("Only step");
     const e = open("empty", 20);
     e.press("2");

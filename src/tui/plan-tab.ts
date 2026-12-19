@@ -12,7 +12,7 @@ import { authorLabel, dim } from "./style.ts";
 import { CHANGE_GLYPHS } from "./timeline.ts";
 
 /**
- * The Plan tab: the latest revision's text (Intro), then its steps with their status, note and full description. Each
+ * The Plan tab: the latest revision's text (the plan text under the plan title), then its steps with their status, note and full description. Each
  * is a row that opens and collapses; they start open. `d` opens Plan edits: what each revision changed, as a diff of the
  * plan documents (see `toDoc`).
  */
@@ -23,6 +23,11 @@ const INDENT = "  ";
 const docOf = (rev: PlanRevision | undefined): string => (rev ? toDoc(rev.markdown, rev.steps) : "");
 /** A step's title as written when it has its number in it (`Step 1: Store`), else with the number in front: `1 Store`. */
 export const stepLabel = (n: number, title: string): string => (new RegExp(`\\b${n}\\b`).test(title) ? title : `${n} ${title}`);
+/** A body for the plan: no trailing blank lines, one blank line before it (under the row's title). */
+function spaced(lines: string[]): string[] {
+  const end = lines.findLastIndex((l) => stripTerminalSequences(l).trim() !== "") + 1;
+  return end === 0 ? [] : ["", ...lines.slice(0, end)];
+}
 const WORDS = { added: "added", removed: "removed", reset: "reset", description: "description changed" } as const;
 
 export class PlanTab {
@@ -31,7 +36,7 @@ export class PlanTab {
   revision = 1;
   /** The wrapped, colored text diff of a revision for a width: it takes a line diff and word diffs, so it is not made on every key. */
   private diff: { revision: number; width: number; lines: string[] } | undefined;
-  /** The rows of the plan: Intro and the steps. Bodies are never cut. */
+  /** The rows of the plan: the plan text and the steps. Bodies are never cut. */
   private readonly rows: RowTree;
   private stale = true;
   /** Rows that were shown before: a new row starts open, one the user collapsed stays collapsed. */
@@ -133,7 +138,7 @@ export class PlanTab {
     return this.editsLines(revisions[this.revision - 1]!, revisions.length, inner, indent);
   }
 
-  /** A header line, then Intro (the plan text) and one row per step, each with its full text. */
+  /** A header line, then the plan text under the plan title and one row per step, each with its full text. */
   private nodes(): Node[] {
     const p = this.deps.palette;
     const revisions = this.model.d.revisions;
@@ -141,10 +146,15 @@ export class PlanTab {
     if (!rev) return [{ key: "none", kind: "info", title: dim(p, "No plan.") }];
     const title = rev.markdown.trim() !== "" ? planTitle(rev.markdown) : "Plan";
     const nodes: Node[] = [
-      { key: "head", kind: "info", title: `${p.bold(title)}${dim(p, ` · revision ${rev.revision} of ${revisions.length} · ${this.when(rev)} · ${authorLabel(rev.event)}`)}` },
+      { key: "head", kind: "info", title: dim(p, `revision ${rev.revision} of ${revisions.length} · ${this.when(rev)} · ${authorLabel(rev.event)}`) },
       { key: "head-gap", kind: "info", title: "" },
     ];
-    if (rev.markdown.trim() !== "") nodes.push({ key: "intro", kind: "entry", icon: p.fg("mdHeading", "▤"), title: p.bold("Intro"), body: { markdown: rev.markdown.trim() } });
+    if (rev.markdown.trim() !== "") {
+      // The row is titled with the plan title; its first line is left out of the body when that is the title.
+      const [first = "", ...rest] = rev.markdown.trim().split(/\r?\n/);
+      const text = first.trim().replace(/^#{1,6}\s+/, "").replace(/\s+#+\s*$/, "") === title ? rest.join("\n").trim() : rev.markdown.trim();
+      nodes.push({ key: "intro", kind: "entry", icon: p.fg("mdHeading", "▤"), title: p.bold(title), ...(text !== "" ? { body: { render: (width: number) => ({ lines: spaced(this.deps.markdown(text, width)) }) } } : {}) });
+    }
     else if (rev.steps.length === 0) nodes.push({ key: "empty", kind: "info", title: dim(p, "No plan text.") });
     for (const s of this.model.d.currentSteps) {
       nodes.push({ key: `gap:${s.n}`, kind: "info", title: "" });
@@ -163,9 +173,7 @@ export class PlanTab {
           ? {
               body: {
                 render: (width: number) => {
-                  const lines = [...(note ? wrapTextWithAnsi(dim(p, note), width) : []), ...(note && description ? [""] : []), ...(description ? this.deps.markdown(description, width) : [])];
-                  while (lines.length > 0 && stripTerminalSequences(lines.at(-1)!).trim() === "") lines.pop();
-                  return { lines };
+                  return { lines: spaced([...(note ? wrapTextWithAnsi(dim(p, note), width) : []), ...(note && description ? [""] : []), ...(description ? this.deps.markdown(description, width) : [])]) };
                 },
               },
             }

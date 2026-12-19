@@ -634,37 +634,37 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
 │ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                   │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main             │
+│  revision 2 of 2 · Tue 16 Dec 10:25 · main                                   │
 │                                                                              │
-│▌ ▾ ▤ Intro                                                                   │
-│  pi-binder extension                                                         │
+│▌ ▾ ▤ pi-binder extension                                                     │
 │                                                                              │
-│  Store, copy, view.                                                          │
+│    Store, copy, view.                                                        │
 │                                                                              │
-│  Steps                                                                       │
+│    Steps                                                                     │
 │                                                                              │
-│  - Store and tools                                                           │
-│  - Copy plan                                                                 │
-│  - Session lookup                                                            │
+│    - Store and tools                                                         │
+│    - Copy plan                                                               │
+│    - Session lookup                                                          │
 │                                                                              │
 │  ▾ ✓ 1 Store and tools  done                                                 │
-│  Create the store and the tools.                                             │
+│                                                                              │
+│    Create the store and the tools.                                           │
 │                                                                              │
 │  ▾ ● 2 Copy plan  in progress                                                │
-│  Copy steps and their statuses from another binder.                          │
+│                                                                              │
+│    Copy steps and their statuses from another binder.                        │
 │                                                                              │
 │    ○ 3 Session lookup                                                pending │
 │                                                                              │
 │  ▾ ⊘ 4 TUI viewer  blocked                                                   │
-│  Needs pi-subagents layout                                                   │
 │                                                                              │
-│  Tabs and links.                                                             │
+│    Needs pi-subagents layout                                                 │
+│                                                                              │
+│    Tabs and links.                                                           │
 │                                                                              │
 │  ▾ ✕ 5 Docs  cancelled                                                       │
-│  Covered by step 3                                                           │
 │                                                                              │
-│                                                                              │
-│                                                                              │
+│    Covered by step 3                                                         │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -691,37 +691,37 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 120
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
 │ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)                                                           │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│  pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main                                                     │
+│  revision 2 of 2 · Tue 16 Dec 10:25 · main                                                                           │
 │                                                                                                                      │
-│▌ ▾ ▤ Intro                                                                                                           │
-│  pi-binder extension                                                                                                 │
+│▌ ▾ ▤ pi-binder extension                                                                                             │
 │                                                                                                                      │
-│  Store, copy, view.                                                                                                  │
+│    Store, copy, view.                                                                                                │
 │                                                                                                                      │
-│  Steps                                                                                                               │
+│    Steps                                                                                                             │
 │                                                                                                                      │
-│  - Store and tools                                                                                                   │
-│  - Copy plan                                                                                                         │
-│  - Session lookup                                                                                                    │
+│    - Store and tools                                                                                                 │
+│    - Copy plan                                                                                                       │
+│    - Session lookup                                                                                                  │
 │                                                                                                                      │
 │  ▾ ✓ 1 Store and tools  done                                                                                         │
-│  Create the store and the tools.                                                                                     │
+│                                                                                                                      │
+│    Create the store and the tools.                                                                                   │
 │                                                                                                                      │
 │  ▾ ● 2 Copy plan  in progress                                                                                        │
-│  Copy steps and their statuses from another binder.                                                                  │
+│                                                                                                                      │
+│    Copy steps and their statuses from another binder.                                                                │
 │                                                                                                                      │
 │    ○ 3 Session lookup                                                                                        pending │
 │                                                                                                                      │
 │  ▾ ⊘ 4 TUI viewer  blocked                                                                                           │
-│  Needs pi-subagents layout                                                                                           │
 │                                                                                                                      │
-│  Tabs and links.                                                                                                     │
+│    Needs pi-subagents layout                                                                                         │
+│                                                                                                                      │
+│    Tabs and links.                                                                                                   │
 │                                                                                                                      │
 │  ▾ ✕ 5 Docs  cancelled                                                                                               │
-│  Covered by step 3                                                                                                   │
 │                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
+│    Covered by step 3                                                                                                 │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
