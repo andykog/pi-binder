@@ -1,4 +1,5 @@
 import { matchesKey, stripTerminalSequences, visibleWidth } from "@earendil-works/pi-tui";
+import { toDoc } from "../plan-doc.ts";
 import { telemetryRef } from "../session-read.ts";
 import { readEvents } from "../store.ts";
 import { buildArtifactsTab } from "./artifacts-tab.ts";
@@ -60,7 +61,8 @@ export class BinderScreen implements Screen {
   private readonly plan: PlanTab;
   /** `t`: the Timeline shows the telemetry of the session files under the events. */
   private telemetry = false;
-  private readonly viewports = new Map<TabId, Viewport>();
+  /** One per tab, and one for Plan edits. */
+  private readonly viewports = new Map<TabId | "plan-edits", Viewport>();
 
   constructor(
     private readonly deps: ScreenDeps,
@@ -81,7 +83,7 @@ export class BinderScreen implements Screen {
     return this.model.rootId;
   }
 
-  private viewport(tab: TabId = this.tab): Viewport {
+  private viewport(tab: TabId | "plan-edits" = this.tab === "plan" && this.plan.mode === "edits" ? "plan-edits" : this.tab): Viewport {
     let v = this.viewports.get(tab);
     if (!v) {
       v = new Viewport(this.deps.requestRender);
@@ -128,8 +130,10 @@ export class BinderScreen implements Screen {
     return tree;
   }
 
+  /** The rows on show: a tab's, or the plan's; none in Plan edits. */
   private current(): RowTree | undefined {
-    return this.tab === "plan" ? undefined : this.tree(this.tab);
+    if (this.tab !== "plan") return this.tree(this.tab);
+    return this.plan.mode === "plan" ? this.plan.tree() : undefined;
   }
 
   private markStale(): void {
@@ -210,8 +214,8 @@ export class BinderScreen implements Screen {
 
   render(width: number, height: number): string[] {
     const view = this.viewport();
-    if (this.tab === "plan") return padLines(view.render(this.plan.lines(width), width, height), height);
-    const tree = this.tree(this.tab);
+    const tree = this.current();
+    if (!tree) return padLines(view.render(this.plan.lines(width), width, height), height);
     const { lines, focus, reveal, top, images } = tree.render(width);
     let shown = view.render(lines, width, height, focus, reveal, top, images);
     // The view followed new rows to the end: a selection left above it moves to the last row on show.
@@ -247,10 +251,12 @@ export class BinderScreen implements Screen {
     if (this.tab === "plan") {
       if (this.plan.mode === "edits") {
         if (this.plan.revision > 1) hints.push({ key: "-", label: "older" });
-        if (this.plan.revision < this.model.d.revisions.length) hints.push({ key: "=", label: "newer" });
+        if (this.plan.revision < this.model.d.revisions.length) hints.push({ key: "=", label: "newer" }, { key: "r", label: "reset plan to this" });
         hints.push({ key: "e", label: "editor" });
       } else {
-        hints.push({ key: "↑↓", label: "scroll" });
+        hints.push({ key: "↑↓", label: "select" });
+        const row = this.plan.tree().info()?.row;
+        if (row?.openable) hints.push({ key: "Space", label: row.open ? "collapse" : "open" });
         if (this.plan.hasPlan) {
           hints.push({ key: "d", label: "plan edits" });
           hints.push({ key: "e", label: "editor" });
@@ -331,7 +337,7 @@ export class BinderScreen implements Screen {
       case "plan-edits":
         if (!this.plan.showEdits(target.revision)) return nav.note("That plan revision was not found.");
         this.setTab("plan");
-        this.viewport("plan").scroll.scrollToStart();
+        this.viewport("plan-edits").scroll.scrollToStart();
         nav.pushBack(origin);
         return;
       case "binder":
@@ -408,7 +414,7 @@ export class BinderScreen implements Screen {
     this.setTab(place.tab as TabId);
     if (this.tab !== "plan") return this.tree(this.tab).select(place.key);
     if (place.planRevision === undefined) this.plan.back();
-    else if (this.plan.showEdits(place.planRevision)) this.viewport("plan").scroll.scrollToStart();
+    else if (this.plan.showEdits(place.planRevision)) this.viewport("plan-edits").scroll.scrollToStart();
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -440,17 +446,18 @@ export class BinderScreen implements Screen {
     if (char === "l") return nav.openList();
     if (char === "R") return this.readPlan();
     const scrolled = this.viewport().handleKey(data, kb);
-    if (this.tab === "plan") return this.planKey(data, char, scrolled !== undefined);
-    const tree = this.tree(this.tab);
+    const tree = this.current();
+    if (!tree) return this.editsKey(data, char, scrolled !== undefined);
     if (scrolled) return this.followView(tree, scrolled);
+    if (this.tab === "plan" && this.planKey(char)) return;
 
     if (kb.matches(data, "tui.select.up")) tree.move(-1);
     else if (kb.matches(data, "tui.select.down")) tree.move(1);
     else if (char === "[") tree.sibling(-1);
     else if (char === "]") tree.sibling(1);
     else if (char === "p") tree.parent();
-    else if (char === "/") this.mode = "search";
-    else if (char === "f") this.mode = "filter";
+    else if (char === "/" && this.tab !== "plan") this.mode = "search";
+    else if (char === "f" && this.tab !== "plan") this.mode = "filter";
     else if (char === "e") this.edit(tree);
     else if (char === "t" && this.tab === "timeline") this.toggleTelemetry();
     else if (matchesKey(data, "space")) tree.toggle();
@@ -532,13 +539,13 @@ export class BinderScreen implements Screen {
     actions.editText(this.rootId, `entry-${node.key}.md`, bodyOf(node));
   }
 
-  /** `e` on the Plan tab (and over the steps): the plan, or the diff that Plan edits shows. */
+  /** `e` on the Plan tab (and over the steps): the plan with its steps as one document, or the diff that Plan edits shows. */
   private editPlan(): void {
     const { actions, nav } = this.deps;
     if (this.tab === "plan" && this.plan.mode === "edits") return actions.editText(this.rootId, `plan-edits-revision-${this.plan.revision}.diff`, this.plan.editsText());
     const latest = this.plan.latest;
     if (!latest) return nav.note("No plan.");
-    nav.track(actions.editPlan({ rootId: this.rootId, markdown: latest.markdown, revision: latest.revision }));
+    nav.track(actions.editPlan({ rootId: this.rootId, text: toDoc(latest.markdown, latest.steps), revision: latest.revision }));
   }
 
   /** `R`: the plan file again. */
@@ -566,12 +573,12 @@ export class BinderScreen implements Screen {
     if (lines === 0) return;
     const view = this.viewport();
     view.scroll.scrollBy(lines);
-    if (this.tab !== "plan") this.tree(this.tab).keepInView(view.view.top, view.view.height, lines < 0 ? "up" : "down");
+    this.current()?.keepInView(view.view.top, view.view.height, lines < 0 ? "up" : "down");
   }
 
   clickBody(y: number): void {
-    if (this.tab === "plan") return;
-    const tree = this.tree(this.tab);
+    const tree = this.current();
+    if (!tree) return;
     const hit = tree.hitAt(this.viewport().view.top + y);
     if (!hit) return;
     tree.select(hit.key);
@@ -581,17 +588,38 @@ export class BinderScreen implements Screen {
     }
   }
 
-  private planKey(data: string, char: string | undefined, scrolled: boolean): void {
+  /** The keys of the plan rows that the other tabs don't have: `d` Plan edits, `e` the plan in the editor. True when handled. */
+  private planKey(char: string | undefined): boolean {
+    if (char === "d") {
+      if (this.plan.showEdits()) this.viewport().scroll.scrollToStart();
+    } else if (char === "e") this.editPlan();
+    else return false;
+    return true;
+  }
+
+  /** Plan edits: scroll, `-` / `=` older and newer revision, `r` reset the plan to the revision on show, `e` the diff in the editor. */
+  private editsKey(data: string, char: string | undefined, scrolled: boolean): void {
     if (scrolled) return;
     const kb = this.deps.keybindings;
     const view = this.viewport();
     if (kb.matches(data, "tui.select.up")) view.scroll.scrollBy(-1);
     else if (kb.matches(data, "tui.select.down")) view.scroll.scrollBy(1);
-    else if (char === "d" && this.plan.mode === "plan" && this.plan.showEdits()) view.scroll.scrollToStart();
     else if (char === "e") this.editPlan();
-    else if (this.plan.mode === "edits" && (char === "-" || char === "=")) {
+    else if (char === "r") this.resetPlan();
+    else if (char === "-" || char === "=") {
       this.plan.step(char === "-" ? -1 : 1);
       view.scroll.scrollToStart();
     }
+  }
+
+  /** `r` in Plan edits: after a confirmation, the revision on show becomes the next revision; the Plan tab shows it. */
+  private resetPlan(): void {
+    const rev = this.model.d.revisions[this.plan.revision - 1];
+    if (!rev || rev.revision === this.model.d.revisions.length) return;
+    this.deps.nav.track(
+      this.deps.actions.resetPlan(this.rootId, rev).then((done) => {
+        if (done) this.plan.back();
+      }),
+    );
   }
 }

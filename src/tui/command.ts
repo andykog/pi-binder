@@ -2,7 +2,7 @@ import { getMarkdownTheme } from "@earendil-works/pi-coding-agent";
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import type { OverlayHandle } from "@earendil-works/pi-tui";
 import { listBinders, matchBinders } from "./model.ts";
-import { openCall, tryCall } from "../tools/index.ts";
+import { openCall } from "../tools/index.ts";
 import type { Call, ToolEnv, ToolHost } from "../tools/index.ts";
 import { buildStatus } from "../tools/read.ts";
 import type { SessionLink } from "./actions.ts";
@@ -67,7 +67,7 @@ export async function runBinderCommand(env: ToolEnv, args: string, ctx: Extensio
     }
   };
   const session: SessionLink = {
-    call: () => tryCall(env, host),
+    call: () => openCall(env, host),
     send: (customType, content) => pi?.sendMessage({ customType, content, display: true }, { deliverAs: "nextTurn" }),
     confirm,
     piEditor: () => pi?.getSettings().externalEditor,

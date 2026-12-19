@@ -412,32 +412,32 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 │  ↻ 3 Session lookup · reset                                                  │
 │  ~ 4 TUI viewer · description changed                                        │
 │                                                                              │
-│  Plan text                                                                   │
-│     ...                                                                      │
-│   4                                                                          │
-│   5 ## Steps                                                                 │
-│   6                                                                          │
-│   7 - Store and tools                                                        │
-│  -8 - Copy plan                                                              │
-│  +8 - Copy plan                                                              │
-│  +9 - Session lookup                                                         │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
+│  Plan                                                                        │
+│      ...                                                                     │
+│    5 ## Steps                                                                │
+│    6                                                                         │
+│    7 - Store and tools                                                       │
+│    8 - Copy plan                                                             │
+│  + 9 - Session lookup                                                        │
+│    9                                                                         │
+│   10 <!--[ step 1 ]-->                                                       │
+│   11 ## Store and tools                                                      │
+│   12                                                                         │
+│      ...                                                                     │
+│   17                                                                         │
+│   18 Copy steps and their statuses from another binder.                      │
+│   19                                                                         │
+│   20 <!--[ step 3 ]-->                                                       │
+│  -21 ## Context injection                                                    │
+│  +22 ## Session lookup                                                       │
+│   22                                                                         │
+│   23 <!--[ step 4 ]-->                                                       │
+│   24 ## TUI viewer                                                           │
+│   25                                                                         │
+│  +27 Tabs and links.                                                         │
+│  +28                                                                         │
+│   26 <!--[ step 5 ]-->                                                       │
+│   27 ## Docs                                                                 │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -472,15 +472,34 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 │  + 4 TUI viewer · added                                                      │
 │  + 5 Docs · added                                                            │
 │                                                                              │
-│  Plan text                                                                   │
-│  +1 # pi-binder extension                                                    │
-│  +2                                                                          │
-│  +3 Store, copy, view.                                                       │
-│  +4                                                                          │
-│  +5 ## Steps                                                                 │
-│  +6                                                                          │
-│  +7 - Store and tools                                                        │
-│  +8 - Copy plan                                                              │
+│  Plan                                                                        │
+│  + 1 # pi-binder extension                                                   │
+│  + 2                                                                         │
+│  + 3 Store, copy, view.                                                      │
+│  + 4                                                                         │
+│  + 5 ## Steps                                                                │
+│  + 6                                                                         │
+│  + 7 - Store and tools                                                       │
+│  + 8 - Copy plan                                                             │
+│  + 9                                                                         │
+│  +10 <!--[ step 1 ]-->                                                       │
+│  +11 ## Store and tools                                                      │
+│  +12                                                                         │
+│  +13 Create the store and the tools.                                         │
+│  +14                                                                         │
+│  +15 <!--[ step 2 ]-->                                                       │
+│  +16 ## Copy plan                                                            │
+│  +17                                                                         │
+│  +18 Copy steps and their statuses from another binder.                      │
+│  +19                                                                         │
+│  +20 <!--[ step 3 ]-->                                                       │
+│  +21 ## Context injection                                                    │
+│  +22                                                                         │
+│  +23 <!--[ step 4 ]-->                                                       │
+│  +24 ## TUI viewer                                                           │
+│  +25                                                                         │
+│  +26 <!--[ step 5 ]-->                                                       │
+│  +27 ## Docs                                                                 │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -493,26 +512,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│ = newer · e editor · Esc close                                               │
+│ = newer · r reset plan to this · e editor · Esc close                        │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -526,32 +526,32 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 │  ↻ 3 Session lookup · reset                                                                                          │
 │  ~ 4 TUI viewer · description changed                                                                                │
 │                                                                                                                      │
-│  Plan text                                                                                                           │
-│     ...                                                                                                              │
-│   4                                                                                                                  │
-│   5 ## Steps                                                                                                         │
-│   6                                                                                                                  │
-│   7 - Store and tools                                                                                                │
-│  -8 - Copy plan                                                                                                      │
-│  +8 - Copy plan                                                                                                      │
-│  +9 - Session lookup                                                                                                 │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
+│  Plan                                                                                                                │
+│      ...                                                                                                             │
+│    5 ## Steps                                                                                                        │
+│    6                                                                                                                 │
+│    7 - Store and tools                                                                                               │
+│    8 - Copy plan                                                                                                     │
+│  + 9 - Session lookup                                                                                                │
+│    9                                                                                                                 │
+│   10 <!--[ step 1 ]-->                                                                                               │
+│   11 ## Store and tools                                                                                              │
+│   12                                                                                                                 │
+│      ...                                                                                                             │
+│   17                                                                                                                 │
+│   18 Copy steps and their statuses from another binder.                                                              │
+│   19                                                                                                                 │
+│   20 <!--[ step 3 ]-->                                                                                               │
+│  -21 ## Context injection                                                                                            │
+│  +22 ## Session lookup                                                                                               │
+│   22                                                                                                                 │
+│   23 <!--[ step 4 ]-->                                                                                               │
+│   24 ## TUI viewer                                                                                                   │
+│   25                                                                                                                 │
+│  +27 Tabs and links.                                                                                                 │
+│  +28                                                                                                                 │
+│   26 <!--[ step 5 ]-->                                                                                               │
+│   27 ## Docs                                                                                                         │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -586,15 +586,34 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 │  + 4 TUI viewer · added                                                                                              │
 │  + 5 Docs · added                                                                                                    │
 │                                                                                                                      │
-│  Plan text                                                                                                           │
-│  +1 # pi-binder extension                                                                                            │
-│  +2                                                                                                                  │
-│  +3 Store, copy, view.                                                                                               │
-│  +4                                                                                                                  │
-│  +5 ## Steps                                                                                                         │
-│  +6                                                                                                                  │
-│  +7 - Store and tools                                                                                                │
-│  +8 - Copy plan                                                                                                      │
+│  Plan                                                                                                                │
+│  + 1 # pi-binder extension                                                                                           │
+│  + 2                                                                                                                 │
+│  + 3 Store, copy, view.                                                                                              │
+│  + 4                                                                                                                 │
+│  + 5 ## Steps                                                                                                        │
+│  + 6                                                                                                                 │
+│  + 7 - Store and tools                                                                                               │
+│  + 8 - Copy plan                                                                                                     │
+│  + 9                                                                                                                 │
+│  +10 <!--[ step 1 ]-->                                                                                               │
+│  +11 ## Store and tools                                                                                              │
+│  +12                                                                                                                 │
+│  +13 Create the store and the tools.                                                                                 │
+│  +14                                                                                                                 │
+│  +15 <!--[ step 2 ]-->                                                                                               │
+│  +16 ## Copy plan                                                                                                    │
+│  +17                                                                                                                 │
+│  +18 Copy steps and their statuses from another binder.                                                              │
+│  +19                                                                                                                 │
+│  +20 <!--[ step 3 ]-->                                                                                               │
+│  +21 ## Context injection                                                                                            │
+│  +22                                                                                                                 │
+│  +23 <!--[ step 4 ]-->                                                                                               │
+│  +24 ## TUI viewer                                                                                                   │
+│  +25                                                                                                                 │
+│  +26 <!--[ step 5 ]-->                                                                                               │
+│  +27 ## Docs                                                                                                         │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -607,26 +626,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ = newer · e editor · Esc close                                                                                       │
+│ = newer · r reset plan to this · e editor · Esc close                                                                │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -636,6 +636,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main             │
 │                                                                              │
+│▌ ▾ ▤ Intro                                                                   │
 │  pi-binder extension                                                         │
 │                                                                              │
 │  Store, copy, view.                                                          │
@@ -646,6 +647,21 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 
 │  - Copy plan                                                                 │
 │  - Session lookup                                                            │
 │                                                                              │
+│  ▾ ✓ 1 Store and tools  done                                                 │
+│  Create the store and the tools.                                             │
+│                                                                              │
+│  ▾ ● 2 Copy plan  in progress                                                │
+│  Copy steps and their statuses from another binder.                          │
+│                                                                              │
+│    ○ 3 Session lookup                                                pending │
+│                                                                              │
+│  ▾ ⊘ 4 TUI viewer  blocked                                                   │
+│  Needs pi-subagents layout                                                   │
+│                                                                              │
+│  Tabs and links.                                                             │
+│                                                                              │
+│  ▾ ✕ 5 Docs  cancelled                                                       │
+│  Covered by step 3                                                           │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -667,23 +683,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│ ↑↓ scroll · d plan edits · e editor · l binders                              │
+│ ↑↓ select · Space collapse · d plan edits · e editor · l binders             │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -693,6 +693,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 120
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main                                                     │
 │                                                                                                                      │
+│▌ ▾ ▤ Intro                                                                                                           │
 │  pi-binder extension                                                                                                 │
 │                                                                                                                      │
 │  Store, copy, view.                                                                                                  │
@@ -703,6 +704,21 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 120
 │  - Copy plan                                                                                                         │
 │  - Session lookup                                                                                                    │
 │                                                                                                                      │
+│  ▾ ✓ 1 Store and tools  done                                                                                         │
+│  Create the store and the tools.                                                                                     │
+│                                                                                                                      │
+│  ▾ ● 2 Copy plan  in progress                                                                                        │
+│  Copy steps and their statuses from another binder.                                                                  │
+│                                                                                                                      │
+│    ○ 3 Session lookup                                                                                        pending │
+│                                                                                                                      │
+│  ▾ ⊘ 4 TUI viewer  blocked                                                                                           │
+│  Needs pi-subagents layout                                                                                           │
+│                                                                                                                      │
+│  Tabs and links.                                                                                                     │
+│                                                                                                                      │
+│  ▾ ✕ 5 Docs  cancelled                                                                                               │
+│  Covered by step 3                                                                                                   │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -724,23 +740,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 120
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ↑↓ scroll · d plan edits · e editor · l binders                                                                      │
+│ ↑↓ select · Space collapse · d plan edits · e editor · l binders                                                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -748,7 +748,6 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
 │ Timeline  [Plan]  Steps  Findings (0)  Artifacts (0)                         │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
 │  No plan.                                                                    │
 │                                                                              │
 │                                                                              │
@@ -761,7 +760,8 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ scroll · l binders                                                        │
+│                                                                              │
+│ ↑↓ select · l binders                                                        │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -790,7 +790,6 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ Timeline  [Plan]  Steps  Findings (0)  Artifacts (0)                                                                 │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                                      │
 │  No plan.                                                                                                            │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -803,7 +802,8 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ scroll · l binders                                                                                                │
+│                                                                                                                      │
+│ ↑↓ select · l binders                                                                                                │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
