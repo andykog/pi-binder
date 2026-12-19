@@ -9,7 +9,17 @@ It does two things:
 - **Shared memory for the agent.** The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
 - **An audit trail you can read.** Open `/binder` to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
 
-<img src="./docs/images/timeline.png" alt="Timeline" width="32%"> <img src="./docs/images/steps.png" alt="Steps" width="32%"> <img src="./docs/images/plan.png" alt="Plan" width="32%">
+### Timeline
+
+![Timeline](./docs/images/timeline.png)
+
+### Plan
+
+![Plan](./docs/images/plan.png)
+
+### Steps
+
+![Steps](./docs/images/steps.png)
 
 ## Install
 
