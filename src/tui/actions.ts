@@ -2,6 +2,8 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writ
 import { join } from "node:path";
 import { resolveEditorCommand } from "../config.ts";
 import { derive } from "../derive.ts";
+import type { PlanStep } from "../derive.ts";
+import { fromDoc, renumberedText, toDoc } from "../plan-doc.ts";
 import type { Call } from "../tools/index.ts";
 import { defaultRun, clipboardCommands, isWebUrl, openCommand, osc52, revealCommand } from "./system.ts";
 import type { Run } from "./system.ts";
@@ -37,8 +39,8 @@ export const realSystem = (tmpdir: string): System => ({ run: defaultRun, platfo
 
 /** The current Pi session, which the plan edit writes through. Without it nothing can be edited. */
 export interface SessionLink {
-  /** The session's binder, for writing; undefined for a session without one. */
-  call(): Call | undefined;
+  /** The session's binder, for writing. Throws why when there is none (for example, no session file). */
+  call(): Call;
   /** `pi.sendMessage` with `display: true` and `deliverAs: "nextTurn"`. */
   send(customType: string, content: string): void;
   /** `ctx.ui.confirm`, with the overlay hidden while it is on screen. */
@@ -141,8 +143,19 @@ export class Actions {
     if (problem) this.deps.note(problem);
   }
 
-  /** `e` on text that is not a file of its own (a body, a diff, another binder's plan): a read-only temp file. */
-  editText(rootId: string, name: string, text: string): void {
+  /** The current session and its binder, or why there is none. */
+  private sessionCall(): { session: SessionLink; call: Call } | { problem: string } {
+    const session = this.deps.session;
+    if (!session) return { problem: "no Pi session to write through" };
+    try {
+      return { session, call: session.call() };
+    } catch (error) {
+      return { problem: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  /** `e` on text that is not a file of its own (a body, a diff, another binder's plan): a read-only temp file. `why` says why it is read-only. */
+  editText(rootId: string, name: string, text: string, why?: string): void {
     let file = safeName(name);
     try {
       file = join(this.tempDir(rootId), file);
@@ -154,7 +167,7 @@ export class Actions {
       return this.deps.note(`Could not write ${file}: ${error instanceof Error ? error.message : String(error)}`);
     }
     const problem = this.runEditor(file);
-    this.deps.note(problem ?? READ_ONLY_NOTE);
+    this.deps.note(problem ?? (why ? `${READ_ONLY_NOTE} (${why})` : READ_ONLY_NOTE));
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -166,19 +179,22 @@ export class Actions {
   }
 
   /**
-   * `e` on the Plan or Steps tab: the latest revision as a writable `plan.md` for the current session's binder (read after the
-   * editor exits), a read-only copy for any other binder.
+   * `e` on the Plan or Steps tab: the latest revision as one document (Markdown and steps, see `toDoc`), as a writable
+   * `plan.md` for the current session's binder (read after the editor exits), a read-only copy for any other binder.
    */
-  async editPlan(plan: { rootId: string; markdown: string; revision: number }): Promise<void> {
-    const call = this.deps.session?.call();
-    if (!call || call.session.rootId !== plan.rootId) return this.editText(plan.rootId, `plan-revision-${plan.revision}.md`, plan.markdown);
+  async editPlan(plan: { rootId: string; text: string; revision: number }): Promise<void> {
+    const current = this.sessionCall();
+    if ("problem" in current) return this.editText(plan.rootId, `plan-revision-${plan.revision}.md`, plan.text, `this session can't write its binder: ${current.problem}`);
+    if (current.call.session.rootId !== plan.rootId) {
+      return this.editText(plan.rootId, `plan-revision-${plan.revision}.md`, plan.text, `it is another session's binder; this session can edit only its own`);
+    }
     let file = "plan.md";
     const earlier = pendingPlans.get(plan.rootId);
     try {
       file = join(this.tempDir(plan.rootId), file);
       // The file of an earlier `e` that the user has changed and nobody has read: it is theirs, and is not overwritten.
       if (!earlier || earlier.file !== file || !this.changedSince(earlier)) {
-        const content = plan.markdown.endsWith("\n") || plan.markdown === "" ? plan.markdown : `${plan.markdown}\n`;
+        const content = plan.text.endsWith("\n") || plan.text === "" ? plan.text : `${plan.text}\n`;
         writeFileSync(file, content, { mode: 0o600 });
         pendingPlans.set(plan.rootId, { rootId: plan.rootId, file, baseline: content, revision: plan.revision });
       }
@@ -212,29 +228,65 @@ export class Actions {
     }
     if (normalizePlan(text) === normalizePlan(pending.baseline)) return note(NO_CHANGES_NOTE);
 
-    const session = this.deps.session;
-    const call = session?.call();
-    if (!session || !call || call.session.rootId !== pending.rootId) return note("This session has no binder to write to.");
+    const current = this.sessionCall();
+    if ("problem" in current) return note(`This session can't write its binder: ${current.problem}`);
+    const { session, call } = current;
+    if (call.session.rootId !== pending.rootId) return note("This session has no binder to write to.");
     const latest = derive(call.binder.events()).revisions.at(-1);
     if (!latest) return note("The binder has no plan.");
-    if (normalizePlan(text) === normalizePlan(latest.markdown)) {
+    const parsed = fromDoc(text, latest);
+    if ("error" in parsed) return note(`Not saved: ${parsed.error}. Your file is kept: fix it and press \`R\`. ${pending.file}`);
+    if (normalizePlan(toDoc(parsed.markdown, parsed.steps)) === normalizePlan(toDoc(latest.markdown, latest.steps))) {
       pending.baseline = text;
       pending.revision = latest.revision;
       return note("No changes: the plan already has this text.");
     }
     if (latest.revision !== pending.revision) {
       const next = latest.revision + 1;
-      const yes = await session.confirm("Plan changed", `The plan changed while you edited (revision ${latest.revision} by ${authorLabel(latest.event)}). Save yours as revision ${next} anyway?`);
+      const yes = await session.confirm(
+        "Plan changed",
+        `The plan changed while you edited (revision ${latest.revision} by ${authorLabel(latest.event)}). Save yours as revision ${next} anyway? It replaces the plan text and the steps.`,
+      );
       if (!yes) return note(`Not saved. Your file is kept: press \`R\` to read it again. ${pending.file}`);
     }
     try {
-      const stored = storeHumanPlan(call, text, (type, content) => session.send(type, content));
+      const stored = storeHumanPlan(call, parsed, (type, content) => session.send(type, content));
       pending.baseline = text;
       if (!stored) return note("No changes: the plan already has this text.");
       pending.revision = stored.revision;
-      note(`Saved as revision ${stored.revision}. The agent is told with your next prompt.`);
+      note([`Saved as revision ${stored.revision}.`, ...renumberedText(stored.renumbered), "The agent is told with your next prompt."].join(" "));
     } catch (error) {
       note(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  /**
+   * `r` in Plan edits: after a confirmation, stores an earlier revision's text and steps as the next revision of the
+   * current session's plan, written by the user, and tells the agent. Steps that continue keep their status. True when
+   * it was stored.
+   */
+  async resetPlan(rootId: string, rev: { revision: number; markdown: string; steps: readonly PlanStep[] }): Promise<boolean> {
+    const { note } = this.deps;
+    const current = this.sessionCall();
+    if ("problem" in current) return void note(`This session can't write its binder: ${current.problem}`), false;
+    const { session, call } = current;
+    if (call.session.rootId !== rootId) return void note("Only this session's own plan can be reset."), false;
+    const latest = derive(call.binder.events()).revisions.at(-1);
+    if (!latest || latest.revision === rev.revision) return void note("This is the current revision."), false;
+    const yes = await session.confirm(
+      "Reset the plan",
+      `Reset the plan to revision ${rev.revision}? Its text and steps are saved as revision ${latest.revision + 1}. Steps that continue keep their status.`,
+    );
+    if (!yes) return void note("Not reset."), false;
+    try {
+      const plan = { markdown: rev.markdown, steps: rev.steps.map((s) => ({ ...s })), renumbered: [] };
+      const stored = storeHumanPlan(call, plan, (type, content) => session.send(type, content), `The user reset the plan to revision ${rev.revision}.`);
+      if (!stored) return void note("No changes: the plan already has this text."), false;
+      note(`Plan reset to revision ${rev.revision}, saved as revision ${stored.revision}. The agent is told with your next prompt.`);
+      return true;
+    } catch (error) {
+      note(error instanceof Error ? error.message : String(error));
+      return false;
     }
   }
 

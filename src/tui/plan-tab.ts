@@ -1,15 +1,28 @@
 import { generateDiffString, renderDiff } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import { stripTerminalSequences, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import type { PlanRevision, StepChange } from "../derive.ts";
+import { toDoc } from "../plan-doc.ts";
 import { planTitle } from "../tools/format.ts";
 import type { BinderModel } from "./model.ts";
+import { RowTree } from "./rows.ts";
+import type { Node } from "./rows.ts";
 import type { ScreenDeps } from "./screen.ts";
+import { STATUS } from "./steps.ts";
 import { authorLabel, dim } from "./style.ts";
 import { CHANGE_GLYPHS } from "./timeline.ts";
 
-/** The Plan tab: the latest revision's Markdown. `d` opens Plan edits: what each revision changed. */
+/**
+ * The Plan tab: the latest revision's text (Intro), then its steps with their status, note and full description. Each
+ * is a row that opens and collapses; they start open. `d` opens Plan edits: what each revision changed, as a diff of the
+ * plan documents (see `toDoc`).
+ */
 
 const INDENT = "  ";
+
+/** The plan document of a revision for a diff; nothing before the first revision. */
+const docOf = (rev: PlanRevision | undefined): string => (rev ? toDoc(rev.markdown, rev.steps) : "");
+/** A step's title as written when it has its number in it (`Step 1: Store`), else with the number in front: `1 Store`. */
+export const stepLabel = (n: number, title: string): string => (new RegExp(`\\b${n}\\b`).test(title) ? title : `${n} ${title}`);
 const WORDS = { added: "added", removed: "removed", reset: "reset", description: "description changed" } as const;
 
 export class PlanTab {
@@ -18,21 +31,46 @@ export class PlanTab {
   revision = 1;
   /** The wrapped, colored text diff of a revision for a width: it takes a line diff and word diffs, so it is not made on every key. */
   private diff: { revision: number; width: number; lines: string[] } | undefined;
+  /** The rows of the plan: Intro and the steps. Bodies are never cut. */
+  private readonly rows: RowTree;
+  private stale = true;
+  /** Rows that were shown before: a new row starts open, one the user collapsed stays collapsed. */
+  private readonly known = new Set<string>();
 
   constructor(
     private readonly deps: ScreenDeps,
     private model: BinderModel,
-  ) {}
+  ) {
+    this.rows = new RowTree({ palette: deps.palette, markdown: (t, w) => deps.markdown(t, w), bodyLimit: Number.POSITIVE_INFINITY, rail: false });
+  }
 
   setModel(model: BinderModel): void {
     this.model = model;
     this.diff = undefined;
+    this.stale = true;
     this.revision = Math.min(this.revision, Math.max(1, model.d.revisions.length));
   }
 
   /** The theme changed. */
   invalidate(): void {
     this.diff = undefined;
+    this.stale = true;
+  }
+
+  /** The rows of the plan, built again after the model or the theme changed. */
+  tree(): RowTree {
+    if (this.stale) {
+      this.stale = false;
+      const nodes = this.nodes();
+      for (const node of nodes) {
+        if (node.kind === "entry" && !this.known.has(node.key)) {
+          this.known.add(node.key);
+          this.rows.open.add(node.key);
+        }
+      }
+      this.rows.setNodes(nodes);
+    }
+    return this.rows;
   }
 
   get hasPlan(): boolean {
@@ -70,14 +108,15 @@ export class PlanTab {
     const revisions = this.model.d.revisions;
     const rev = revisions[this.revision - 1];
     if (!rev) return "";
-    const before = revisions[rev.revision - 2]?.markdown ?? "";
+    const before = docOf(revisions[rev.revision - 2]);
+    const after = docOf(rev);
     const lines = [`Plan edits · revision ${rev.revision} of ${revisions.length} · ${this.when(rev)} · ${authorLabel(rev.event)}`];
     if (rev.copiedFrom) lines.push(`copied from binder ${rev.copiedFrom.root_session.slice(0, 8)}`);
     lines.push("", "Step changes");
     if (rev.changes.length === 0) lines.push("No step changes.");
     for (const c of rev.changes) lines.push(`${CHANGE_GLYPHS[c.kind]} ${c.n} ${c.title} · ${WORDS[c.kind]}`);
-    lines.push("", "Plan text");
-    lines.push(before === rev.markdown ? (rev.markdown.trim() === "" ? "No plan text." : "No text changes.") : generateDiffString(before, rev.markdown).diff);
+    lines.push("", "Plan");
+    lines.push(before === after ? "No changes." : generateDiffString(before, after).diff);
     return lines.join("\n");
   }
 
@@ -86,22 +125,54 @@ export class PlanTab {
     return `${clock.dayLabel(rev.event.ts)} ${clock.time(rev.event.ts)}`;
   }
 
-  /** All lines for a width; the screen scrolls them. */
+  /** The lines of Plan edits for a width; the screen scrolls them. */
   lines(width: number): string[] {
-    const p = this.deps.palette;
     const revisions = this.model.d.revisions;
-    if (revisions.length === 0) return ["", `${INDENT}${dim(p, "No plan.")}`];
     const inner = Math.max(1, width - INDENT.length * 2);
     const indent = (lines: string[]): string[] => lines.map((l) => INDENT + truncateToWidth(l, inner));
-    return this.mode === "plan" ? this.planLines(revisions.at(-1)!, revisions.length, inner, indent) : this.editsLines(revisions[this.revision - 1]!, revisions.length, inner, indent);
+    return this.editsLines(revisions[this.revision - 1]!, revisions.length, inner, indent);
   }
 
-  private planLines(rev: PlanRevision, total: number, inner: number, indent: (lines: string[]) => string[]): string[] {
+  /** A header line, then Intro (the plan text) and one row per step, each with its full text. */
+  private nodes(): Node[] {
     const p = this.deps.palette;
+    const revisions = this.model.d.revisions;
+    const rev = revisions.at(-1);
+    if (!rev) return [{ key: "none", kind: "info", title: dim(p, "No plan.") }];
     const title = rev.markdown.trim() !== "" ? planTitle(rev.markdown) : "Plan";
-    const header = `${p.bold(title)}${dim(p, ` · revision ${rev.revision} of ${total} · ${this.when(rev)} · ${authorLabel(rev.event)}`)}`;
-    const body = rev.markdown.trim() !== "" ? this.deps.markdown(rev.markdown.trim(), inner) : [dim(p, "No plan text.")];
-    return indent([header, "", ...body]);
+    const nodes: Node[] = [
+      { key: "head", kind: "info", title: `${p.bold(title)}${dim(p, ` · revision ${rev.revision} of ${revisions.length} · ${this.when(rev)} · ${authorLabel(rev.event)}`)}` },
+      { key: "head-gap", kind: "info", title: "" },
+    ];
+    if (rev.markdown.trim() !== "") nodes.push({ key: "intro", kind: "entry", icon: p.fg("mdHeading", "▤"), title: p.bold("Intro"), body: { markdown: rev.markdown.trim() } });
+    else if (rev.steps.length === 0) nodes.push({ key: "empty", kind: "info", title: dim(p, "No plan text.") });
+    for (const s of this.model.d.currentSteps) {
+      nodes.push({ key: `gap:${s.n}`, kind: "info", title: "" });
+      const look = STATUS[s.status];
+      const status = p.fg(look.color, look.text);
+      const note = s.status === "blocked" || s.status === "cancelled" ? s.statusUpdate?.note?.trim() : undefined;
+      const description = s.description?.trim();
+      nodes.push({
+        key: `step:${s.n}`,
+        kind: "entry",
+        icon: p.fg(look.color, look.icon),
+        title: p.bold(stepLabel(s.n, s.title)),
+        openTitle: `${p.bold(stepLabel(s.n, s.title))}  ${status}`,
+        badge: status,
+        ...(note || description
+          ? {
+              body: {
+                render: (width: number) => {
+                  const lines = [...(note ? wrapTextWithAnsi(dim(p, note), width) : []), ...(note && description ? [""] : []), ...(description ? this.deps.markdown(description, width) : [])];
+                  while (lines.length > 0 && stripTerminalSequences(lines.at(-1)!).trim() === "") lines.pop();
+                  return { lines };
+                },
+              },
+            }
+          : {}),
+      });
+    }
+    return nodes;
   }
 
   private editsLines(rev: PlanRevision, total: number, inner: number, indent: (lines: string[]) => string[]): string[] {
@@ -115,12 +186,13 @@ export class PlanTab {
     const change = (c: StepChange): string => `${p.fg(colors[c.kind], CHANGE_GLYPHS[c.kind])} ${c.n} ${c.title}${dim(p, ` · ${WORDS[c.kind]}`)}`;
     if (rev.changes.length === 0) lines.push(dim(p, "No step changes."));
     else lines.push(...rev.changes.map(change));
-    lines.push("", p.bold("Plan text"));
-    const before = previous?.markdown ?? "";
-    if (before === rev.markdown) lines.push(dim(p, rev.markdown.trim() === "" ? "No plan text." : "No text changes."));
+    lines.push("", p.bold("Plan"));
+    const before = docOf(previous);
+    const after = docOf(rev);
+    if (before === after) lines.push(dim(p, "No changes."));
     else {
       if (this.diff?.revision !== rev.revision || this.diff.width !== inner) {
-        const { diff } = generateDiffString(before, rev.markdown);
+        const { diff } = generateDiffString(before, after);
         this.diff = { revision: rev.revision, width: inner, lines: renderDiff(diff).split("\n").flatMap((line) => wrapTextWithAnsi(line, inner)) };
       }
       lines.push(...this.diff.lines);

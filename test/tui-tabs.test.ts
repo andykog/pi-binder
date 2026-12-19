@@ -1,6 +1,7 @@
 import { initTheme } from "@earendil-works/pi-coding-agent";
 import { resetCapabilitiesCache, setCapabilities, visibleWidth } from "@earendil-works/pi-tui";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { stepLabel } from "../src/tui/plan-tab.ts";
 import { makeTempDir } from "./helpers.ts";
 import { at, ev, goTo, KEYS, makeViewer, PNG, pngOfSize, tabFixture, writeArtifact, writeBinder, writeTabBinder } from "./tui-helpers.ts";
 
@@ -44,7 +45,7 @@ describe("Plan tab", () => {
     v.press("2");
     expect(v.text()).toContain("pi-binder extension · revision 2 of 2 · Tue 16 Dec 10:25 · main");
     expect(v.text()).toContain("Session lookup");
-    expect(footer(v)).toBe("↑↓ scroll · d plan edits · e editor · l binders");
+    expect(footer(v)).toBe("↑↓ select · Space collapse · d plan edits · e editor · l binders");
   });
 
   it("d opens Plan edits, [ / ] change the revision and stop at the ends, Esc goes back", () => {
@@ -52,7 +53,9 @@ describe("Plan tab", () => {
     v.press("2", "d");
     expect(v.text()).toContain("Plan edits · revision 2 of 2");
     expect(v.text()).toContain("↻ 3 Session lookup · reset");
-    expect(v.text()).toContain("+9 - Session lookup");
+    expect(v.text()).toMatch(/\+ *9 - Session lookup/);
+    expect(v.text()).toMatch(/- *\d+ ## Context injection/); // the diff has the steps too
+    expect(v.text()).toMatch(/\+ *\d+ ## Session lookup/);
     // The latest revision has no newer one.
     expect(footer(v)).toBe("- older · e editor · Esc close");
     v.press("=");
@@ -63,7 +66,7 @@ describe("Plan tab", () => {
     v.press("-");
     expect(v.text()).toContain("Plan edits · revision 1 of 2");
     // The first revision has no older one.
-    expect(footer(v)).toBe("= newer · e editor · Esc close");
+    expect(footer(v)).toBe("= newer · r reset plan to this · e editor · Esc close");
     expect(v.text()).toContain("+ 5 Docs · added");
     v.press("-");
     expect(v.text()).toContain("revision 1 of 2");
@@ -95,19 +98,42 @@ describe("Plan tab", () => {
     expect(text).toContain("− 2 B · removed");
     expect(text).toContain("~ 3 C · description changed");
     expect(text).toContain("+ 4 D · added");
-    expect(text).toContain("+3 more");
+    expect(text).toMatch(/\+ *3 more/);
   });
 
-  it("scrolls the Markdown with ↑/↓", () => {
+  it("scrolls a long plan text with the page keys, and g goes back to the top", () => {
     const body = Array.from({ length: 40 }, (_, i) => `Paragraph ${i + 1}.`).join("\n\n");
     writeBinder(dir, "long", [ev("plan", { ...at("09:00"), markdown: `# Long plan\n\n${body}`, steps: [], reset: [] })]);
     const v = open("long", 20);
     v.press("2");
     expect(v.text()).not.toContain("Paragraph 30.");
-    for (let i = 0; i < 30; i++) v.press(KEYS.down);
-    expect(v.text()).not.toContain("Long plan");
+    for (let i = 0; i < 6; i++) v.press(KEYS.ctrlD);
+    expect(v.text()).not.toContain("Long plan ·");
     v.press("g");
-    expect(v.text()).toContain("Long plan");
+    expect(v.text()).toContain("Long plan ·");
+  });
+
+  it("Intro and every step open and collapse with Space; they start open; ↑/↓ select them", () => {
+    const v = open();
+    v.press("2");
+    expect(v.selected()).toContain("Intro");
+    expect(v.text()).toContain("Store, copy, view.");
+    expect(v.text()).toContain("Create the store and the tools.");
+    v.press(KEYS.space);
+    expect(v.text()).not.toContain("Store, copy, view.");
+    expect(footer(v)).toBe("↑↓ select · Space open · d plan edits · e editor · l binders");
+    v.press(KEYS.down);
+    expect(v.selected()).toContain("1 Store and tools");
+    v.press(KEYS.space);
+    expect(v.text()).not.toContain("Create the store and the tools.");
+    // a refresh keeps what was collapsed
+    writeTabBinder(dir);
+    v.press(KEYS.up);
+    expect(v.text()).not.toContain("Store, copy, view.");
+    expect(v.text()).not.toContain("Create the store and the tools.");
+    expect(v.text()).toContain("Copy steps and their statuses");
+    v.press(KEYS.enter);
+    expect(v.text()).toContain("Store, copy, view.");
   });
 
   it("←/→ in the plan text do nothing and keep the scroll position", () => {
@@ -116,7 +142,7 @@ describe("Plan tab", () => {
     const v = open("long-plan", 20);
     v.press("2");
     v.render(80); // the first render measures the text
-    v.press(KEYS.down, KEYS.down, KEYS.down, KEYS.down);
+    v.press(KEYS.ctrlD);
     const scrolled = v.text();
     expect(scrolled).not.toContain("Long plan ·");
     v.press("=", "-");
@@ -151,13 +177,45 @@ describe("Plan tab", () => {
     }
   });
 
+  it("lists the steps under the text with status, note and the full description rendered as Markdown", () => {
+    const description = ["### Where", "", "Some **bold** text.", "", "```ts", "const x = 1;", "```", "", ...Array.from({ length: 20 }, (_, i) => `- item ${i + 1}`)].join("\n");
+    writeBinder(dir, "rich", [
+      ev("plan", { ...at("09:00"), markdown: "# Rich", steps: [{ n: 1, title: "First", description }, { n: 2, title: "Step 2: Second" }], reset: [] }),
+      ev("update", { ...at("09:01"), step: 2, action: "block", note: "Waits for review" }),
+    ]);
+    const v = open("rich", 60);
+    v.press("2");
+    const text = v.text();
+    expect(text).not.toContain("Steps · ");
+    expect(text).toMatch(/ 1 First {2}pending/); // a title without its number gets it in front
+    expect(text).toMatch(/ Step 2: Second {2}blocked/); // a title that names its number is shown as written
+    expect(text).not.toContain("2 Step 2");
+    expect(text).not.toContain("## 1.");
+    expect(text).toContain("Waits for review");
+    expect(text).toContain("const x = 1;");
+    expect(text).not.toContain("**bold**");
+    expect(text).toContain("item 20"); // not cut: the tab shows the whole description
+  });
+
+  it("puts the step number in front of a title only when the title doesn't have it", () => {
+    expect(stepLabel(1, "Store")).toBe("1 Store");
+    expect(stepLabel(1, "Step 1: Store")).toBe("Step 1: Store");
+    expect(stepLabel(1, "bla bla 1")).toBe("bla bla 1");
+    expect(stepLabel(1, "Step 10")).toBe("1 Step 10");
+  });
+
   it("says when the plan has no text or no steps", () => {
     writeBinder(dir, "steps-only", [ev("plan", { ...at("09:00"), markdown: "", steps: [{ n: 1, title: "Only step" }], reset: [] })]);
     writeBinder(dir, "text-only", [ev("plan", { ...at("09:00"), markdown: "# Only text", steps: [], reset: [] })]);
+    writeBinder(dir, "empty", [ev("plan", { ...at("09:00"), markdown: "", steps: [], reset: [] })]);
     const a = open("steps-only", 20);
     a.press("2");
-    expect(a.text()).toContain("No plan text.");
+    expect(a.text()).not.toContain("No plan text."); // the steps are the plan
     expect(a.text()).toContain("Plan · revision 1 of 1");
+    expect(a.text()).toContain("Only step");
+    const e = open("empty", 20);
+    e.press("2");
+    expect(e.text()).toContain("No plan text.");
     const b = open("text-only", 20);
     b.press("3");
     expect(b.text()).toContain("No steps.");
@@ -675,7 +733,7 @@ describe("links", () => {
     v.press(KEYS.enter);
     expect(bar(v)).toContain("[Plan]");
     expect(v.text()).toContain("Plan edits · revision 1 of 2");
-    expect(footer(v)).toBe("← back · = newer · e editor · Esc close");
+    expect(footer(v)).toBe("← back · = newer · r reset plan to this · e editor · Esc close");
     v.press("=");
     expect(v.text()).toContain("Plan edits · revision 2 of 2");
     v.press(KEYS.left);

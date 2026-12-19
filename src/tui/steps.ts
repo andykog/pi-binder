@@ -10,7 +10,8 @@ import { dim, oneLine, toned } from "./style.ts";
 
 /** The Steps tab: the steps of the latest revision, the deviations list, and the earlier steps. */
 
-const STATUS: Record<StepState, { icon: string; color: ThemeColor; text: string }> = {
+/** How a step status looks, here and on the Plan tab. */
+export const STATUS: Record<StepState, { icon: string; color: ThemeColor; text: string }> = {
   pending: { icon: "○", color: "muted", text: "pending" },
   in_progress: { icon: "●", color: "warning", text: "in progress" },
   done: { icon: "✓", color: "success", text: "done" },

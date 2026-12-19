@@ -98,6 +98,8 @@ export interface LayoutEnv {
   markdown: (text: string, width: number) => string[];
   /** Lines of an open body before `▸ N more lines`. Default 12. */
   bodyLimit?: number;
+  /** Draw the `│` line left of open content. Default true. */
+  rail?: boolean;
 }
 
 /** One selectable row, or a block of open content, with its screen lines (without the selection gutter). */
@@ -191,7 +193,7 @@ function layout(nodes: readonly Node[], open: ReadonlySet<string>, expanded: Rea
 
     if (isOpen) {
       const inner = [...bars, true];
-      const prefix = barPrefix(p, inner);
+      const prefix = env.rail === false ? "" : barPrefix(p, inner);
       const cw = Math.max(1, w - visibleWidth(prefix));
       if (node.body) {
         const body = node.body;

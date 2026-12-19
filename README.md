@@ -33,7 +33,7 @@ pi install npm:pi-binder
 ## Use
 
 - Ask the agent to plan or record its work in the binder. It turns the tools on with `binder_enable` (the only tool active by default, so an unused binder costs no prompt text).
-- `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. Press `e` on the Plan tab to edit the plan yourself; the agent sees your changes with the next prompt.
+- `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step as a heading with its status and full description. Press `e` to edit the plan and its steps yourself, as one Markdown file: the steps follow the plan text, each one starting at a hidden `<!--[ step N ]-->` marker. The agent sees your changes with the next prompt.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 
 ### Plan tools

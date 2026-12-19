@@ -209,7 +209,7 @@ describe("/binder, editing the plan", () => {
   it("edits with Pi's externalEditor setting, stores the revision and sends the message with display and nextTurn", async () => {
     await rig.call("binder_write_plan", { markdown: planDoc("# Plan\n\nOld.\n", [{ n: 1, title: "Only step" }]) });
     const sendMessage = vi.fn();
-    const pi = { sendMessage, getSettings: () => ({ externalEditor: `sh -c 'printf "# Plan\\n\\nNew.\\n" > "$0"'` }) };
+    const pi = { sendMessage, getSettings: () => ({ externalEditor: `sh -c 'sed -i.bak "s/Old\\./New./" "$0"'` }) };
     const { viewer, handle } = await openOverlay(pi);
     expect(handle).toBeDefined();
     viewer.handleInput("2");
@@ -222,7 +222,7 @@ describe("/binder, editing the plan", () => {
     const [message, options] = sendMessage.mock.calls[0]!;
     expect(message).toMatchObject({ customType: "binder-plan-edited", display: true });
     expect(message.content).toContain("The user edited the plan.");
-    expect(message.content).toContain("Steps (unchanged): 1 Only step · pending");
+    expect(message.content).toContain("Steps: 1 Only step · pending");
     expect(options).toEqual({ deliverAs: "nextTurn" });
     // not seen yet: the message goes out with the next prompt, and `before_agent_start` marks it then
     expect(rig.env.seen.get(rig.root.sessionId)).toBe(1);
@@ -236,7 +236,7 @@ describe("/binder, editing the plan", () => {
     const plan = JSON.stringify({ id: "pln_ZZZ", type: "plan", ts: "2026-01-01T00:00:00.000Z", session: "x", author: { kind: "agent", name: "main" }, markdown: "# Plan\n\nAgent.\n", steps: [{ n: 1, title: "Only step" }], reset: [] });
     // The editor: writes the file and, meanwhile, the agent stores a newer revision.
     const script = join(rig.tmp, "editor.cjs");
-    writeFileSync(script, `const fs = require("fs"); fs.appendFileSync(${JSON.stringify(events)}, ${JSON.stringify(plan + "\n")}); fs.writeFileSync(process.argv[2], "# Plan\\n\\nMine.\\n");`);
+    writeFileSync(script, `const fs = require("fs"); fs.appendFileSync(${JSON.stringify(events)}, ${JSON.stringify(plan + "\n")}); const file = process.argv[2]; fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("Old.", "Mine."));`);
     rig.config.value = { config: { ...rig.config.value.config, editor: `${JSON.stringify(process.execPath)} ${JSON.stringify(script)} {file}` } };
     const sendMessage = vi.fn();
     const { viewer, handle, confirm } = await openOverlay({ sendMessage, getSettings: () => ({}) });
@@ -248,7 +248,7 @@ describe("/binder, editing the plan", () => {
     viewer.handleInput("2");
     viewer.handleInput("e");
     await viewer.settled();
-    expect(confirm).toHaveBeenCalledWith("Plan changed", "The plan changed while you edited (revision 2 by main). Save yours as revision 3 anyway?");
+    expect(confirm).toHaveBeenCalledWith("Plan changed", "The plan changed while you edited (revision 2 by main). Save yours as revision 3 anyway? It replaces the plan text and the steps.");
     expect(handle.setHidden.mock.calls).toEqual([[true], [false]]);
     expect(handle.focus).toHaveBeenCalledTimes(1);
     expect(handle.focus.mock.invocationCallOrder[0]).toBeGreaterThan(handle.setHidden.mock.invocationCallOrder[1]!);

@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { initTheme } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { derive } from "../src/derive.ts";
+import { toDoc } from "../src/plan-doc.ts";
 import { storedPlanText } from "../src/plan.ts";
 import { DIFF_CAP, normalizePlan, planEditedText } from "../src/tui/plan-edit.ts";
 import { NO_CHANGES_NOTE, READ_ONLY_NOTE, resetPendingPlans } from "../src/tui/actions.ts";
@@ -80,6 +81,16 @@ async function setup(options: { events?: boolean; confirm?: boolean; platform?: 
 type Rigged = Awaited<ReturnType<typeof setup>>;
 const base = `pi-binder-${process.getuid?.()}`;
 const edited = (s: Rigged): string => join(s.tmp, base, s.root);
+/** The steps of `setup`'s plan. */
+const STEPS = [{ n: 1, title: "Store and tools" }, { n: 2, title: "Copy plan" }, { n: 3, title: "Session lookup" }];
+/** The plan document with this Markdown and `setup`'s steps. */
+const doc = (markdown: string): string => toDoc(markdown, STEPS);
+/** What a user does in the editor: replaces the plan text above the first step of the plan document, keeps the steps. */
+function setText(file: string, markdown: string): void {
+  const current = readFileSync(file, "utf8");
+  const steps = current.slice(current.indexOf("<!--[ step"));
+  writeFileSync(file, markdown === "" ? steps : `${markdown.trimEnd()}\n\n${steps}`);
+}
 
 describe("the editor command and the TUI around it", () => {
   it("stops the TUI, runs the editor from the config with {file} and {line}, starts it again and redraws", async () => {
@@ -228,7 +239,7 @@ describe("what e opens", () => {
     });
     o.press("e");
     await o.viewer.settled();
-    expect(content).toBe("# Other plan\n");
+    expect(content).toBe(toDoc("# Other plan\n", [{ n: 1, title: "X" }]));
     const file = join(s.tmp, base, "other-root", "plan-revision-1.md");
     expect(statSync(file).mode & 0o222).toBe(0);
     expect(o.text()).toContain("changes you make do not change the binder");
@@ -252,7 +263,7 @@ describe("editing the plan", () => {
     });
     s.v.press("e");
     await s.v.viewer.settled();
-    expect(before).toBe("# The plan\n\nFirst paragraph.\n\nSecond paragraph.\n");
+    expect(before).toBe(doc("# The plan\n\nFirst paragraph.\n\nSecond paragraph.\n"));
     expect(mode & 0o200).not.toBe(0);
     expect(s.status()).toBe(NO_CHANGES_NOTE);
     expect(derive(rig.events()).revisions).toHaveLength(1);
@@ -263,7 +274,7 @@ describe("editing the plan", () => {
     const s = await setup();
     s.v.press("3");
     goTo(s.v, "Copy plan");
-    s.editors.push((file) => writeFileSync(file, "# The plan\n\nEdited from the steps tab.\n"));
+    s.editors.push((file) => setText(file, "# The plan\n\nEdited from the steps tab.\n"));
     s.v.press("e");
     await s.v.viewer.settled();
     expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nEdited from the steps tab.");
@@ -272,7 +283,7 @@ describe("editing the plan", () => {
   it("stores a revision with the new Markdown, the current steps and the user as author; tells the agent; moves the last seen revision", async () => {
     const s = await setup();
     s.v.press("2");
-    s.editors.push((file) => writeFileSync(file, "# The plan\n\nFirst paragraph.\n\nA better second paragraph.\n"));
+    s.editors.push((file) => setText(file, "# The plan\n\nFirst paragraph.\n\nA better second paragraph.\n"));
     s.v.press("e");
     await s.v.viewer.settled();
 
@@ -299,7 +310,7 @@ describe("editing the plan", () => {
       "Check whether any step status is now wrong and fix it with binder_update_step.",
       "If you keep a copy of the plan in a file, update it.",
     ]);
-    expect(lines.at(-4)).toBe("Steps (unchanged): 1 Store and tools · done  2 Copy plan · in progress  3 Session lookup · pending");
+    expect(lines.at(-4)).toBe("Steps: 1 Store and tools · done  2 Copy plan · in progress  3 Session lookup · pending");
     // the message is only sent: the agent has it with its next prompt (`before_agent_start`)
     expect(rig.env.seen.get(rig.root.sessionId)).toBe(1);
     expect(rig.env.planEdited.has(rig.root.sessionId)).toBe(true);
@@ -313,7 +324,7 @@ describe("editing the plan", () => {
     expect(rig.env.seen.get(rig.root.sessionId)).toBe(1);
     rig.env.wrote.delete(rig.root.sessionId);
     s.v.press("2"); // the viewer reads revision 2, so there is nothing newer to ask about
-    s.editors.push((file) => writeFileSync(file, "# The plan\n\nUser's version.\n"));
+    s.editors.push((file) => setText(file, "# The plan\n\nUser's version.\n"));
     s.v.press("e");
     await s.v.viewer.settled();
     expect(s.confirm).not.toHaveBeenCalled();
@@ -327,11 +338,11 @@ describe("editing the plan", () => {
     s.v.press("2");
     s.editors.push((file) => {
       openCall(rig.env, rig.host()).binder.append({ type: "plan", markdown: "# The plan\n\nThe agent's text.\n", steps: [{ n: 1, title: "Store and tools" }, { n: 2, title: "Copy plan" }, { n: 3, title: "Session lookup" }], reset: [] });
-      writeFileSync(file, "# The plan\n\nMy text.\n");
+      setText(file, "# The plan\n\nMy text.\n");
     });
     s.v.press("e");
     await s.v.viewer.settled();
-    expect(s.confirm).toHaveBeenCalledWith("Plan changed", "The plan changed while you edited (revision 2 by main). Save yours as revision 3 anyway?");
+    expect(s.confirm).toHaveBeenCalledWith("Plan changed", "The plan changed while you edited (revision 2 by main). Save yours as revision 3 anyway? It replaces the plan text and the steps.");
     const d = derive(rig.events());
     expect(d.revisions).toHaveLength(3);
     expect(d.revisions[2]!.markdown).toBe("# The plan\n\nMy text.\n");
@@ -345,14 +356,14 @@ describe("editing the plan", () => {
     s.v.press("2");
     s.editors.push((file) => {
       openCall(rig.env, rig.host()).binder.append({ type: "plan", markdown: "# The plan\n\nThe agent's text.\n", steps: [{ n: 1, title: "Store and tools" }], reset: [] });
-      writeFileSync(file, "# The plan\n\nMy text.\n");
+      setText(file, "# The plan\n\nMy text.\n");
     });
     s.v.press("e");
     await s.v.viewer.settled();
     expect(s.confirm).toHaveBeenCalledTimes(1);
     expect(derive(rig.events()).revisions).toHaveLength(2);
     expect(s.sent).toEqual([]);
-    expect(readFileSync(planFile(s), "utf8")).toBe("# The plan\n\nMy text.\n"); // kept
+    expect(readFileSync(planFile(s), "utf8")).toBe(doc("# The plan\n\nMy text.\n")); // kept
     expect(s.status()).toContain("Not saved");
     expect(s.v.render(120).at(-2)).toContain("R read file");
 
@@ -373,7 +384,7 @@ describe("editing the plan", () => {
     await s.v.viewer.settled();
     expect(s.status()).toBe(NO_CHANGES_NOTE); // still no change
 
-    writeFileSync(planFile(s), "# The plan\n\nSaved later in the GUI.\n");
+    setText(planFile(s), "# The plan\n\nSaved later in the GUI.\n");
     s.v.press("R");
     await s.v.viewer.settled();
     expect(s.status()).toBe("Saved as revision 2. The agent is told with your next prompt.");
@@ -395,7 +406,7 @@ describe("editing the plan", () => {
   it("an editor that adds a final newline is not a change", async () => {
     const s = await setup();
     s.v.press("2");
-    s.editors.push((file) => writeFileSync(file, "# The plan\n\nFirst paragraph.\n\nSecond paragraph.\n\n\n"));
+    s.editors.push((file) => writeFileSync(file, `${readFileSync(file, "utf8")}\n\n`));
     s.v.press("e");
     await s.v.viewer.settled();
     expect(s.status()).toBe(NO_CHANGES_NOTE);
@@ -405,12 +416,70 @@ describe("editing the plan", () => {
   it("an empty plan text is stored when there are steps; the edit keeps the steps", async () => {
     const s = await setup();
     s.v.press("2");
-    s.editors.push((file) => writeFileSync(file, ""));
+    s.editors.push((file) => setText(file, ""));
     s.v.press("e");
     await s.v.viewer.settled();
     const d = derive(rig.events());
     expect(d.revisions.at(-1)!.markdown).toBe("");
     expect(d.currentSteps).toHaveLength(3);
+  });
+
+  it("edits the steps in the same document: rename, add (a number used twice gets a free one), remove, reorder; statuses of continuing steps stay", async () => {
+    const s = await setup();
+    s.v.press("2");
+    s.editors.push((file) =>
+      writeFileSync(
+        file,
+        readFileSync(file, "utf8")
+          .replace("## Copy plan", "## Copy the plan\n\nWith **statuses**.")
+          .replace(/<!--\[ step 3 \]-->\n## Session lookup\n/, "")
+          .replace("<!--[ step 1 ]-->", "<!--[ step 1 ]-->\n## Docs\n\n<!--[ step 1 ]-->"),
+      ),
+    );
+    s.v.press("e");
+    await s.v.viewer.settled();
+    const d = derive(rig.events());
+    expect(d.revisions).toHaveLength(2);
+    expect(d.revisions[1]!.markdown).toBe("# The plan\n\nFirst paragraph.\n\nSecond paragraph."); // unchanged, exactly
+    expect(d.currentSteps.map((x) => [x.n, x.title, x.description, x.status])).toEqual([
+      [4, "Docs", undefined, "pending"],
+      [1, "Store and tools", undefined, "done"],
+      [2, "Copy the plan", "With **statuses**.", "pending"], // its title changed: reset
+    ]);
+    const message = s.sent[0]!.content;
+    expect(s.status()).toBe('Saved as revision 2. Step number 1 was used twice: "Docs" is now step 4. The agent is told with your next prompt.');
+    expect(message).toMatch(/\+ *\d+ <!--\[ step 4 \]-->/); // the diff is of stored revisions: the new step has its new number
+    expect(message).toMatch(/- *\d+ ## Session lookup/);
+    expect(message).toContain("Steps: 4 Docs · pending  1 Store and tools · done  2 Copy the plan · pending");
+    expect(message).toContain("Step 2 was reset to pending because the user changed its title.");
+  });
+
+  it("a document it can't read is not saved: the status line says why, the file is kept for R", async () => {
+    const s = await setup();
+    s.v.press("2");
+    let written = "";
+    s.editors.push((file) => writeFileSync(file, (written = readFileSync(file, "utf8").replace("Second paragraph.", "```sh\nunclosed"))));
+    s.v.press("e");
+    await s.v.viewer.settled();
+    expect(s.status()).toContain("Not saved: line 5: this code fence is never closed");
+    expect(derive(rig.events()).revisions).toHaveLength(1);
+    expect(s.sent).toEqual([]);
+    expect(readFileSync(planFile(s), "utf8")).toBe(written);
+  });
+
+  it("when the session can't open its binder, the plan opens read-only and the status line says why", async () => {
+    const s = await setup();
+    const v = makeViewer(rig.storageDir, { view: "binder", rootId: rig.root.rootId }, {
+      rows: 60,
+      currentRootId: rig.root.rootId,
+      session: { call: () => { throw new Error("no session file"); }, send: () => {}, confirm: async () => true, piEditor: () => undefined },
+      editor: "ed {file}",
+      system: { run: s.run, tmpdir: s.tmp, platform: "linux" },
+    });
+    v.press("2", "e");
+    await v.viewer.settled();
+    expect(v.text(240)).toContain("(this session can't write its binder: no session file)");
+    expect(statSync(join(edited(s), "plan-revision-1.md")).mode & 0o222).toBe(0);
   });
 
   it("without a plan there is nothing to edit", async () => {
@@ -420,6 +489,50 @@ describe("editing the plan", () => {
     v.press("2", "e");
     expect(v.text()).toContain("No plan.");
     expect(s.runs).toEqual([]);
+  });
+});
+
+describe("resetting the plan to a revision (r in Plan edits)", () => {
+  /** Revision 2 changes the text, renames step 2 and adds step 4. */
+  const revise = () =>
+    rig.call("binder_write_plan", {
+      markdown: planDoc("# The plan\n\nRewritten.\n", [{ n: 1, title: "Store and tools" }, { n: 2, title: "Copy the plan" }, { n: 3, title: "Session lookup" }, { n: 4, title: "Docs" }]),
+    });
+
+  it("after a yes, stores the revision's text and steps as the next revision by the user, tells the agent, and shows the plan", async () => {
+    const s = await setup();
+    await revise();
+    s.v.press("2", "d");
+    expect(s.footer()).not.toContain("reset"); // the latest revision
+    s.v.press("-");
+    expect(s.footer()).toContain("r reset plan to this");
+    s.v.press("r");
+    await s.v.viewer.settled();
+    expect(s.confirm).toHaveBeenCalledWith("Reset the plan", "Reset the plan to revision 1? Its text and steps are saved as revision 3. Steps that continue keep their status.");
+    const d = derive(rig.events());
+    const rev = d.revisions.at(-1)!;
+    expect(rev.revision).toBe(3);
+    expect(rev.markdown).toBe(d.revisions[0]!.markdown);
+    expect(rev.steps).toEqual(d.revisions[0]!.steps);
+    expect(rev.event.author).toEqual({ kind: "human", name: "User" });
+    expect(d.currentSteps.map((x) => [x.n, x.status])).toEqual([[1, "done"], [2, "pending"], [3, "pending"]]); // step 2 was renamed back: reset
+    expect(s.status()).toBe("Plan reset to revision 1, saved as revision 3. The agent is told with your next prompt.");
+    expect(s.sent).toHaveLength(1);
+    expect(s.sent[0]!.content.split("\n")[0]).toBe("The user reset the plan to revision 1.");
+    expect(s.sent[0]!.content).toContain("Step 2 was reset to pending because the user changed its title.");
+    expect(s.v.text()).not.toContain("Plan edits");
+    expect(s.v.text()).toContain("revision 3 of 3");
+  });
+
+  it("on no, nothing is stored", async () => {
+    const s = await setup({ confirm: false });
+    await revise();
+    s.v.press("2", "d", "-", "r");
+    await s.v.viewer.settled();
+    expect(derive(rig.events()).revisions).toHaveLength(2);
+    expect(s.status()).toBe("Not reset.");
+    expect(s.sent).toEqual([]);
+    expect(s.v.text()).toContain("Plan edits · revision 1 of 2");
   });
 });
 
@@ -434,7 +547,7 @@ describe("the message to the agent", () => {
       " 1 one",
       "-2 two",
       "+2 2",
-      "Steps (unchanged): 1 A · done  2 B · in progress",
+      "Steps: 1 A · done  2 B · in progress",
       "If the steps no longer match the plan, change them with binder_edit_plan.",
       "Check whether any step status is now wrong and fix it with binder_update_step.",
       "If you keep a copy of the plan in a file, update it.",
@@ -694,7 +807,7 @@ describe("a plan edit that stays pending", () => {
     await s.v.viewer.settled();
     s.v.press(KEYS.escape);
     expect(s.v.done).toHaveBeenCalled();
-    writeFileSync(planFile(s), "# The plan\n\nSaved in the GUI after closing.\n");
+    setText(planFile(s), "# The plan\n\nSaved in the GUI after closing.\n");
 
     const again = reopen(s);
     again.press("2");
@@ -709,7 +822,7 @@ describe("a plan edit that stays pending", () => {
     const s = await setup();
     s.v.press("2", "e");
     await s.v.viewer.settled();
-    writeFileSync(planFile(s), "# The plan\n\nUnsaved text.\n");
+    setText(planFile(s), "# The plan\n\nUnsaved text.\n");
 
     const again = reopen(s);
     again.press("2");
@@ -717,7 +830,7 @@ describe("a plan edit that stays pending", () => {
     s.editors.push((file) => void (seen = readFileSync(file, "utf8")));
     again.press("e");
     await again.viewer.settled();
-    expect(seen).toBe("# The plan\n\nUnsaved text.\n");
+    expect(seen).toBe(doc("# The plan\n\nUnsaved text.\n"));
     expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nUnsaved text.");
   });
 
@@ -732,7 +845,7 @@ describe("a plan edit that stays pending", () => {
     s.editors.push((file) => void (seen = readFileSync(file, "utf8")));
     again.press("e");
     await again.viewer.settled();
-    expect(seen).toBe("# The plan\n\nThe agent moved on.\n");
+    expect(seen).toBe(doc("# The plan\n\nThe agent moved on.\n"));
   });
 
   it("on no the file stays, also through closing the overlay and pressing e again", async () => {
@@ -740,7 +853,7 @@ describe("a plan edit that stays pending", () => {
     s.v.press("2");
     s.editors.push((file) => {
       openCall(rig.env, rig.host()).binder.append({ type: "plan", markdown: "# The plan\n\nThe agent's text.\n", steps: [{ n: 1, title: "Store and tools" }], reset: [] });
-      writeFileSync(file, "# The plan\n\nMy text.\n");
+      setText(file, "# The plan\n\nMy text.\n");
     });
     s.v.press("e");
     await s.v.viewer.settled();
@@ -753,8 +866,8 @@ describe("a plan edit that stays pending", () => {
     s.editors.push((file) => void (seen = readFileSync(file, "utf8")));
     again.press("e"); // the dialog is asked again (still no)
     await again.viewer.settled();
-    expect(seen).toBe("# The plan\n\nMy text.\n");
-    expect(readFileSync(planFile(s), "utf8")).toBe("# The plan\n\nMy text.\n");
+    expect(seen).toBe(doc("# The plan\n\nMy text.\n"));
+    expect(readFileSync(planFile(s), "utf8")).toBe(doc("# The plan\n\nMy text.\n"));
     expect(s.confirm).toHaveBeenCalledTimes(2);
     expect(derive(rig.events()).revisions).toHaveLength(2);
   });
@@ -764,7 +877,7 @@ describe("what the agent is told, and when", () => {
   it("an agent write after the edit and before its next prompt is rejected once, then stored", async () => {
     const s = await setup();
     s.v.press("2");
-    s.editors.push((file) => writeFileSync(file, "# The plan\n\nUser's version.\n"));
+    s.editors.push((file) => setText(file, "# The plan\n\nUser's version.\n"));
     s.v.press("e");
     await s.v.viewer.settled();
     expect(derive(rig.events()).revisions).toHaveLength(2);
@@ -778,7 +891,7 @@ describe("what the agent is told, and when", () => {
   it("stores the text with clean line ends and no trailing blank lines, so the diff has only the real change", async () => {
     const s = await setup();
     s.v.press("2");
-    s.editors.push((file) => writeFileSync(file, "# The plan\r\n\r\nFirst changed.\r\n\r\nSecond paragraph.\r\n\r\n\r\n"));
+    s.editors.push((file) => setText(file, "# The plan\r\n\r\nFirst changed.\r\n\r\nSecond paragraph.\r\n\r\n\r\n"));
     s.v.press("e");
     await s.v.viewer.settled();
     expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nFirst changed.\n\nSecond paragraph.");

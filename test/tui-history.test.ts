@@ -220,7 +220,7 @@ describe("← back and → forward", () => {
     v.press(KEYS.enter);
     goTo(v, "→ plan edits, revision 1");
     v.press(KEYS.enter);
-    expect(footer(v)).toBe("← back · = newer · e editor · Esc close");
+    expect(footer(v)).toBe("← back · = newer · r reset plan to this · e editor · Esc close");
     v.press(KEYS.escape);
     expect(bar(v)).toContain("[Plan]");
     expect(v.text()).not.toContain("Plan edits");
