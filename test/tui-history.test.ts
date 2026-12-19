@@ -178,11 +178,11 @@ describe("← back and → forward", () => {
     const v = open();
     expect(footer(v)).not.toMatch(/← back|→ forward/);
     jumpToStep(v);
-    expect(footer(v)).toBe("← back · ↑↓ select · Space collapse · e editor · l binders");
+    expect(footer(v)).toBe("← back · ↑↓ move · Space collapse · e editor · l binders");
     v.press(KEYS.left);
-    expect(footer(v)).toBe("→ forward · ↑↓ select · Enter go to step · p parent");
+    expect(footer(v)).toBe("→ forward · ↑↓ move · Enter go to step · p parent");
     v.press(KEYS.right);
-    expect(footer(v)).toBe("← back · ↑↓ select · Space collapse · e editor · l binders");
+    expect(footer(v)).toBe("← back · ↑↓ move · Space collapse · e editor · l binders");
 
     // Two jumps, one step back: both are there, back first.
     v.press("5", KEYS.enter);
@@ -191,7 +191,7 @@ describe("← back and → forward", () => {
     expect(bar(v)).toContain("[Timeline]");
     v.press(KEYS.left);
     expect(bar(v)).toContain("[Artifacts");
-    expect(footer(v)).toMatch(/^← back · → forward · ↑↓ select · /);
+    expect(footer(v)).toMatch(/^← back · → forward · ↑↓ move · /);
   });
 
   it("remembers 50 places", () => {
@@ -397,7 +397,7 @@ describe("Space", () => {
     goTo(v, "Finding: Copy drops");
     v.press(KEYS.enter);
     goTo(v, "→ step 2 Copy plan");
-    expect(footer(v)).toBe("↑↓ select · Enter go to step · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to step · p parent");
     v.press(KEYS.space);
     expect(bar(v)).toContain("[Timeline]"); // it did not follow the link
     expect(v.selected()).toContain("▸ ⚑ Finding: Copy drops");

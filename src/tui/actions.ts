@@ -5,7 +5,7 @@ import { derive } from "../derive.ts";
 import type { PlanStep } from "../derive.ts";
 import { fromDoc, renumberedText, toDoc } from "../plan-doc.ts";
 import type { Call } from "../tools/index.ts";
-import { defaultRun, clipboardCommands, isWebUrl, openCommand, osc52, revealCommand } from "./system.ts";
+import { defaultRun, clipboardCommands, isWebUrl, openCommand, osc52, revealCommand, trashCommand } from "./system.ts";
 import type { Run } from "./system.ts";
 import { normalizePlan, storeHumanPlan } from "./plan-edit.ts";
 import { authorLabel } from "./style.ts";
@@ -326,5 +326,12 @@ export class Actions {
     }
     this.system.write(osc52(path));
     this.deps.note(`Copied the path with the terminal: ${path}`);
+  }
+
+  /** Moves a folder to the OS trash. False when that did not work (no such program, or the folder is still there). */
+  trash(path: string): boolean {
+    const { command, args } = trashCommand(path, this.system.platform);
+    const result = this.system.run(command, args);
+    return !result.error && result.status === 0 && !existsSync(path);
   }
 }

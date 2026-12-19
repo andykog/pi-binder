@@ -229,7 +229,20 @@ export class BinderViewer implements Component {
   }
 
   private newList(options: { notice?: string | undefined; query?: string | undefined }): ListScreen {
-    return new ListScreen(this.screenDeps, { ...options, currentRootId: this.deps.currentRootId, hasBack: () => this.binder !== undefined });
+    const session = this.deps.session;
+    return new ListScreen(this.screenDeps, {
+      ...options,
+      currentRootId: this.deps.currentRootId,
+      hasBack: () => this.binder !== undefined,
+      confirm: session ? (title, message) => session.confirm(title, message) : undefined,
+      onRemoved: (rootIds) => this.forget(rootIds),
+    });
+  }
+
+  /** Binders removed from the list: their screens go, so `Esc`, `←` and `→` don't show them again. */
+  private forget(rootIds: string[]): void {
+    for (const id of rootIds) this.binders.delete(id);
+    if (this.binder && rootIds.includes(this.binder.rootId)) this.binder = undefined;
   }
 
   private showList(options: { notice?: string; query?: string }): void {

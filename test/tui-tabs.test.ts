@@ -45,7 +45,7 @@ describe("Plan tab", () => {
     v.press("2");
     expect(v.text()).toContain("revision 2 of 2 · Tue 16 Dec 10:25 · main");
     expect(v.text()).toContain("Session lookup");
-    expect(footer(v)).toBe("↑↓ select · Space collapse · d plan edits · e editor · l binders");
+    expect(footer(v)).toBe("↑↓ move · Space collapse · d plan edits · e editor · l binders");
   });
 
   it("d opens Plan edits, [ / ] change the revision and stop at the ends, Esc goes back", () => {
@@ -121,7 +121,7 @@ describe("Plan tab", () => {
     expect(v.text()).toContain("Create the store and the tools.");
     v.press(KEYS.space);
     expect(v.text()).not.toContain("Store, copy, view.");
-    expect(footer(v)).toBe("↑↓ select · Space open · d plan edits · e editor · l binders");
+    expect(footer(v)).toBe("↑↓ move · Space open · d plan edits · e editor · l binders");
     v.press(KEYS.down);
     expect(v.selected()).toContain("1 Store and tools");
     v.press(KEYS.space);
@@ -296,7 +296,7 @@ describe("Steps tab", () => {
     const v = open();
     v.press("3");
     goTo(v, "⇄ step 2");
-    expect(footer(v)).toBe("↑↓ select · Space open · e editor · l binders");
+    expect(footer(v)).toBe("↑↓ move · Space open · e editor · l binders");
     v.press(KEYS.enter);
     expect(v.text()).toContain("Planned jsdiff.");
     expect(v.text()).toContain("10:20 · head a1b2c3d+");
@@ -510,14 +510,14 @@ describe("Artifacts tab", () => {
     const v = open();
     v.press("5");
     expect(v.text()).not.toMatch(/[▸▾]/);
-    expect(footer(v)).toBe("↑↓ select · Space first lines · e editor · o open · r reveal · y copy path");
+    expect(footer(v)).toBe("↑↓ move · Space first lines · e editor · o open · r reveal · y copy path");
     v.press(KEYS.enter);
     expect(v.text()).toContain("test line 1");
     expect(v.text()).toContain("▸ 10 more lines"); // size and path, then 20 lines: the first 12 show
     expect(v.text()).toContain("→ Check: npm test · step 2");
     expect(v.text()).not.toMatch(/▸ ❏|▾ ❏/);
     goTo(v, "diff-view.png");
-    expect(footer(v)).toBe("↑↓ select · Space preview · o open · r reveal · y copy path");
+    expect(footer(v)).toBe("↑↓ move · Space preview · o open · r reveal · y copy path");
   });
 
   it("shows an image inline when the terminal supports it", () => {
@@ -653,17 +653,17 @@ describe("links", () => {
     goTo(v, "Finding: Copy drops");
     v.press(KEYS.enter);
     goTo(v, "→ step 2 Copy plan");
-    expect(footer(v)).toBe("↑↓ select · Enter go to step · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to step · p parent");
     v.press(KEYS.enter);
     expect(bar(v)).toContain("[Steps (1/5)]");
     expect(v.selected()).toContain("▾ 2 Copy plan");
-    expect(footer(v)).toBe("← back · ↑↓ select · Space collapse · e editor · l binders");
+    expect(footer(v)).toBe("← back · ↑↓ move · Space collapse · e editor · l binders");
     // near the top of the view
     expect(v.render(80)[3]).toContain("▌");
     v.press(KEYS.left);
     expect(bar(v)).toContain("[Timeline]");
     expect(v.selected()).toContain("→ step 2 Copy plan");
-    expect(footer(v)).toBe("→ forward · ↑↓ select · Enter go to step · p parent");
+    expect(footer(v)).toBe("→ forward · ↑↓ move · Enter go to step · p parent");
     expect(v.done).not.toHaveBeenCalled();
     v.press(KEYS.escape);
     expect(v.done).toHaveBeenCalledTimes(1);
@@ -748,7 +748,7 @@ describe("links", () => {
     goTo(v, "Finding: Copy drops");
     v.press(KEYS.enter);
     goTo(v, "→ src/plan.ts:312");
-    expect(footer(v)).toBe("↑↓ select · Enter open in editor · y copy path · r reveal · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter open in editor · y copy path · r reveal · p parent");
     v.press(KEYS.enter);
     expect(status(v)).toBe("File not found: /work/pi-binder/src/plan.ts"); // relative to the manifest's cwd
     expect(v.selected()).toContain("→ src/plan.ts:312");
@@ -760,7 +760,7 @@ describe("links", () => {
     const v = open("pr", 20);
     v.press(KEYS.enter);
     goTo(v, "→ https://github.com");
-    expect(footer(v)).toBe("↑↓ select · Enter open link · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter open link · p parent");
     v.press(KEYS.enter);
     expect(status(v)).toBe(""); // the default test system runs nothing and reports success
   });
@@ -823,7 +823,7 @@ describe("links between binders", () => {
     goTo(v, "Plan revision 1");
     v.press(KEYS.enter);
     goTo(v, "→ copied from binder tabs");
-    expect(footer(v)).toBe("↑↓ select · Enter go to binder · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to binder · p parent");
     v.press(KEYS.enter);
     expect(v.render(100)[0]).toContain("feat/binder-viewer");
     expect(v.selected()).toContain("Plan revision 2");
@@ -945,7 +945,7 @@ describe("links in both directions", () => {
     v.press(KEYS.enter);
     expect(footer(v)).toContain("Space collapse");
     v.press(KEYS.down);
-    expect(footer(v)).toBe("↑↓ select · Enter go to binder · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to binder · p parent");
     v.press(KEYS.enter);
     expect(v.render(100)[0]).toContain("feat/fork");
     expect(v.text()).toContain("Forked from binder tabs"); // and back

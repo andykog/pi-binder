@@ -71,7 +71,7 @@ describe("Timeline", () => {
     v.press(KEYS.enter, KEYS.down);
     expect(v.selected()).toContain("→ src/store.ts:42");
     expect(v.text()).toContain("→ step 1 Store and tools");
-    expect(v.text()).toContain("↑↓ select · Enter open in editor · y copy path · r reveal · p parent");
+    expect(v.text()).toContain("↑↓ move · Enter open in editor · y copy path · r reveal · p parent");
   });
 
   it("wraps the full title of an open entry and moves author and badges to the meta line", () => {

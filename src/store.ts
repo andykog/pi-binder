@@ -12,6 +12,7 @@ import {
   readSync,
   realpathSync,
   renameSync,
+  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -234,6 +235,24 @@ export const MAX_EVENT_BYTES = 1024 * 1024;
 
 export function binderDir(storageDir: string, rootSessionId: string): string {
   return join(storageDir, rootSessionId);
+}
+
+/** Where `x` in the binder list moves binders when the OS trash does not work. Not a binder: the list skips it. */
+export const TRASH_DIR = ".trash";
+
+/** Moves a binder folder to `<storageDir>/.trash/<rootId>` (`<rootId>-<time>` when that is taken). Returns the new path. */
+export function trashBinder(storageDir: string, rootId: string): string {
+  const trash = join(storageDir, TRASH_DIR);
+  mkdirSync(trash, { recursive: true, mode: 0o700 });
+  let target = join(trash, rootId);
+  if (existsSync(target)) target = `${target}-${Date.now()}`;
+  renameSync(binderDir(storageDir, rootId), target);
+  return target;
+}
+
+/** Deletes a binder folder for good. */
+export function deleteBinder(storageDir: string, rootId: string): void {
+  rmSync(binderDir(storageDir, rootId), { recursive: true, force: true });
 }
 
 /** Parses events.jsonl text; lines that don't parse or lack a string id and type are skipped. */

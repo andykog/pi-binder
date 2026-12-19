@@ -35,7 +35,7 @@ exports[`Timeline > collapsed, with artifacts, day separators and badges, at 80 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space open · e editor · t telemetry · l binders                  │
+│ ↑↓ move · Space open · e editor · t telemetry · l binders                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -74,7 +74,7 @@ exports[`Timeline > collapsed, with artifacts, day separators and badges, at 120
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space open · e editor · t telemetry · l binders                                                          │
+│ ↑↓ move · Space open · e editor · t telemetry · l binders                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -95,7 +95,7 @@ exports[`Timeline > opens an empty binder (only the session event) and a binder 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · l binders                                                        │
+│ ↑↓ move · l binders                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -116,7 +116,7 @@ exports[`Timeline > opens an empty binder (only the session event) and a binder 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · e editor · t telemetry · l binders                               │
+│ ↑↓ move · e editor · t telemetry · l binders                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -182,7 +182,7 @@ exports[`Timeline > with open entries (finding with links, deviation with an ope
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · e editor · t telemetry · l binders                               │
+│ ↑↓ move · e editor · t telemetry · l binders                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -248,7 +248,7 @@ exports[`Timeline > with open entries (finding with links, deviation with an ope
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · e editor · t telemetry · l binders                                                                       │
+│ ↑↓ move · e editor · t telemetry · l binders                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -287,13 +287,13 @@ exports[`Timeline > wraps the full title of an open entry and moves author and b
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space collapse · e editor · t telemetry · l binders              │
+│ ↑↓ move · Space collapse · e editor · t telemetry · l binders                │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
 exports[`binder list > lists the current binder first, then newest first, at 80 columns 1`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
-│ Filter: type to filter by repo, branch, PR or title                          │
+│ Filter: / to filter by repo, branch, PR or title                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │    DATE        REPO          BRANCH            PR      TITLE            OPEN │
 │▌ ● 2025-12-16  pi-binder     feat/binder-sto…  #7      pi-binder exte…     1 │
@@ -311,13 +311,13 @@ exports[`binder list > lists the current binder first, then newest first, at 80 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Enter open · Esc close                                           │
+│ ↑↓ move · Enter open · Esc close                                             │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
 exports[`binder list > lists the current binder first, then newest first, at 120 columns 1`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Filter: type to filter by repo, branch, PR or title                                                                  │
+│ Filter: / to filter by repo, branch, PR or title                                                                     │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │    DATE        REPO          BRANCH               PR      TITLE                                                 OPEN │
 │▌ ● 2025-12-16  pi-binder     feat/binder-store    #7      pi-binder extension                                      1 │
@@ -335,13 +335,13 @@ exports[`binder list > lists the current binder first, then newest first, at 120
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Enter open · Esc close                                                                                   │
+│ ↑↓ move · Enter open · Esc close                                                                                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
 exports[`binder list > says there is no binder for the session above the list 1`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
-│ Filter: type to filter by repo, branch, PR or title                          │
+│ Filter: / to filter by repo, branch, PR or title                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  This session has no binder yet.                                             │
 │    DATE        REPO          BRANCH            PR      TITLE            OPEN │
@@ -359,13 +359,13 @@ exports[`binder list > says there is no binder for the session above the list 1`
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Enter open · Esc close                                           │
+│ ↑↓ move · Enter open · Space select · x trash · Esc close                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
 exports[`binder list > shows a filtered list and an empty list 1`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
-│ Filter: flaky▏                                                               │
+│ Filter: flaky                                                                │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │    DATE        REPO          BRANCH            PR      TITLE            OPEN │
 │▌   2025-12-20  pi-subagents  fix/flaky-copy-…          Fix the flaky …       │
@@ -383,13 +383,13 @@ exports[`binder list > shows a filtered list and an empty list 1`] = `
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Enter open · Esc clear filter                                    │
+│ ↑↓ move · Enter open · Space select · x trash · Esc clear filter             │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
 exports[`binder list > shows a filtered list and an empty list 2`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
-│ Filter: nothing like this▏                                                   │
+│ Filter: nothing like this                                                    │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  No binder matches "nothing like this".                                      │
 │                                                                              │
@@ -407,13 +407,13 @@ exports[`binder list > shows a filtered list and an empty list 2`] = `
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Esc clear filter                                                 │
+│ ↑↓ move · Esc clear filter                                                   │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
 exports[`binder list > shows a filtered list and an empty list 3`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
-│ Filter: type to filter by repo, branch, PR or title                          │
+│ Filter: / to filter by repo, branch, PR or title                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  No binders yet.                                                             │
 │                                                                              │
@@ -431,6 +431,6 @@ exports[`binder list > shows a filtered list and an empty list 3`] = `
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Esc close                                                        │
+│ ↑↓ move · Esc close                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;

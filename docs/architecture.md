@@ -21,6 +21,8 @@ The writing session is recorded on every event (`session`, `recorded_by`). Its n
 - `manifest.json`: written once with an exclusive create. Facts that never change: `schema`, `root_session_id`, `root_session_file`, `cwd` (finding paths are relative to it), `repo_name`, `repo_remote`, `started_at`, `forked_from`.
 - `artifacts/<sha256-12>-<name>`: attached files, moved or copied in. The same content is stored once.
 
+`<storageDir>/.trash/` holds the binder folders that `x` in the binder list moved there because the OS trash did not work (`<root-session-id>`, or `<root-session-id>-<ms>` when that name is taken). The list skips it.
+
 **Writes** are one `appendFileSync` of whole lines, with no locks. Order is **file order**, not id or time order, because two sessions can race between making an event and appending it. Readers skip lines that don't parse (a torn last line) and cache the parsed file by modification time and size. One event is at most 1 MB.
 
 ## Events

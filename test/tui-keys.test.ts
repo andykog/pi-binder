@@ -97,15 +97,15 @@ describe("selection", () => {
   it("shows only the keys that work on the selected row", () => {
     const v = binder();
     goTo(v, "Step 1 started");
-    expect(footer(v)).toBe("↑↓ select · e editor · t telemetry · l binders");
+    expect(footer(v)).toBe("↑↓ move · e editor · t telemetry · l binders");
     goTo(v, "Check: npm test");
-    expect(footer(v)).toBe("↑↓ select · Space open · e editor · t telemetry · l binders");
+    expect(footer(v)).toBe("↑↓ move · Space open · e editor · t telemetry · l binders");
     v.press(KEYS.enter);
-    expect(footer(v)).toBe("↑↓ select · Space collapse · e editor · t telemetry · l binders");
+    expect(footer(v)).toBe("↑↓ move · Space collapse · e editor · t telemetry · l binders");
     v.press(KEYS.down);
-    expect(footer(v)).toBe("↑↓ select · Enter go to step · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to step · p parent");
     goTo(v, "test-output.txt");
-    expect(footer(v)).toBe("↑↓ select · Space first lines · e editor · o open · r reveal · y copy path · p parent");
+    expect(footer(v)).toBe("↑↓ move · Space first lines · e editor · o open · r reveal · y copy path · p parent");
   });
 
   it("Enter on a link goes to its target, and ← comes back to the link", () => {
@@ -113,10 +113,10 @@ describe("selection", () => {
     goTo(v, "Resolved finding");
     v.press(KEYS.enter, KEYS.down);
     expect(v.selected()).toContain("→ finding: Race in manifest create");
-    expect(footer(v)).toBe("↑↓ select · Enter go to finding · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to finding · p parent");
     v.press(KEYS.enter);
     expect(v.selected()).toContain("▾ ⚑ Finding: Race in manifest create");
-    expect(footer(v)).toBe("← back · ↑↓ select · Space collapse · e editor · t telemetry · l binders");
+    expect(footer(v)).toBe("← back · ↑↓ move · Space collapse · e editor · t telemetry · l binders");
     v.press(KEYS.left);
     expect(v.selected()).toContain("→ finding: Race in manifest create");
     expect(v.done).not.toHaveBeenCalled();
@@ -256,7 +256,7 @@ describe("scrolling", () => {
     expect(firstBodyLine(v)).toContain("Tue 16 Dec");
   });
 
-  it("scrolls the list with the page keys, while letters filter", () => {
+  it("scrolls the list with the page keys and g / G, also while typing a filter", () => {
     for (let i = 0; i < 12; i++) writeBinder(dir, `b-${i}`, [ev("meta", { key: "branch", value: `branch-${i}` })], { started_at: `2025-11-${String(10 + i)}T09:00:00.000Z` });
     const v = makeViewer(dir, { view: "list" }, { rows: 14 });
     v.render();
@@ -264,6 +264,8 @@ describe("scrolling", () => {
     v.press(KEYS.pageDown);
     expect(v.text()).not.toContain("DATE"); // header line scrolled away
     v.press("g");
+    expect(v.text()).toContain("DATE");
+    v.press("/", "g");
     expect(v.text()).toContain("Filter: g▏");
   });
 });
@@ -306,15 +308,19 @@ describe("binder list and binders", () => {
     expect(v.done).toHaveBeenCalledTimes(1);
   });
 
-  it("typing filters the list, Backspace edits, Esc clears the filter before it goes back", () => {
+  it("/ filters the list, Backspace edits, Enter keeps the filter, Esc clears it before it goes back", () => {
     const v = makeViewer(dir, { view: "list" }, { currentRootId: "root-1" });
+    expect(v.text()).toContain("Filter: / to filter by repo, branch, PR or title");
+    v.press("/");
+    expect(v.text()).toMatch(/Filter: ▏ +│/); // typing: no hint text
     v.press("o", "t", "h");
     expect(v.text()).toContain("Filter: oth▏");
     expect(v.text()).toContain("other");
     expect(v.text()).not.toContain("feat/binder");
     v.press(KEYS.backspace, KEYS.backspace, KEYS.backspace);
     expect(v.text()).toContain("feat/binder");
-    v.press("#", "7");
+    v.press("#", "7", KEYS.enter);
+    expect(v.text()).toContain("Filter: #7 ");
     expect(v.text()).toContain("feat/binder");
     expect(v.text()).not.toContain("other");
     v.press(KEYS.escape);

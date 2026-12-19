@@ -66,7 +66,7 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 }
 ```
 
-Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically.
+Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically. In the binder list (`/binder`, then `l`), `x` moves a binder to the OS trash (or `<storageDir>/.trash/` where there is none) and `X` deletes it for good, both after you confirm.
 
 ## How it works
 

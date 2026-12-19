@@ -131,7 +131,7 @@ describe("clicks", () => {
 
   it("a click on a footer hint that is not a key (↑↓) does nothing", () => {
     const v = open();
-    const { x, y } = find(v, "↑↓ select");
+    const { x, y } = find(v, "↑↓ move");
     const before = v.text();
     expect(click(v, x, y)).toEqual({ handled: true });
     expect(v.text()).toBe(before);

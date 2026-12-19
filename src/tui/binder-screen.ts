@@ -229,7 +229,7 @@ export class BinderScreen implements Screen {
   hints(): Hint[] {
     if (this.mode === "search") {
       return [
-        { key: "↑↓", label: "select" },
+        { key: "↑↓", label: "move" },
         { key: "Enter", label: "keep" },
         { key: "Esc", label: "clear" },
       ];
@@ -254,7 +254,7 @@ export class BinderScreen implements Screen {
         if (this.plan.revision < this.model.d.revisions.length) hints.push({ key: "=", label: "newer" }, { key: "r", label: "reset plan to this" });
         hints.push({ key: "e", label: "editor" });
       } else {
-        hints.push({ key: "↑↓", label: "select" });
+        hints.push({ key: "↑↓", label: "move" });
         const row = this.plan.tree().info()?.row;
         if (row?.openable) hints.push({ key: "Space", label: row.open ? "collapse" : "open" });
         if (this.plan.hasPlan) {
@@ -265,7 +265,7 @@ export class BinderScreen implements Screen {
         hints.push({ key: "l", label: "binders" });
       }
     } else {
-      hints.push({ key: "↑↓", label: "select" });
+      hints.push({ key: "↑↓", label: "move" });
       const info = this.current()!.info();
       if (info) {
         const { row, node } = info;

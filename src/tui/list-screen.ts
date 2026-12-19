@@ -1,5 +1,7 @@
+import { join } from "node:path";
 import { matchesKey, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
-import { listBinders, matchBinders } from "./model.ts";
+import { TRASH_DIR, binderDir, deleteBinder, trashBinder } from "../store.ts";
+import { incomingLinks, listBinders, matchBinders } from "./model.ts";
 import type { BinderSummary } from "./model.ts";
 import { RowTree } from "./rows.ts";
 import type { Node } from "./rows.ts";
@@ -17,7 +19,14 @@ export interface ListOptions {
   currentRootId?: string | undefined;
   /** Whether `Esc` goes back to a binder (otherwise it closes the overlay). */
   hasBack: () => boolean;
+  /** A yes/no dialog. Without it (no Pi session) nothing can be removed. */
+  confirm?: ((title: string, message: string) => Promise<boolean>) | undefined;
+  /** Binders that were moved to the trash or deleted: the viewer forgets their screens. */
+  onRemoved?: ((rootIds: string[]) => void) | undefined;
 }
+
+/** How many binders the confirm dialog names; the rest are a count. */
+const NAMED_IN_DIALOG = 10;
 
 interface Columns {
   date: number;
@@ -30,9 +39,16 @@ interface Columns {
 
 const cell = (text: string, width: number): string => truncateToWidth(text, width, "…", true);
 
-/** The binder list: date, repo, branch, PR, title, open findings. Typing filters it. */
+/**
+ * The binder list: date, repo, branch, PR, title, open findings. `/` filters it, `Space` selects binders (`✓`), `x` moves
+ * them (or the binder on the selected row) to the OS trash (else to `<storageDir>/.trash`), `X` deletes them for good.
+ */
 export class ListScreen implements Screen {
   query: string;
+  /** `search`: typing the filter (`/`). */
+  private mode: "normal" | "search" = "normal";
+  /** The root ids of the binders selected with `Space` ("select" on screen; `selected()` is the row under the cursor). */
+  private readonly marked = new Set<string>();
   private all: BinderSummary[] = [];
   private built = false;
   private readonly tree: RowTree;
@@ -54,6 +70,7 @@ export class ListScreen implements Screen {
     const same = next.length === this.all.length && next.every((b, i) => b === this.all[i]);
     if (same && this.built) return false;
     this.all = next;
+    for (const id of this.marked) if (!next.some((b) => b.rootId === id)) this.marked.delete(id);
     this.rebuild();
     this.built = true;
     return !same;
@@ -112,7 +129,7 @@ export class ListScreen implements Screen {
               title: b.title ?? "",
               open: b.openFindings > 0 ? String(b.openFindings) : "",
             },
-            b.rootId === this.options.currentRootId ? p.fg("accent", "● ") : "  ",
+            b.rootId === this.options.currentRootId ? p.fg("accent", "● ") : this.marked.has(b.rootId) ? p.fg("accent", "✓ ") : "  ",
             b,
           ),
       });
@@ -165,7 +182,8 @@ export class ListScreen implements Screen {
 
   bar(): string {
     const p = this.deps.palette;
-    return ` ${p.fg("muted", "Filter:")} ${this.query === "" ? dim(p, "type to filter by repo, branch, PR or title") : `${this.query}${p.fg("accent", "▏")}`}`;
+    if (this.mode === "search") return ` ${p.fg("muted", "Filter:")} ${this.query}${p.fg("accent", "▏")}`;
+    return ` ${p.fg("muted", "Filter:")} ${this.query === "" ? dim(p, "/ to filter by repo, branch, PR or title") : this.query}`;
   }
 
   render(width: number, height: number): string[] {
@@ -173,22 +191,33 @@ export class ListScreen implements Screen {
     return padLines(this.viewport.render(lines, width, height, focus, reveal), height);
   }
 
+  /** `X` (delete for good) works but is left out of the footer, so it is not pressed by accident. */
   hints(): Hint[] {
-    const hints: Hint[] = [{ key: "↑↓", label: "select" }];
-    if (this.selected()) hints.push({ key: "Enter", label: "open" });
-    hints.push({ key: "Esc", label: this.query !== "" ? "clear filter" : this.options.hasBack() ? "back" : "close" });
+    if (this.mode === "search") {
+      return [
+        { key: "↑↓", label: "move" },
+        { key: "Enter", label: "keep" },
+        { key: "Esc", label: "clear" },
+      ];
+    }
+    const id = this.selected();
+    const hints: Hint[] = [{ key: "↑↓", label: "move" }];
+    if (id) hints.push({ key: "Enter", label: "open" });
+    if (id && id !== this.options.currentRootId) hints.push({ key: "Space", label: this.marked.has(id) ? "unselect" : "select" });
+    if (this.marked.size > 0) hints.push({ key: "x", label: `trash ${this.marked.size}` });
+    else if (id && id !== this.options.currentRootId) hints.push({ key: "x", label: "trash" });
+    hints.push({ key: "Esc", label: this.query !== "" ? "clear filter" : this.marked.size > 0 ? "unselect all" : this.options.hasBack() ? "back" : "close" });
     return hints;
   }
 
   handleInput(data: string): void {
+    if (this.mode === "search") return this.searchKey(data);
     const kb = this.deps.keybindings;
     if (kb.matches(data, "tui.select.cancel")) {
-      if (this.query !== "") {
-        this.query = "";
-        this.rebuild();
-        return;
-      }
-      return this.deps.nav.back();
+      if (this.query !== "") this.setQuery("");
+      else if (this.marked.size > 0) this.unmarkAll();
+      else this.deps.nav.back();
+      return;
     }
     if (kb.matches(data, "tui.select.confirm")) {
       const id = this.selected();
@@ -197,19 +226,98 @@ export class ListScreen implements Screen {
     }
     if (kb.matches(data, "tui.select.up")) return this.tree.move(-1);
     if (kb.matches(data, "tui.select.down")) return this.tree.move(1);
-    if (matchesKey(data, "backspace")) {
-      if (this.query !== "") {
-        this.query = [...this.query].slice(0, -1).join("");
-        this.rebuild();
-      }
-      return;
-    }
-    // Letters filter, so only chords and the page keys scroll here.
-    if (this.viewport.handleKey(data, kb, true)) return;
+    if (this.viewport.handleKey(data, kb)) return;
     const char = printable(data);
-    if (char !== undefined) {
-      this.query += char;
-      this.rebuild();
+    if (matchesKey(data, "space")) this.toggleMark();
+    else if (char === "/") this.mode = "search";
+    else if (char === "x") this.remove(false);
+    else if (char === "X") this.remove(true);
+  }
+
+  /** Keys while typing the filter: letters go into it, `Enter` keeps it, `Esc` clears it. */
+  private searchKey(data: string): void {
+    const kb = this.deps.keybindings;
+    if (kb.matches(data, "tui.select.cancel")) {
+      this.setQuery("");
+      this.mode = "normal";
+    } else if (kb.matches(data, "tui.select.confirm")) this.mode = "normal";
+    else if (kb.matches(data, "tui.select.up")) this.tree.move(-1);
+    else if (kb.matches(data, "tui.select.down")) this.tree.move(1);
+    else if (matchesKey(data, "backspace")) this.setQuery([...this.query].slice(0, -1).join(""));
+    // Letters filter, so only chords and the page keys scroll here.
+    else if (!this.viewport.handleKey(data, kb, true)) {
+      const char = printable(data);
+      if (char !== undefined) this.setQuery(this.query + char);
     }
+  }
+
+  private setQuery(query: string): void {
+    if (query === this.query) return;
+    this.query = query;
+    this.rebuild();
+  }
+
+  /** `Space`: selects or unselects the binder on the selected row. The current session's binder can't be selected. */
+  private toggleMark(): void {
+    const id = this.selected();
+    if (!id) return;
+    if (id === this.options.currentRootId) return this.deps.nav.note("This session's binder can't be removed.");
+    if (!this.marked.delete(id)) this.marked.add(id);
+    this.tree.invalidate();
+  }
+
+  private unmarkAll(): void {
+    this.marked.clear();
+    this.tree.invalidate();
+  }
+
+  /** `x` moves the binders selected with `Space` (or the one on the selected row) to the trash, `X` deletes them for good, after a yes in a dialog. */
+  private remove(permanent: boolean): void {
+    const selected = this.selected();
+    const ids = this.marked.size > 0 ? [...this.marked] : selected ? [selected] : [];
+    if (ids.length === 0) return;
+    const nav = this.deps.nav;
+    if (ids.includes(this.options.currentRootId ?? "")) return nav.note("This session's binder can't be removed.");
+    const confirm = this.options.confirm;
+    if (!confirm) return nav.note("Removing a binder needs a Pi session to confirm it.");
+
+    const storageDir = this.deps.storageDir();
+    const removing = this.all.filter((b) => ids.includes(b.rootId));
+    const names = removing.slice(0, NAMED_IN_DIALOG).map((b) => `• ${[this.deps.clock.day(b.startedAt), b.repo, b.branch, b.title ?? "(untitled)"].filter(Boolean).join(" · ")}`);
+    if (removing.length > NAMED_IN_DIALOG) names.push(`… and ${removing.length - NAMED_IN_DIALOG} more`);
+    const linkers = new Set(ids.flatMap((id) => incomingLinks(this.all, id).map((l) => l.rootId)).filter((id) => !ids.includes(id)));
+    const what = ids.length === 1 ? "this binder" : `these ${ids.length} binders`;
+    const message = [
+      permanent ? `Delete ${what} for good? This can't be undone.` : `Move ${what} to the trash?`,
+      "",
+      ...names,
+      ...(linkers.size > 0 ? ["", `${linkers.size} other ${linkers.size === 1 ? "binder links" : "binders link"} to ${ids.length === 1 ? "it" : "them"}.`] : []),
+    ].join("\n");
+
+    nav.track(
+      confirm(permanent ? "Delete binders" : "Move binders to the trash", message).then((yes) => {
+        if (!yes) return;
+        const done: string[] = [];
+        let toFolder = 0;
+        try {
+          for (const id of ids) {
+            if (permanent) deleteBinder(storageDir, id);
+            // The OS trash; where there is none (no such program, a server), the storage dir's own `.trash`.
+            else if (!this.deps.actions.trash(binderDir(storageDir, id))) {
+              trashBinder(storageDir, id);
+              toFolder++;
+            }
+            done.push(id);
+          }
+        } finally {
+          for (const id of done) this.marked.delete(id);
+          if (done.length > 0) this.options.onRemoved?.(done);
+        }
+        const count = (n: number) => (n === 1 ? "1 binder" : `${n} binders`);
+        const toTrash = done.length - toFolder;
+        const parts = [toTrash > 0 ? `${count(toTrash)} to the trash` : "", toFolder > 0 ? `${count(toFolder)} to ${join(storageDir, TRASH_DIR)}` : ""];
+        nav.note(permanent ? `Deleted ${count(done.length)}.` : `Moved ${parts.filter(Boolean).join(" and ")}.`);
+      }),
+    );
   }
 }
