@@ -8,7 +8,7 @@ import { listBinders, matchBinders } from "../src/tui/model.ts";
 import { chooseStart, runBinderCommand } from "../src/tui/command.ts";
 import { BinderViewer } from "../src/tui/viewer.ts";
 import { makeTempDir } from "./helpers.ts";
-import { makeRig } from "./tools-helpers.ts";
+import { makeRig, planDoc } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";
 import { derive } from "../src/derive.ts";
 import { readEvents } from "../src/store.ts";
@@ -123,7 +123,7 @@ describe("/binder", () => {
     await runBinderCommand(rig.env, "", ctx("print") as never);
     expect(written.join("")).toBe("This session has no binder yet.\n");
 
-    await rig.call("binder_set_plan", { steps: [{ n: 1, title: "A" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }]) });
     written.length = 0;
     await runBinderCommand(rig.env, "", ctx("print") as never);
     expect(written.join("")).toContain("1 A");
@@ -139,7 +139,7 @@ describe("/binder", () => {
   });
 
   it("sends the same text as a notification in RPC mode", async () => {
-    await rig.call("binder_set_plan", { steps: [{ n: 1, title: "A" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }]) });
     const c = ctx("rpc");
     await runBinderCommand(rig.env, "", c as never);
     expect(c.ui.notify).toHaveBeenCalledWith(expect.stringContaining("1 A"), "info");
@@ -147,7 +147,7 @@ describe("/binder", () => {
   });
 
   it("opens a focused overlay of about 90% in a TUI, on the session's own binder", async () => {
-    await rig.call("binder_set_plan", { steps: [{ n: 1, title: "Only step" }], markdown: "# The plan\n\nBody." });
+    await rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nBody.", [{ n: 1, title: "Only step" }]) });
     let factory: any;
     let options: any;
     const custom = vi.fn(async (f: unknown, o: unknown) => {
@@ -207,7 +207,7 @@ describe("/binder, editing the plan", () => {
   }
 
   it("edits with Pi's externalEditor setting, stores the revision and sends the message with display and nextTurn", async () => {
-    await rig.call("binder_set_plan", { markdown: "# Plan\n\nOld.\n", steps: [{ n: 1, title: "Only step" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("# Plan\n\nOld.\n", [{ n: 1, title: "Only step" }]) });
     const sendMessage = vi.fn();
     const pi = { sendMessage, getSettings: () => ({ externalEditor: `sh -c 'printf "# Plan\\n\\nNew.\\n" > "$0"'` }) };
     const { viewer, handle } = await openOverlay(pi);
@@ -216,7 +216,7 @@ describe("/binder, editing the plan", () => {
     viewer.handleInput("e");
     await viewer.settled();
     const d = derive(rig.events());
-    expect(d.revisions.map((r) => r.markdown)).toEqual(["# Plan\n\nOld.\n", "# Plan\n\nNew.\n"]);
+    expect(d.revisions.map((r) => r.markdown)).toEqual(["# Plan\n\nOld.", "# Plan\n\nNew."]);
     expect(d.revisions[1]!.event.author).toEqual({ kind: "human", name: "User" });
     expect(sendMessage).toHaveBeenCalledTimes(1);
     const [message, options] = sendMessage.mock.calls[0]!;
@@ -231,7 +231,7 @@ describe("/binder, editing the plan", () => {
   });
 
   it("hides the overlay for the dialog, then shows it and takes the focus back", async () => {
-    await rig.call("binder_set_plan", { markdown: "# Plan\n\nOld.\n", steps: [{ n: 1, title: "Only step" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("# Plan\n\nOld.\n", [{ n: 1, title: "Only step" }]) });
     const events = join(rig.storageDir, rig.root.rootId, "events.jsonl");
     const plan = JSON.stringify({ id: "pln_ZZZ", type: "plan", ts: "2026-01-01T00:00:00.000Z", session: "x", author: { kind: "agent", name: "main" }, markdown: "# Plan\n\nAgent.\n", steps: [{ n: 1, title: "Only step" }], reset: [] });
     // The editor: writes the file and, meanwhile, the agent stores a newer revision.

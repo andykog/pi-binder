@@ -1,6 +1,8 @@
 import { statSync } from "node:fs";
 import { derive } from "./derive.ts";
 import type { Derived, PlanStep, StepRun, StepState, UpdateAction } from "./derive.ts";
+import { fromDoc, layoutDoc, renumberedText } from "./plan-doc.ts";
+import type { DocLayout, ParsedDoc, Renumbered } from "./plan-doc.ts";
 import { findSessionFile, resolveSession } from "./sessions.ts";
 import { BinderError, binderDir, readEvents } from "./store.ts";
 import type { Author, Binder, BinderEvent } from "./store.ts";
@@ -10,7 +12,7 @@ import type { Author, Binder, BinderEvent } from "./store.ts";
  * the structured data of its result; failures throw `BinderError` with a message meant for the agent.
  */
 
-export const NO_PLAN = "no plan yet: call binder_set_plan first";
+export const NO_PLAN = "no plan yet: call binder_write_plan first";
 
 /** The one-time rejection (see "Plan changes made elsewhere"). */
 export class PlanChangedError extends BinderError {
@@ -24,8 +26,8 @@ export class PlanChangedError extends BinderError {
 // The last plan revision each session has seen
 
 /**
- * In memory, per session id. A session starts at the current revision (`markCurrent`), and moves on set_plan, copy_plan,
- * get_plan, status, the status and plan-edited messages, and the rejection (`markCurrent`).
+ * In memory, per session id. A session starts at the current revision (`markCurrent`), and moves on write_plan, edit_plan, copy_plan,
+ * read_plan, status, the status and plan-edited messages, and the rejection (`markCurrent`).
  * A session that was never started is not checked.
  */
 export class SeenRevisions {
@@ -114,7 +116,7 @@ export function requireStep(ctx: PlanContext, n: number, d: Derived = derive(ctx
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// binder_set_plan
+// binder_write_plan
 
 export interface SetPlanInput {
   steps?: { n: number; title: string; description?: string | undefined }[] | undefined;
@@ -171,9 +173,7 @@ export function setPlan(ctx: PlanContext, input: SetPlanInput): PlanResult<SetPl
   const markdown = input.markdown === undefined ? (previous?.markdown ?? "") : input.markdown.trim() === "" ? "" : input.markdown;
   const steps = given ?? previous?.steps ?? [];
   if (markdown === "" && steps.length === 0) {
-    throw new BinderError(
-      previous ? "the plan can't be empty: send markdown or at least one step, or leave things out to keep them" : "the first call needs markdown or at least one step",
-    );
+    throw new BinderError(previous ? "the plan can't be empty: keep plan text or at least one step" : "the first plan needs plan text or at least one step");
   }
 
   if (previous && previous.markdown === markdown && sameSteps(previous.steps, steps)) {
@@ -197,6 +197,111 @@ export function setPlan(ctx: PlanContext, input: SetPlanInput): PlanResult<SetPl
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Plan documents (binder_write_plan, binder_edit_plan, and the user's edit in /binder)
+
+/** The text that is stored for edited plan text: line ends and trailing white space cleaned, with the final newline the previous revision had (else the diff shows the last line as changed). */
+export function storedPlanText(text: string, previous: string): string {
+  const body = text.replace(/\r\n/g, "\n").trimEnd();
+  return body !== "" && previous.endsWith("\n") ? `${body}\n` : body;
+}
+
+export interface DocPlanData extends SetPlanData {
+  /** Steps whose number another step of the document already had, with the free number they got. */
+  renumbered: Renumbered[];
+}
+
+/**
+ * Stores a plan that `fromDoc` read from a document, through `setPlan` (so the stale-plan check of `ctx.seen` applies).
+ * The text names the steps that got a new number.
+ */
+export function storeParsedPlan(ctx: PlanContext, plan: Exclude<ParsedDoc, { error: string }>, author: Author | undefined): PlanResult<DocPlanData> {
+  const previous = derive(ctx.binder.events()).revisions.at(-1);
+  const markdown = previous && plan.markdown !== previous.markdown ? storedPlanText(plan.markdown, previous.markdown) : plan.markdown;
+  const saved = setPlan(ctx, { markdown, steps: plan.steps, author });
+  return { text: [saved.text, ...renumberedText(plan.renumbered)].join(" "), data: { ...saved.data, renumbered: plan.renumbered } };
+}
+
+/** Reads a plan document written by the agent; parse errors name the line. */
+function parseAgentDoc(text: string, current: { markdown: string; steps: readonly PlanStep[] }): Exclude<ParsedDoc, { error: string }> {
+  const parsed = fromDoc(text, current);
+  if ("error" in parsed) throw new BinderError(`Not saved: ${parsed.error}`);
+  return parsed;
+}
+
+const EMPTY_PLAN = { markdown: "", steps: [] as PlanStep[] };
+
+/** `binder_write_plan`: the full plan document. */
+export function writePlan(ctx: PlanContext, input: { markdown: string }): PlanResult<DocPlanData> {
+  if (typeof input.markdown !== "string") throw new BinderError("markdown must be text: the full plan document");
+  const current = derive(ctx.binder.events()).revisions.at(-1) ?? EMPTY_PLAN;
+  return storeParsedPlan(ctx, parseAgentDoc(input.markdown, current), undefined);
+}
+
+export interface PlanEdit {
+  old_text: string;
+  new_text: string;
+}
+
+/** Applies exact replacements to a text, with the rules of Pi's `edit` tool: each old text is found exactly once, edits don't overlap, all match the original. Throws when one fails, so nothing changes. */
+export function applyEdits(text: string, edits: readonly PlanEdit[]): string {
+  if (!Array.isArray(edits) || edits.length === 0) throw new BinderError("edits is empty: give at least one {old_text, new_text}");
+  const label = (i: number) => (edits.length === 1 ? "old_text" : `edits[${i}].old_text`);
+  const found = edits.map((edit, i) => {
+    if (typeof edit?.old_text !== "string" || typeof edit.new_text !== "string") throw new BinderError(`edits[${i}] needs old_text and new_text`);
+    if (edit.old_text === "") throw new BinderError(`${label(i)} is empty`);
+    const at = text.indexOf(edit.old_text);
+    if (at === -1) throw new BinderError(`Not saved: ${label(i)} is not in the plan document. Copy it exactly from binder_read_plan.`);
+    if (text.indexOf(edit.old_text, at + 1) !== -1) throw new BinderError(`Not saved: ${label(i)} is in the plan document more than once. Add lines around it to make it unique.`);
+    return { i, at, end: at + edit.old_text.length, new_text: edit.new_text };
+  });
+  found.sort((a, b) => a.at - b.at);
+  for (let k = 1; k < found.length; k++) {
+    if (found[k]!.at < found[k - 1]!.end) throw new BinderError(`Not saved: edits[${found[k - 1]!.i}] and edits[${found[k]!.i}] overlap. Merge them into one edit.`);
+  }
+  let out = "";
+  let pos = 0;
+  for (const f of found) {
+    out += text.slice(pos, f.at) + f.new_text;
+    pos = f.end;
+  }
+  return out + text.slice(pos);
+}
+
+export interface EditPlanData extends DocPlanData {
+  revision: number;
+  /** The steps the edit added or changed, with their line ranges in the new document. */
+  steps: { n: number; title: string; start: number; end: number }[];
+}
+
+const sameStep = (a: PlanStep | undefined, b: PlanStep): boolean => a !== undefined && a.title === b.title && (a.description ?? "") === (b.description ?? "");
+
+/** `binder_edit_plan`: exact replacements in the current plan document. */
+export function editPlan(ctx: PlanContext, input: { edits: PlanEdit[] }): PlanResult<EditPlanData> {
+  const previous = derive(ctx.binder.events()).revisions.at(-1);
+  if (!previous) throw new BinderError(NO_PLAN);
+  const before = layoutDoc(previous.markdown, previous.steps);
+  const saved = storeParsedPlan(ctx, parseAgentDoc(applyEdits(before.text, input.edits), previous), undefined);
+
+  const current = derive(ctx.binder.events()).revisions.at(-1)!;
+  const after = layoutDoc(current.markdown, current.steps);
+  const old = new Map(previous.steps.map((s) => [s.n, s]));
+  const oldRange = new Map(before.steps.map((r) => [r.n, r]));
+  const touched = current.steps.filter((s) => !sameStep(old.get(s.n), s));
+  const ranges = new Map(after.steps.map((r) => [r.n, r]));
+  const lines = touched.map((s) => `  ${s.n} ${s.title} · lines ${rangeText(ranges.get(s.n)!)}`);
+  if (current.markdown !== previous.markdown && after.markdown) lines.unshift(`  Plan text · lines ${rangeText(after.markdown)}`);
+  const moved = after.steps.some((r) => !touched.some((s) => s.n === r.n) && oldRange.has(r.n) && oldRange.get(r.n)!.start !== r.start);
+  if (moved) lines.push("Other steps moved: binder_status lists their new line ranges.");
+  return {
+    text: [saved.text, ...lines].join("\n"),
+    data: { ...saved.data, revision: current.revision, steps: touched.map((s) => ({ n: s.n, title: s.title, start: ranges.get(s.n)!.start, end: ranges.get(s.n)!.end })) },
+  };
+}
+
+/** `83–110`, or `83` for one line. */
+export const rangeText = (r: { start: number; end: number }): string => (r.start === r.end ? `${r.start}` : `${r.start}–${r.end}`);
+
+// ---------------------------------------------------------------------------------------------------------------------
 // binder_update_step
 
 const STEP_ACTION_NAMES = ["start", "resolve", "block", "cancel", "reopen"] as const;
@@ -206,7 +311,6 @@ export interface UpdateStepInput {
   action: string;
   note?: string | undefined;
   commit?: string | undefined;
-  author?: Author | undefined;
 }
 
 export function updateStep(ctx: PlanContext, input: UpdateStepInput): PlanResult<{ id: string }> {
@@ -224,47 +328,81 @@ export function updateStep(ctx: PlanContext, input: UpdateStepInput): PlanResult
     action: input.action as UpdateAction,
     ...(note !== undefined ? { note } : {}),
     ...(input.commit ? { commit: input.commit } : {}),
-    ...(input.author ? { author: input.author } : {}),
   });
   return { text: "Saved.", data: { id: event.id } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// binder_get_plan
+// binder_read_plan
 
+/** A step of the current plan with its status and the line range of its block in the plan document. */
 export interface PlanStepView {
   n: number;
   title: string;
-  description?: string;
   status: StepState;
+  start: number;
+  end: number;
 }
 
-export interface GetPlanData {
-  markdown: string;
+/** The current plan document and its steps. Undefined without a plan. */
+export function currentDoc(d: Derived): { revision: number; layout: DocLayout; steps: PlanStepView[] } | undefined {
+  const current = d.revisions.at(-1);
+  if (!current) return undefined;
+  const layout = layoutDoc(current.markdown, current.steps);
+  const ranges = new Map(layout.steps.map((r) => [r.n, r]));
+  const steps = d.currentSteps.map((run) => ({ n: run.n, title: run.title, status: run.status, start: ranges.get(run.n)!.start, end: ranges.get(run.n)!.end }));
+  return { revision: current.revision, layout, steps };
+}
+
+/** A page of `binder_read_plan` is cut at this many lines or bytes, like Pi's `read`. */
+export const PAGE_LINES = 2000;
+export const PAGE_BYTES = 50 * 1024;
+
+export interface ReadPlanData {
+  /** The lines of this page. */
+  document: string;
+  revision: number;
+  /** The lines of this page; `end` is below `start` when the page is past the end. */
+  range: { start: number; end: number };
+  total_lines: number;
   steps: PlanStepView[];
 }
 
-export function stepViews(d: Derived): PlanStepView[] {
-  return d.currentSteps.map((run) => ({ n: run.n, title: run.title, ...(run.description !== undefined ? { description: run.description } : {}), status: run.status }));
-}
-
-export function getPlan(ctx: PlanContext): PlanResult<GetPlanData> {
-  const events = ctx.binder.events();
-  const d = derive(events);
-  const current = d.revisions.at(-1);
-  if (!current) throw new BinderError(NO_PLAN);
-  ctx.seen.set(ctx.sessionId, current.revision);
-  const steps = stepViews(d);
-  const parts: string[] = [];
-  if (current.markdown !== "") parts.push(current.markdown);
-  if (steps.length > 0) {
-    parts.push(
-      steps
-        .map((s) => `${s.n} ${s.title} · ${statusLabel(s.status)}${s.description ? `\n${s.description.replace(/^/gm, "   ")}` : ""}`)
-        .join("\n"),
-    );
+export function readPlan(ctx: PlanContext, input: { offset?: number | undefined; limit?: number | undefined } = {}): PlanResult<ReadPlanData> {
+  for (const key of ["offset", "limit"] as const) {
+    const v = input[key];
+    if (v !== undefined && (typeof v !== "number" || !Number.isSafeInteger(v) || v < 1)) throw new BinderError(`${key} must be a whole number, 1 or more`);
   }
-  return { text: parts.join("\n\n"), data: { markdown: current.markdown, steps } };
+  const doc = currentDoc(derive(ctx.binder.events()));
+  if (!doc) throw new BinderError(NO_PLAN);
+  const seen = ctx.seen.get(ctx.sessionId);
+  ctx.seen.set(ctx.sessionId, doc.revision);
+
+  const total = doc.layout.lines;
+  const all = doc.layout.text.split("\n").slice(0, total);
+  const start = input.offset ?? 1;
+  const page: string[] = [];
+  let bytes = 0;
+  for (let i = start - 1; i < total && page.length < (input.limit ?? PAGE_LINES); i++) {
+    bytes += Buffer.byteLength(all[i]!, "utf8") + 1;
+    if (page.length > 0 && bytes > PAGE_BYTES) break;
+    page.push(all[i]!);
+  }
+  const end = start + page.length - 1;
+
+  const lines: string[] = [];
+  if (input.offset !== undefined && seen !== undefined && seen < doc.revision) {
+    lines.push(`The plan changed since you last saw it (now revision ${doc.revision}): line ranges may have moved. Read binder_status again for the new ones.`);
+  }
+  if (page.length === 0) lines.push(`revision ${doc.revision} · line ${start} is past the end: the document has ${total} lines`);
+  else {
+    lines.push(`revision ${doc.revision} · lines ${start}–${end} of ${total}`, ...page);
+    if (end < total) lines.push(`… ${total - end} more lines: binder_read_plan {offset: ${end + 1}}`);
+  }
+  return {
+    text: lines.join("\n"),
+    data: { document: page.join("\n"), revision: doc.revision, range: { start, end }, total_lines: total, steps: doc.steps },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -310,7 +448,7 @@ export function findSourceBinder(query: string, lookup: CopyPlanLookup): string 
   return session.rootId;
 }
 
-export function copyPlan(ctx: PlanContext, input: { session_id: string; author?: Author | undefined }, lookup: CopyPlanLookup): PlanResult<CopyPlanData> {
+export function copyPlan(ctx: PlanContext, input: { session_id: string }, lookup: CopyPlanLookup): PlanResult<CopyPlanData> {
   const query = input.session_id.trim();
   const rootId = findSourceBinder(input.session_id, lookup);
   if (rootId === ctx.binder.rootId) throw new BinderError("that is this session's own binder: copy a plan from another session");
@@ -333,7 +471,6 @@ export function copyPlan(ctx: PlanContext, input: { session_id: string; author?:
       steps: revision.steps.map((s) => ({ ...s })),
       reset,
       copied_from: { root_session: rootId, id: revision.event.id },
-      ...(input.author ? { author: input.author } : {}),
     },
     { type: "meta", key: "copied_from", value: rootId },
     ...steps
@@ -344,7 +481,6 @@ export function copyPlan(ctx: PlanContext, input: { session_id: string; author?:
         action: COPY_ACTIONS[s.status],
         note: s.note ? `Copied from ${rootId}: ${s.note}` : `Copied from ${rootId}`,
         ...(s.commit ? { commit: s.commit } : {}),
-        ...(input.author ? { author: input.author } : {}),
       })),
   ]);
   ctx.seen.markCurrent(ctx.sessionId, ctx.binder.events());

@@ -1,7 +1,7 @@
 import { Type } from "typebox";
 import { derive, latestMeta } from "../derive.ts";
 import type { Derived } from "../derive.ts";
-import { getPlan, statusLabel, stepViews } from "../plan.ts";
+import { currentDoc, readPlan, rangeText, statusLabel } from "../plan.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { Binder } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
@@ -30,7 +30,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   const current = d.revisions.at(-1);
   const lines: string[] = [];
 
-  const steps = stepViews(d);
+  const steps = currentDoc(d)?.steps ?? [];
   if (!current) lines.push("No plan.");
   else {
     const done = steps.filter((s) => s.status === "done").length;
@@ -38,7 +38,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
     const open = (s: (typeof steps)[number]) => s.status === "pending" || s.status === "in_progress" || s.status === "blocked";
     const shown = steps.length <= MAX_STEP_LINES ? steps : steps.filter(open);
     if (steps.length > MAX_STEP_LINES) lines.push(`(${steps.length} steps; only the ${shown.length} open ones are listed)`);
-    for (const s of shown) lines.push(`  ${s.n} ${clip(s.title, 80)} · ${statusLabel(s.status)}`);
+    for (const s of shown) lines.push(`  ${s.n} ${clip(s.title, 80)} · ${statusLabel(s.status)} · lines ${rangeText(s)}`);
   }
 
   const list = (heading: string, all: string[], cap: number) => {
@@ -100,10 +100,9 @@ export const readTools = (env: ToolEnv) => [
     name: "binder_status",
     label: "Binder: status",
     description:
-      "Bounded summary of this binder (about 1–2 KB): the plan with step statuses, open and blocked findings, failed verifications, deviations, active requirements and decisions, branch and PR. Every item has its id, to pass to binder_get or an update tool. Read it before you continue work in a session that has a binder.",
-    promptSnippet: "Read a bounded summary of the binder: plan, steps, open findings, failed checks, deviations",
+      "Bounded summary of the binder with item ids: plan, step statuses and line ranges, open findings, failed checks, deviations, requirements, decisions, branch, PR. Read it before you continue work in a session that has a binder.",
     promptGuidelines: [
-      "The binder tools keep the engineering story of this work (plan, steps, findings, checks, deviations, decisions) for the user, PR reviewers and later sessions, which may see only the binder. Record as things happen, and record what the code and the chat won't show later: why, not what. Don't record routine actions.",
+      "The binder tools keep the engineering story of this work for the user, reviewers and later sessions, who may see only the binder. Record as things happen: why, not what. Skip routine actions.",
     ],
     parameters: Type.Object({}),
     outputSchema: anyObject("The summary as data: revision, steps, open findings, failed verifications, deviations, requirements, decisions, branch, PR"),
@@ -114,26 +113,28 @@ export const readTools = (env: ToolEnv) => [
   }),
 
   binderTool(env, {
-    name: "binder_get_plan",
-    label: "Binder: get plan",
-    description: "Read the current plan: the full Markdown, and the steps with number, title, description and status.",
-    promptSnippet: "Read the current plan (Markdown and steps with their status)",
-    promptGuidelines: ["When the plan is not in your context (after compaction, after a resume, in a subagent), read it with binder_get_plan."],
-    parameters: Type.Object({}),
-    outputSchema: Type.Object({
-      markdown: Type.String(),
-      steps: Type.Array(Type.Object({ n: Type.Integer(), title: Type.String(), description: Type.Optional(Type.String()), status: Type.String() })),
+    name: "binder_read_plan",
+    label: "Binder: read plan",
+    description: "Read the current plan document, paged like read.",
+    parameters: Type.Object({
+      offset: Type.Optional(Type.Integer({ minimum: 1 })),
+      limit: Type.Optional(Type.Integer({ minimum: 1 })),
     }),
-    run: (call) => getPlan(call.plan),
+    outputSchema: Type.Object({
+      document: Type.String({ description: "The lines of this page" }),
+      revision: Type.Integer(),
+      range: Type.Object({ start: Type.Integer(), end: Type.Integer() }, { description: "The lines of this page" }),
+      total_lines: Type.Integer(),
+      steps: Type.Array(Type.Object({ n: Type.Integer(), title: Type.String(), status: Type.String(), start: Type.Integer(), end: Type.Integer() })),
+    }),
+    run: (call, p) => readPlan(call.plan, { offset: p.offset, limit: p.limit }),
   }),
 
   binderTool(env, {
     name: "binder_get",
     label: "Binder: get item",
-    description: "Read one item of this binder with its full text, its state, its updates (with their notes) and its artifacts.",
-    promptSnippet: "Read one binder item (finding, verification, record) in full",
-    promptGuidelines: ["Read the full text of a finding, requirement or other item with binder_get, using the id from binder_status."],
-    parameters: Type.Object({ id: Type.String({ description: "An event id, from binder_status, a tool result or a message" }) }),
+    description: "Read one binder item in full: text, state, updates, artifacts.",
+    parameters: Type.Object({ id: Type.String() }),
     outputSchema: anyObject("The event, its state, updates and artifacts"),
     run(call, p) {
       const id = typeof p.id === "string" ? p.id.trim() : "";
@@ -147,10 +148,7 @@ export const readTools = (env: ToolEnv) => [
   binderTool(env, {
     name: "binder_get_report",
     label: "Binder: get report",
-    description:
-      "The full report of this binder as Markdown: steps with status, deviations, all findings with their threads, verifications, requirements, decisions, notes and reports, artifacts, links, branch and PR. Not capped: it can be 20–50 KB. The plan text is in binder_get_plan.",
-    promptSnippet: "Read the full binder report, to write a PR description or a report",
-    promptGuidelines: ["When you write a PR description or a report from the binder, read it with binder_get_report."],
+    description: "The full binder report as Markdown, without the plan text. Not capped: it can be 20–50 KB.",
     parameters: Type.Object({}),
     outputSchema: anyObject("The report as data"),
     run: (call) => buildReport(call.binder),

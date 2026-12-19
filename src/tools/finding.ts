@@ -10,15 +10,15 @@ import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTi
 const FINDING_ACTIONS = ["block", "reply", "resolve", "cancel", "reopen"] as const;
 
 const findingItem = Type.Object({
-  title: Type.Optional(Type.String({ description: "One line; default: the first line of body" })),
-  body: Type.Optional(Type.String({ description: "At least one of title and body" })),
-  severity: Type.Optional(Type.String({ description: 'Any convention, as the reviewer gave it: "P1", "major", "high", "nit", ...; none by default' })),
-  file: Type.Optional(Type.String({ description: "Path relative to the project" })),
-  line: Type.Optional(Type.Integer({ description: "Line in file" })),
-  step: Type.Optional(Type.Integer({ description: "A step number of the current plan" })),
-  author: Type.Optional(authorSchema("This item's author; overrides the batch author; needed with source, with a name")),
-  source: Type.Optional(Type.String({ description: 'Feedback from outside: "github", "slack", ...' })),
-  external_id: Type.Optional(Type.String({ description: "With source, makes adding the same item again safe" })),
+  title: Type.Optional(Type.String({ description: "Default: first line of body; title or body required" })),
+  body: Type.Optional(Type.String()),
+  severity: Type.Optional(Type.String({ description: "As the reviewer gave it (P1, nit, ...)" })),
+  file: Type.Optional(Type.String()),
+  line: Type.Optional(Type.Integer()),
+  step: Type.Optional(Type.Integer()),
+  author: Type.Optional(authorSchema("Overrides the batch author; required with source")),
+  source: Type.Optional(Type.String({ description: 'Outside feedback: "github", "slack", ...' })),
+  external_id: Type.Optional(Type.String({ description: "Dedupe key, with source" })),
   url: Type.Optional(Type.String()),
   thread: Type.Optional(Type.String({ description: "Groups a conversation" })),
   artifacts: ArtifactsField,
@@ -28,17 +28,13 @@ export const findingTools = (env: ToolEnv) => [
   binderTool(env, {
     name: "binder_add_findings",
     label: "Binder: add findings",
-    description:
-      "Record review findings and outside comments (PR comments, ...) in a batch. Returns one id per item, in input order. An item with the same `source` + `external_id` as a recorded one is not added again (the result says `already recorded`, and `(edited)` when its body changed).",
-    promptSnippet: "Record review findings and outside comments in the binder",
+    description: "Record review findings and outside feedback (PR comments, ...), in a batch.",
     promptGuidelines: [
-      "Record review findings with binder_add_findings as soon as they exist. When a reviewer can't write, record its findings with `author` set to the reviewer.",
-      "Record PR comments and other outside feedback with binder_add_findings, with `source`, `external_id` and the commenter as `author`.",
-      'When you record the user\'s feedback or decision (binder_add_findings, binder_add_records), set `author` to `{kind: "human"}` without a name.',
+      "Record review findings with binder_add_findings as soon as they exist, with the reviewer as `author`. For outside feedback set `source`, `external_id` and the commenter as `author`.",
     ],
     parameters: Type.Object({
       findings: Type.Array(findingItem),
-      author: Type.Optional(authorSchema("The reviewer, for the whole batch")),
+      author: Type.Optional(authorSchema("The reviewer")),
     }),
     outputSchema: Type.Object({
       ids: Type.Array(Type.String(), { description: "One id per item, in input order" }),
@@ -142,16 +138,14 @@ export const findingTools = (env: ToolEnv) => [
   binderTool(env, {
     name: "binder_update_finding",
     label: "Binder: update finding",
-    description:
-      "Change one finding: block (waits for something outside), reply (add to its thread, no state change), resolve (fixed), cancel (not fixed: won't fix, invalid or duplicate) or reopen. Artifacts can be attached. Returns Saved.",
-    promptSnippet: "Reply to, resolve, cancel, block or reopen a finding",
+    description: "Change a finding: block, reply (adds to its thread), resolve (fixed), cancel (won't fix, invalid, duplicate) or reopen.",
     promptGuidelines: [
-      "Close every finding, also a PR comment, with binder_update_finding: `resolve` when fixed, `cancel` with a `note` when not (won't fix, invalid or duplicate, and why).",
+      "Close every finding, PR comments too, with binder_update_finding: `resolve` when fixed, else `cancel` with a `note` saying why.",
     ],
     parameters: Type.Object({
-      id: Type.String({ description: "A finding id (fnd_…)" }),
+      id: Type.String({ description: "fnd_…" }),
       action: stringEnum(FINDING_ACTIONS),
-      note: Type.Optional(Type.String({ description: "Needed for block, reply and cancel; for block, what it waits for; for cancel, say why: won't fix, invalid or duplicate" })),
+      note: Type.Optional(Type.String({ description: "Required for block, reply and cancel" })),
       commit: CommitField,
       author: AuthorField,
       artifacts: ArtifactsField,

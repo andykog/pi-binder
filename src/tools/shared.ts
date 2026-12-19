@@ -17,24 +17,24 @@ export const authorSchema = (description: string) =>
   Type.Object(
     {
       kind: stringEnum(["human", "agent", "bot"] as const),
-      name: Type.Optional(Type.String({ description: "Needed except for the user: a human without name is the user (User)" })),
+      name: Type.Optional(Type.String({ description: "Omit only for the user ({kind: \"human\"})" })),
     },
     { description },
   );
 
-export const AuthorField = Type.Optional(authorSchema("Who raised the item or did the change. Default: you"));
+export const AuthorField = Type.Optional(authorSchema("Default: you"));
 
 export const ArtifactsField = Type.Optional(
   Type.Array(
     Type.Object({
-      path: Type.String({ description: "An untracked file (any file when the config copies artifacts). It is moved into the binder as a record: read it there, keep it unchanged" }),
+      path: Type.String({ description: "Untracked file, moved into the binder" }),
       caption: Type.Optional(Type.String()),
     }),
-    { description: "Files to attach as evidence" },
+    { description: "Evidence files" },
   ),
 );
 
-export const CommitField = Type.Optional(Type.String({ description: "A commit sha: the commit the item is about, not the current HEAD" }));
+export const CommitField = Type.Optional(Type.String({ description: "The commit it is about, if not HEAD" }));
 
 /** The `structuredContent` of tools that write artifacts. */
 export const ArtifactMovesSchema = Type.Array(
@@ -75,7 +75,8 @@ export interface ToolSpec<P extends TSchema> {
   name: string;
   label: string;
   description: string;
-  promptSnippet: string;
+  /** Only for a tool whose `<tools>` line says something its description doesn't (`binder_enable`). */
+  promptSnippet?: string;
   promptGuidelines?: string[];
   parameters: P;
   /** Schema of `data`. */
@@ -90,7 +91,7 @@ export function binderTool<P extends TSchema>(env: ToolEnv, spec: ToolSpec<P>): 
     name: spec.name,
     label: spec.label,
     description: spec.description,
-    promptSnippet: spec.promptSnippet,
+    ...(spec.promptSnippet ? { promptSnippet: spec.promptSnippet } : {}),
     ...(spec.promptGuidelines && spec.promptGuidelines.length > 0 ? { promptGuidelines: spec.promptGuidelines } : {}),
     parameters: spec.parameters,
     outputSchema: spec.outputSchema,

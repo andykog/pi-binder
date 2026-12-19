@@ -2,7 +2,8 @@ import { join } from "node:path";
 import { rmSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { derive } from "../src/derive.ts";
-import { SeenRevisions, copyPlan, getPlan, requireStep, setPlan, updateStep } from "../src/plan.ts";
+import { PAGE_BYTES, SeenRevisions, applyEdits, copyPlan, editPlan, readPlan, requireStep, setPlan, writePlan, updateStep } from "../src/plan.ts";
+import { toDoc } from "../src/plan-doc.ts";
 import type { PlanContext } from "../src/plan.ts";
 import { binderDir, openBinder, readEvents } from "../src/store.ts";
 import { makeTempDir, writeChild } from "./helpers.ts";
@@ -38,8 +39,8 @@ const rejection = (revision: number) =>
 describe("revisions", () => {
   it("the first call needs markdown or steps; the result can't be empty", () => {
     const ctx = ctxOf();
-    expect(() => setPlan(ctx, {})).toThrow(/first call needs/);
-    expect(() => setPlan(ctx, { markdown: "  ", steps: [] })).toThrow(/first call needs/);
+    expect(() => setPlan(ctx, {})).toThrow(/first plan needs/);
+    expect(() => setPlan(ctx, { markdown: "  ", steps: [] })).toThrow(/first plan needs/);
     expect(ctx.binder.exists()).toBe(false);
     setPlan(ctx, { markdown: "# Plan" });
     expect(() => setPlan(ctx, { markdown: "" })).toThrow(/can't be empty/);
@@ -62,10 +63,10 @@ describe("revisions", () => {
     const ctx = ctxOf();
     setPlan(ctx, { markdown: "# A", steps: steps("One") });
     setPlan(ctx, { steps: [] });
-    expect(getPlan(ctx).data).toEqual({ markdown: "# A", steps: [] });
+    expect(state(ctx).revisions.at(-1)).toMatchObject({ markdown: "# A", steps: [] });
     setPlan(ctx, { steps: steps("One") });
     setPlan(ctx, { markdown: "" });
-    expect(getPlan(ctx).data).toEqual({ markdown: "", steps: [{ n: 1, title: "One", status: "pending" }] });
+    expect(state(ctx).revisions.at(-1)).toMatchObject({ markdown: "", steps: [{ n: 1, title: "One" }] });
   });
 
   it("validates step numbers and titles", () => {
@@ -79,7 +80,7 @@ describe("revisions", () => {
     expect(ctx.binder.exists()).toBe(false);
     // numbers can start at 0, in any order, with gaps
     setPlan(ctx, { steps: [{ n: 5, title: "Five" }, { n: 0, title: "Zero" }] });
-    expect(getPlan(ctx).data.steps.map((s) => s.n)).toEqual([5, 0]);
+    expect(readPlan(ctx).data.steps.map((s) => s.n)).toEqual([5, 0]);
   });
 
   it("the same plan again writes nothing", () => {
@@ -172,7 +173,7 @@ describe("revisions", () => {
       { kind: "description", n: 2, title: "Two" },
       { kind: "description", n: 3, title: "Three" },
     ]);
-    expect(getPlan(ctx).data.steps.map((s) => s.description)).toEqual(["changed", undefined, undefined]);
+    expect(state(ctx).currentSteps.map((s) => s.description)).toEqual(["changed", undefined, undefined]);
     // one cleared, and combined with a reset
     setPlan(ctx, { steps: [{ n: 1, title: "One", description: "x" }, { n: 2, title: "Two" }, { n: 3, title: "Three" }] });
     const both = setPlan(ctx, { steps: [{ n: 1, title: "Uno" }, { n: 2, title: "Two" }, { n: 3, title: "Three" }] });
@@ -185,7 +186,7 @@ describe("revisions", () => {
 describe("update step", () => {
   it("errors: no plan, step not in the plan, missing note", () => {
     const ctx = ctxOf();
-    expect(() => updateStep(ctx, { step: 1, action: "start" })).toThrow("no plan yet: call binder_set_plan first");
+    expect(() => updateStep(ctx, { step: 1, action: "start" })).toThrow("no plan yet: call binder_write_plan first");
     setPlan(ctx, { markdown: "# only text" });
     expect(() => updateStep(ctx, { step: 1, action: "start" })).toThrow("step 1 is not in the plan (no steps)");
     setPlan(ctx, { steps: steps("a", "b", "c", "d", "e") });
@@ -266,20 +267,20 @@ describe("plan changes made elsewhere", () => {
   });
 
   const rename = (ctx: PlanContext, n: number, title: string) =>
-    setPlan(ctx, { steps: getPlan(ctx).data.steps.map((s) => ({ n: s.n, title: s.n === n ? title : s.title })) });
+    setPlan(ctx, { steps: readPlan(ctx).data.steps.map((s) => ({ n: s.n, title: s.n === n ? title : s.title })) });
 
   it("each read, message and plan write moves the last seen revision", () => {
-    // get_plan
+    // read_plan
     rename(a, 1, "One v2");
     expect(() => updateStep(b, { step: 1, action: "start" })).toThrow(rejection(2));
     seenB.set(b.sessionId, 1);
-    getPlan(b);
+    readPlan(b);
     updateStep(b, { step: 1, action: "start" });
     // status and the binder-status / binder-plan-edited messages: markCurrent
     rename(a, 1, "One v3");
     seenB.markCurrent(b.sessionId, b.binder.events());
     updateStep(b, { step: 1, action: "resolve" });
-    // set_plan by the session itself: rejected once while stale, then its own revision is seen
+    // write_plan by the session itself: rejected once while stale, then its own revision is seen
     rename(a, 2, "Two v2");
     expect(() => setPlan(b, { markdown: "# b" })).toThrow(rejection(4));
     rename(b, 2, "Two v3");
@@ -287,7 +288,7 @@ describe("plan changes made elsewhere", () => {
     expect(statusOf(b)).toMatchObject({ 1: "done", 2: "in_progress" });
   });
 
-  it("a stale binder_set_plan is rejected once, then stored on top of the current revision", () => {
+  it("a stale binder_write_plan is rejected once, then stored on top of the current revision", () => {
     setPlan(a, { steps: steps("One", "Two", "Three", "Four") });
     expect(() => setPlan(b, { markdown: "# mine" })).toThrow(rejection(2));
     expect(state(b).revisions).toHaveLength(2);
@@ -411,21 +412,175 @@ describe("copy plan", () => {
     setPlan(text, { markdown: "# just text" });
     const ctx = target();
     expect(copyPlan(ctx, { session_id: "text-only" }, lookup())).toEqual({ text: "Plan copied. It has no steps.", data: { steps: [] } });
-    expect(getPlan(ctx).data.markdown).toBe("# just text");
+    expect(state(ctx).revisions.at(-1)!.markdown).toBe("# just text");
   });
 });
 
-describe("get plan", () => {
-  it("returns markdown and steps with status, and errors without a plan", () => {
+describe("read plan", () => {
+  it("returns the whole document with a header, the steps with status and line ranges, and errors without a plan", () => {
     const ctx = ctxOf();
-    expect(() => getPlan(ctx)).toThrow("no plan yet: call binder_set_plan first");
+    expect(() => readPlan(ctx)).toThrow("no plan yet: call binder_write_plan first");
     setPlan(ctx, { markdown: "# P", steps: [{ n: 1, title: "One", description: "scope" }, { n: 2, title: "Two" }] });
     updateStep(ctx, { step: 1, action: "start" });
-    const result = getPlan(ctx);
+    const result = readPlan(ctx);
+    const doc = "# P\n\n<!--[ step 1 ]-->\n## One\n\nscope\n\n<!--[ step 2 ]-->\n## Two";
+    expect(result.text).toBe(`revision 1 · lines 1–9 of 9\n${doc}`);
     expect(result.data).toEqual({
-      markdown: "# P",
-      steps: [{ n: 1, title: "One", description: "scope", status: "in_progress" }, { n: 2, title: "Two", status: "pending" }],
+      document: doc,
+      revision: 1,
+      range: { start: 1, end: 9 },
+      total_lines: 9,
+      steps: [
+        { n: 1, title: "One", status: "in_progress", start: 3, end: 6 },
+        { n: 2, title: "Two", status: "pending", start: 8, end: 9 },
+      ],
     });
-    expect(result.text).toBe("# P\n\n1 One · in progress\n   scope\n2 Two · pending");
+  });
+
+  it("pages by lines and bytes like read, and reads one step by its range", () => {
+    const ctx = ctxOf();
+    setPlan(ctx, { markdown: "# P", steps: [{ n: 1, title: "One", description: "a\nb" }, { n: 2, title: "Two" }] });
+    const step1 = readPlan(ctx).data.steps[0]!;
+    const one = readPlan(ctx, { offset: step1.start, limit: step1.end - step1.start + 1 });
+    expect(one.text).toBe("revision 1 · lines 3–7 of 10\n<!--[ step 1 ]-->\n## One\n\na\nb\n… 3 more lines: binder_read_plan {offset: 8}");
+    expect(one.data.range).toEqual({ start: 3, end: 7 });
+    expect(readPlan(ctx, { offset: 10 }).text).toBe("revision 1 · lines 10–10 of 10\n## Two");
+    expect(readPlan(ctx, { offset: 11 }).text).toBe("revision 1 · line 11 is past the end: the document has 10 lines");
+    expect(() => readPlan(ctx, { offset: 0 })).toThrow(/offset must be a whole number/);
+
+    // a long plan: 2000 lines at most, then the byte cap
+    setPlan(ctx, { markdown: Array.from({ length: 2500 }, (_, i) => `line ${i + 1}`).join("\n"), steps: [] });
+    const first = readPlan(ctx);
+    expect(first.text.split("\n")[0]).toBe("revision 2 · lines 1–2000 of 2500");
+    expect(first.text.split("\n").at(-1)).toBe("… 500 more lines: binder_read_plan {offset: 2001}");
+    setPlan(ctx, { markdown: Array.from({ length: 100 }, () => "x".repeat(1000)).join("\n"), steps: [] });
+    const wide = readPlan(ctx);
+    expect(Buffer.byteLength(wide.data.document)).toBeLessThanOrEqual(PAGE_BYTES);
+    expect(wide.data.range).toEqual({ start: 1, end: 51 });
+  });
+
+  it("with an offset, warns when the plan changed since the session last saw it, and never fails for it", () => {
+    const a = ctxOf();
+    const seenB = new SeenRevisions();
+    const b = { ...ctxOf(), seen: seenB };
+    setPlan(a, { markdown: "# P", steps: steps("One") });
+    seenB.markCurrent(b.sessionId, b.binder.events());
+    setPlan(a, { markdown: "# P\n\nmore", steps: steps("One") });
+    expect(readPlan(b).text).not.toMatch(/changed since/); // no offset: the whole document, nothing to warn about
+    seenB.set(b.sessionId, 1);
+    const stale = readPlan(b, { offset: 50 });
+    expect(stale.text).toBe(
+      "The plan changed since you last saw it (now revision 2): line ranges may have moved. Read binder_status again for the new ones.\nrevision 2 · line 50 is past the end: the document has 6 lines",
+    );
+    expect(seenB.get(b.sessionId)).toBe(2);
+    expect(readPlan(b, { offset: 1, limit: 1 }).text).toBe("revision 2 · lines 1–1 of 6\n# P\n… 5 more lines: binder_read_plan {offset: 2}");
+  });
+});
+
+describe("plan documents", () => {
+  it("binder_write_plan reads the document: continuing steps keep their status, a new title resets, a new number is a new step", () => {
+    const ctx = ctxOf();
+    writePlan(ctx, { markdown: toDoc("# P", [{ n: 1, title: "One" }, { n: 2, title: "Two" }]) });
+    updateStep(ctx, { step: 1, action: "resolve" });
+    updateStep(ctx, { step: 2, action: "resolve" });
+    const result = writePlan(ctx, { markdown: "# P\n\n<!--[ step 1 ]-->\n## One\n\nnow with detail\n\n<!--[ step 2 ]-->\n## Deux\n\n<!--[ step 3 ]-->\n## Three\n" });
+    expect(result.data).toEqual({ reset: [2], cleared: [], renumbered: [] });
+    expect(state(ctx).currentSteps.map((s) => [s.n, s.title, s.description, s.status])).toEqual([
+      [1, "One", "now with detail", "done"],
+      [2, "Deux", undefined, "pending"],
+      [3, "Three", undefined, "pending"],
+    ]);
+  });
+
+  it("binder_write_plan: parse errors name the line; text without markers has no steps; a number used twice is renumbered and named", () => {
+    const ctx = ctxOf();
+    expect(() => writePlan(ctx, { markdown: "# P\n<!--[ step 1 ]-->\n" })).toThrow("Not saved: line 2: the step has no title; write it on the line after the marker");
+    writePlan(ctx, { markdown: "# Only text\n" });
+    expect(state(ctx).revisions.at(-1)).toMatchObject({ markdown: "# Only text", steps: [] });
+    const twice = writePlan(ctx, { markdown: toDoc("# P", [{ n: 1, title: "One" }, { n: 1, title: "Uno bis" }]) });
+    expect(twice.text).toBe('Plan saved. Step number 1 was used twice: "Uno bis" is now step 2.');
+    expect(twice.data.renumbered).toEqual([{ from: 1, to: 2, title: "Uno bis" }]);
+    expect(state(ctx).currentSteps.map((s) => [s.n, s.title])).toEqual([[1, "One"], [2, "Uno bis"]]);
+    writePlan(ctx, { markdown: "# P without steps" });
+    expect(state(ctx).revisions.at(-1)!.steps).toEqual([]);
+  });
+
+  it("binder_write_plan keeps the stale-plan check", () => {
+    const a = ctxOf();
+    const seenB = new SeenRevisions();
+    const b = { ...ctxOf(), seen: seenB };
+    writePlan(a, { markdown: toDoc("# P", steps("One")) });
+    seenB.markCurrent(b.sessionId, b.binder.events());
+    writePlan(a, { markdown: toDoc("# P2", steps("One")) });
+    expect(() => writePlan(b, { markdown: toDoc("# B", steps("One")) })).toThrow(rejection(2));
+    expect(writePlan(b, { markdown: toDoc("# B", steps("One")) }).text).toBe("Plan saved.");
+  });
+
+  it("applyEdits follows the edit tool: found once, no overlap, all against the original, all or nothing", () => {
+    const text = "alpha beta gamma beta";
+    expect(applyEdits(text, [{ old_text: "alpha", new_text: "gamma" }, { old_text: "gamma", new_text: "G" }])).toBe("gamma beta G beta");
+    expect(() => applyEdits(text, [{ old_text: "delta", new_text: "x" }])).toThrow("Not saved: old_text is not in the plan document. Copy it exactly from binder_read_plan.");
+    expect(() => applyEdits(text, [{ old_text: "alpha", new_text: "x" }, { old_text: "beta", new_text: "y" }])).toThrow(
+      "Not saved: edits[1].old_text is in the plan document more than once. Add lines around it to make it unique.",
+    );
+    expect(() => applyEdits(text, [{ old_text: "beta gamma", new_text: "x" }, { old_text: "alpha beta", new_text: "y" }])).toThrow(
+      "Not saved: edits[1] and edits[0] overlap. Merge them into one edit.",
+    );
+    expect(() => applyEdits(text, [])).toThrow(/edits is empty/);
+    expect(() => applyEdits(text, [{ old_text: "", new_text: "x" }])).toThrow("old_text is empty");
+  });
+
+  it("binder_edit_plan stores the edited document and names the new ranges of the steps it touched; a failing edit stores nothing", () => {
+    const ctx = ctxOf();
+    expect(() => editPlan(ctx, { edits: [{ old_text: "x", new_text: "y" }] })).toThrow("no plan yet: call binder_write_plan first");
+    writePlan(ctx, { markdown: toDoc("# P\n\nGoal.", [{ n: 1, title: "One", description: "d1" }, { n: 2, title: "Two" }, { n: 3, title: "Three" }]) });
+    updateStep(ctx, { step: 1, action: "resolve" });
+    updateStep(ctx, { step: 3, action: "resolve" });
+
+    expect(() => editPlan(ctx, { edits: [{ old_text: "d1", new_text: "D1" }, { old_text: "nope", new_text: "x" }] })).toThrow(/edits\[1\]\.old_text is not in the plan document/);
+    expect(state(ctx).revisions).toHaveLength(1);
+
+    const result = editPlan(ctx, {
+      edits: [
+        { old_text: "d1", new_text: "d1\nmore\nlines" },
+        { old_text: "## Two", new_text: "## Two renamed\n\n<!--[ step 4 ]-->\n## Four" },
+      ],
+    });
+    expect(result.text).toBe(
+      [
+        "Plan saved. Step 2 was reset to pending because its title changed. If a step kept its meaning, restore its status with binder_update_step.",
+        "  1 One · lines 5–10",
+        "  2 Two renamed · lines 12–13",
+        "  4 Four · lines 15–16",
+        "Other steps moved: binder_status lists their new line ranges.",
+      ].join("\n"),
+    );
+    expect(result.data).toEqual({
+      reset: [2],
+      cleared: [],
+      renumbered: [],
+      revision: 2,
+      steps: [
+        { n: 1, title: "One", start: 5, end: 10 },
+        { n: 2, title: "Two renamed", start: 12, end: 13 },
+        { n: 4, title: "Four", start: 15, end: 16 },
+      ],
+    });
+    expect(state(ctx).currentSteps.map((s) => [s.n, s.status])).toEqual([[1, "done"], [2, "pending"], [4, "pending"], [3, "done"]]);
+
+    // the plan text only: its range, and no step moved
+    expect(editPlan(ctx, { edits: [{ old_text: "Goal.", new_text: "The goal." }] }).text).toBe("Plan saved.\n  Plan text · lines 1–3");
+    // no change: nothing stored
+    expect(editPlan(ctx, { edits: [{ old_text: "The goal.", new_text: "The goal." }] }).text).toBe("Plan saved.");
+    expect(state(ctx).revisions).toHaveLength(3);
+    // a number used twice: the step with the current title keeps it, the other gets a free number
+    expect(editPlan(ctx, { edits: [{ old_text: "<!--[ step 3 ]-->", new_text: "<!--[ step 1 ]-->" }] }).text).toBe(
+      'Plan saved. Step number 1 was used twice: "Three" is now step 5.\n  5 Three · lines 18–19',
+    );
+    // an edit that breaks the document is not saved, and the error names the line
+    expect(() => editPlan(ctx, { edits: [{ old_text: "The goal.", new_text: "```sh" }] })).toThrow(
+      "Not saved: line 3: this code fence is never closed, so the step markers below it would be read as text; close it",
+    );
+    expect(state(ctx).revisions).toHaveLength(4);
   });
 });

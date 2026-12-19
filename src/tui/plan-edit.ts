@@ -1,7 +1,7 @@
 import { generateDiffString } from "@earendil-works/pi-coding-agent";
 import { derive } from "../derive.ts";
 import type { StepRun } from "../derive.ts";
-import { NO_PLAN, SeenRevisions, setPlan, statusLabel } from "../plan.ts";
+import { NO_PLAN, SeenRevisions, setPlan, statusLabel, storedPlanText } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { Call } from "../tools/index.ts";
 
@@ -13,21 +13,15 @@ export const DIFF_CAP = 4096;
 /** The Markdown as the comparison sees it: line ends and trailing white space do not count (editors add a final newline). */
 export const normalizePlan = (text: string): string => text.replace(/\r\n/g, "\n").replace(/\s+$/, "");
 
-/** The text that is stored for an edit: line ends and trailing white space cleaned, with the final newline the previous revision had (else the diff shows the last line as changed). */
-export function storedPlanText(text: string, previous: string): string {
-  const body = text.replace(/\r\n/g, "\n").trimEnd();
-  return body !== "" && previous.endsWith("\n") ? `${body}\n` : body;
-}
-
 /** The `binder-plan-edited` content. `steps` are the current ones: the edit does not change them or their statuses. */
 export function planEditedText(before: string, after: string, steps: readonly StepRun[]): string {
   const diff = generateDiffString(before, after).diff;
   const lines = ["The user edited the plan."];
-  if (Buffer.byteLength(diff, "utf8") > DIFF_CAP) lines.push("The diff is too large to show here: read the plan with binder_get_plan.");
+  if (Buffer.byteLength(diff, "utf8") > DIFF_CAP) lines.push("The diff is too large to show here: read the plan with binder_read_plan.");
   else lines.push("Diff:", diff);
   lines.push(
     steps.length > 0 ? `Steps (unchanged): ${steps.map((s) => `${s.n} ${s.title} · ${statusLabel(s.status)}`).join("  ")}` : "Steps: none.",
-    "If the steps no longer match the plan, call binder_set_plan without markdown, with the new steps.",
+    "If the steps no longer match the plan, change them with binder_edit_plan.",
     "Check whether any step status is now wrong and fix it with binder_update_step.",
     "If you keep a copy of the plan in a file, update it.",
   );
@@ -47,7 +41,7 @@ export interface StoredEdit {
  * The stale-plan check is for the agent's writes, so it is not applied here (a throwaway `SeenRevisions` has no entry for
  * the session). Sends the message. The session's last seen revision does not move now: the agent has not got the message
  * yet, so `before_agent_start` marks it (`env.planEdited`) when the message goes out with the next prompt; until then the
- * agent's own `binder_set_plan` is rejected once. Returns undefined when the text is the current one, so nothing was stored.
+ * agent's own `binder_write_plan` is rejected once. Returns undefined when the text is the current one, so nothing was stored.
  */
 export function storeHumanPlan(call: Call, markdown: string, send: (customType: string, content: string) => void): StoredEdit | undefined {
   const previous = derive(call.binder.events()).revisions.at(-1);

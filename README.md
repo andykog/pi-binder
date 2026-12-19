@@ -15,7 +15,7 @@ It does two things:
 
 | Item | What it is | States |
 |---|---|---|
-| **Plan** | Free Markdown, numbered steps, or both. Every change is a new revision. | — |
+| **Plan** | One Markdown document: free plan text, then numbered steps. Every change is a new revision. | — |
 | **Step** | One numbered task of the plan, with an optional description. A step whose title changes goes back to pending. | pending, in progress, done, blocked, cancelled |
 | **Finding** | Something to fix or answer: a review finding, or outside feedback such as a PR comment. Can point to a file, line and step, and holds a reply thread. | open, blocked, resolved, cancelled |
 | **Verification** | A check that was run (tests, lint, a manual check) and its result. Linked to a step, it is that step's evidence; a later run is a new verification. | pass, fail, blocked, cancelled |
@@ -36,6 +36,16 @@ pi install npm:pi-binder
 - `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. Press `e` on the Plan tab to edit the plan yourself; the agent sees your changes with the next prompt.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 
+### Plan tools
+
+The agent works on the same plan document you edit, with tools named after Pi's built-in ones:
+
+- `binder_write_plan { markdown }` writes a new plan or replaces the whole plan.
+- `binder_edit_plan { edits: [{ old_text, new_text }] }` changes part of it with exact replacements, with the rules of Pi's `edit` (each `old_text` found once, no overlaps, all or nothing).
+- `binder_read_plan { offset?, limit? }` reads it, paged like `read`. `binder_status` lists the line range of each step, so the agent can read just one step.
+
+**Breaking change:** `binder_set_plan` is now `binder_write_plan`, and it takes the whole plan document in `markdown`; its `steps` input is gone. `binder_get_plan` is now `binder_read_plan`, and it returns the document. The old names have no aliases: update agent files, skills and prompts that name them.
+
 ### Subagents
 
 A subagent writes into its root session's binder when it has the binder tools. With [pi-subagents](https://github.com/nicobailon/pi-subagents), list the tools and load the extension in the agent file:
@@ -43,7 +53,7 @@ A subagent writes into its root session's binder when it has the binder tools. W
 ```markdown
 ---
 name: reviewer
-tools: read, grep, find, ls, bash, binder_status, binder_get, binder_add_findings, binder_update_finding, binder_add_verifications
+tools: read, grep, find, ls, bash, binder_status, binder_read_plan, binder_get, binder_add_findings, binder_update_finding, binder_add_verifications
 subagentOnlyExtensions: /Users/you/.pi/agent/npm/node_modules/pi-binder/src/index.ts
 ---
 ```
