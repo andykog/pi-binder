@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CHILD_LINE, openItemsText, registerHooks } from "../src/hooks.ts";
 import { buildStatus } from "../src/tools/read.ts";
 import { BINDER_TOOL_NAMES, openCall } from "../src/tools/index.ts";
-import { childOf, makeRig, text } from "./tools-helpers.ts";
+import { childOf, makeRig, planDoc, text } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";
 
 let rig: Rig;
@@ -99,7 +99,7 @@ describe("messages after compaction and resume", () => {
     expect(nextMessage(fire)).toBeUndefined();
     expect(sent).toEqual([]);
 
-    await rig.call("binder_set_plan", { markdown: "# P", steps });
+    await rig.call("binder_write_plan", { markdown: planDoc("# P", steps) });
     fire("session_compact", { willRetry: true });
     const status = buildStatus(openCall(rig.env, rig.host()).binder).text;
     expect(sent).toEqual([{ message: { customType: "binder-status", content: status, display: true }, options: { deliverAs: "steer" } }]);
@@ -114,11 +114,11 @@ describe("messages after compaction and resume", () => {
 
   it("the status message is built at the next prompt, and marks the plan as seen", async () => {
     const { fire, ctx } = setup();
-    await rig.call("binder_set_plan", { steps: [{ n: 1, title: "A" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }]) });
     const child = childOf(rig);
     fire("session_start", { reason: "startup" }, ctx(child));
     fire("session_compact", { willRetry: false }, ctx(child));
-    await rig.call("binder_set_plan", { steps: [{ n: 1, title: "A" }, { n: 2, title: "B" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }, { n: 2, title: "B" }]) });
     const message = nextMessage(fire, ctx(child));
     expect(message.content).toContain("B");
     expect(text(await rig.call("binder_update_step", { step: 2, action: "start" }, rig.host(child)))).toBe("Saved.");
@@ -126,7 +126,7 @@ describe("messages after compaction and resume", () => {
 
   it('resume: "resume" and "startup" with old messages give one status message with the next prompt', async () => {
     const { fire, sent, ctx } = setup();
-    await rig.call("binder_set_plan", { steps });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps) });
     fire("session_start", { reason: "resume" }, ctx(rig.root, 3));
     fire("session_start", { reason: "startup" }, ctx(rig.root, 3));
     expect(sent).toEqual([]);
@@ -138,7 +138,7 @@ describe("messages after compaction and resume", () => {
 
   it("resume and compaction before the first prompt give one message, with the current state", async () => {
     const { fire, sent, ctx } = setup();
-    await rig.call("binder_set_plan", { steps });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps) });
     fire("session_start", { reason: "resume" }, ctx(rig.root, 3));
     fire("session_compact", { willRetry: false });
     fire("session_compact", { willRetry: false });
@@ -152,7 +152,7 @@ describe("messages after compaction and resume", () => {
   it("resume: nothing for a fresh session, without a binder, or for other reasons", async () => {
     const { fire, sent, ctx } = setup();
     fire("session_start", { reason: "resume" }, ctx(rig.root, 3)); // no binder
-    await rig.call("binder_set_plan", { steps });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps) });
     fire("session_start", { reason: "startup" }, ctx(rig.root, 0)); // no messages
     for (const reason of ["new", "fork", "reload"]) fire("session_start", { reason }, ctx(rig.root, 3));
     expect(sent).toEqual([]);
@@ -187,7 +187,7 @@ describe("open items", () => {
 
   it("sends one binder-open-items message after a run that wrote and left items open", async () => {
     const { fire, sent } = setup();
-    await rig.call("binder_set_plan", { steps: [...steps, { n: 3, title: "Docs" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("", [...steps, { n: 3, title: "Docs" }]) });
     await rig.call("binder_update_step", { step: 1, action: "start" });
     await rig.call("binder_update_step", { step: 3, action: "start" });
     await rig.call("binder_update_step", { step: 3, action: "block", note: "waits" });
@@ -261,7 +261,7 @@ describe("open items", () => {
 describe("the user's plan edit (binder-plan-edited)", () => {
   it("marks the plan seen when the next prompt starts, not before; session_start forgets it", async () => {
     const { fire } = setup();
-    await rig.call("binder_set_plan", { markdown: "# One", steps });
+    await rig.call("binder_write_plan", { markdown: planDoc("# One", steps) });
     const id = rig.root.sessionId;
     // the edit: revision 2 by the user, and the session is owed the message
     openCall(rig.env, rig.host()).binder.append({ type: "plan", markdown: "# Two", steps, reset: [], author: { kind: "human", name: "User" } });
@@ -271,7 +271,7 @@ describe("the user's plan edit (binder-plan-edited)", () => {
     expect(rig.env.seen.get(id)).toBe(2);
     expect(rig.env.planEdited.has(id)).toBe(false);
     // the agent can write now
-    expect(text(await rig.call("binder_set_plan", { markdown: "# Three" }))).toBe("Plan saved.");
+    expect(text(await rig.call("binder_write_plan", { markdown: planDoc("# Three", steps) }))).toBe("Plan saved.");
 
     rig.env.planEdited.add(id);
     fire("session_start", { reason: "startup" });

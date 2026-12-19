@@ -76,10 +76,10 @@ export function forItem<T>(label: string, index: number, count: number, fn: () =
 // Ids
 
 const WRONG_KIND: Record<IdKind, string> = {
-  plan: "a plan revision: use binder_set_plan",
+  plan: "a plan revision: use binder_edit_plan",
   finding: "a finding: use binder_update_finding",
-  verification: "a verification: use binder_update_verification",
-  record: "a record: use binder_update_record",
+  verification: "a verification: use binder_cancel",
+  record: "a record: use binder_cancel",
   update: "an update, and updates can't be changed: change the item it is about",
   meta: "a meta event: use binder_set_meta",
 };

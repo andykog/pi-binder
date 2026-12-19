@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { vi } from "vitest";
 import type { BinderConfig, LoadedConfig } from "../src/config.ts";
 import { derive } from "../src/derive.ts";
+import { toDoc } from "../src/plan-doc.ts";
 import { binderTools, createToolEnv } from "../src/tools/index.ts";
 import type { ToolEnv, ToolHost } from "../src/tools/index.ts";
 import type { GitProbe } from "../src/store.ts";
@@ -93,6 +94,9 @@ export function makeRig(options: { git?: GitProbe; artifacts?: "move" | "copy"; 
 }
 
 export const text = (result: ToolResult): string => result.content.map((c) => c.text).join("\n");
+
+/** A plan document, for `binder_write_plan`. */
+export const planDoc = (markdown: string, steps: { n: number; title: string; description?: string }[] = []): string => toDoc(markdown, steps);
 
 /** A child session of the rig's root (same binder). */
 export function childOf(rig: Rig, id = "child-session-1"): BoundSession {

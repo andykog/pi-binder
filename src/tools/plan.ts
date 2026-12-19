@@ -1,57 +1,57 @@
 import { Type } from "typebox";
-import { copyPlan, setPlan } from "../plan.ts";
+import { copyPlan, editPlan, writePlan } from "../plan.ts";
 import type { ToolEnv } from "./context.ts";
-import { AuthorField, binderTool } from "./shared.ts";
-import { checkAuthor } from "./validate.ts";
+import { binderTool } from "./shared.ts";
+
+const RenumberedSchema = Type.Array(Type.Object({ from: Type.Integer(), to: Type.Integer(), title: Type.String() }), {
+  description: "Steps whose number another step already had, with the free number they got",
+});
 
 export const planTools = (env: ToolEnv) => [
   binderTool(env, {
-    name: "binder_set_plan",
-    label: "Binder: set plan",
+    name: "binder_write_plan",
+    label: "Binder: write plan",
     description:
-      "Write or change the plan of this binder: the full Markdown and/or the full list of numbered steps. Leave out what didn't change. The first call needs at least one of them. Returns what to do next (steps that were reset, descriptions that were removed).",
-    promptSnippet: "Write or change the plan (Markdown and/or numbered steps) in the binder",
-    promptGuidelines: [
-      "Call binder_set_plan each time you write or change a plan, with the full Markdown and/or the full list of numbered steps. Leave out what didn't change.",
-      "When you change a plan with binder_set_plan, keep the numbers of existing steps and give new steps unused numbers.",
-      "Give a step a `description` in binder_set_plan when the plan has no Markdown, or for a line or two of scope.",
-      "When the remaining plan is wrong, call binder_set_plan.",
-    ],
+      "Write or replace the whole plan as one Markdown document: plan text, then step blocks (one of them may be empty). Example:\n```markdown\n# Title\n\nGoal, context, decisions\n\n<!--[ step 1 ]-->\n## Step 1: Implement A\n\nWhat it covers, when it is done\n\n<!--[ step 2 ]-->\n## Step 2: Implement B\n```\nKeep existing step numbers; give new steps unused ones. Statuses are not in the document.",
+    parameters: Type.Object({ markdown: Type.String() }),
+    outputSchema: Type.Object({
+      reset: Type.Array(Type.Integer(), { description: "Steps reset to pending because their titles changed" }),
+      cleared: Type.Array(Type.Integer(), { description: "Steps that lost a description" }),
+      renumbered: RenumberedSchema,
+    }),
+    run: (call, p) => writePlan(call.plan, { markdown: p.markdown }),
+  }),
+
+  binderTool(env, {
+    name: "binder_edit_plan",
+    label: "Binder: edit plan",
+    description:
+      "Change part of the plan with exact text replacements in the plan document (as binder_read_plan shows it). Each old_text must be unique; edits must not overlap.",
     parameters: Type.Object({
-      steps: Type.Optional(
-        Type.Array(
-          Type.Object({
-            n: Type.Integer({ description: "Step number: keep the numbers of existing steps, give new steps unused numbers" }),
-            title: Type.String({ description: "One line" }),
-            description: Type.Optional(Type.String({ description: "Markdown: what the step covers and when it is done" })),
-          }),
-          { description: "The full list in plan order, or [] for none; leave out to keep the current steps; a step without description has none" },
-        ),
-      ),
-      markdown: Type.Optional(Type.String({ description: "The full plan, any structure, or \"\" for none; leave out to keep the current text" })),
-      author: AuthorField,
+      edits: Type.Array(Type.Object({ old_text: Type.String(), new_text: Type.String() })),
     }),
     outputSchema: Type.Object({
       reset: Type.Array(Type.Integer(), { description: "Steps reset to pending because their titles changed" }),
       cleared: Type.Array(Type.Integer(), { description: "Steps that lost a description" }),
+      renumbered: RenumberedSchema,
+      revision: Type.Integer(),
+      steps: Type.Array(Type.Object({ n: Type.Integer(), title: Type.String(), start: Type.Integer(), end: Type.Integer() }), {
+        description: "Steps the edit added or changed, with their line ranges in the new document",
+      }),
     }),
-    run: (call, p) => setPlan(call.plan, { steps: p.steps, markdown: p.markdown, author: checkAuthor(p.author) }),
+    run: (call, p) => editPlan(call.plan, { edits: p.edits }),
   }),
 
   binderTool(env, {
     name: "binder_copy_plan",
     label: "Binder: copy plan",
-    description:
-      "Copy the current plan of another session's binder into this binder, to continue its work here. Steps that were done there are marked with their status. The other binder is not changed. Returns the copied steps with their statuses.",
-    promptSnippet: "Copy the plan of another session's binder into this binder",
-    promptGuidelines: ["When the user asks to continue a plan or work from another session, call binder_copy_plan."],
+    description: "Copy the current plan of another session's binder into this one, to continue its work.",
     parameters: Type.Object({
-      session_id: Type.String({ description: "Any session of the source binder: a full id or a unique prefix" }),
-      author: AuthorField,
+      session_id: Type.String({ description: "Any session of the source binder (id or unique prefix)" }),
     }),
     outputSchema: Type.Object({
       steps: Type.Array(Type.Object({ n: Type.Integer(), title: Type.String(), status: Type.String() })),
     }),
-    run: (call, p) => copyPlan(call.plan, { session_id: p.session_id, author: checkAuthor(p.author) }, call.lookup),
+    run: (call, p) => copyPlan(call.plan, { session_id: p.session_id }, call.lookup),
   }),
 ];

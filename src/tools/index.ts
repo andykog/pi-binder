@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
+import { cancelTools } from "./cancel.ts";
 import type { ToolEnv } from "./context.ts";
 import { enableTools } from "./enable.ts";
 import { findingTools } from "./finding.ts";
@@ -22,6 +23,7 @@ export function binderTools(env: ToolEnv): ToolDefinition<any, any>[] {
     ...findingTools(env),
     ...verificationTools(env),
     ...recordTools(env),
+    ...cancelTools(env),
     ...metaTools(env),
     ...readTools(env),
   ];

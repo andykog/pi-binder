@@ -5,7 +5,7 @@ import { derive } from "../src/derive.ts";
 import { BinderError, readEvents } from "../src/store.ts";
 import { writeSession } from "./helpers.ts";
 import { fakeGit } from "./store-helpers.ts";
-import { childOf, makeRig, text } from "./tools-helpers.ts";
+import { childOf, makeRig, planDoc, text } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";
 
 let rig: Rig;
@@ -16,39 +16,42 @@ const rejection = (revision: number) =>
   `Not saved: the plan changed (revision ${revision}) after you last saw it. If your change still applies, call again and it will be saved.`;
 
 describe("plan tools", () => {
-  it("binder_set_plan saves, names resets and cleared descriptions, and returns structured data", async () => {
+  it("binder_write_plan saves, names resets and cleared descriptions, and returns structured data", async () => {
     rig = makeRig();
-    const first = await rig.call("binder_set_plan", { markdown: "# Plan", steps: [{ n: 1, title: "Store", description: "d" }, { n: 2, title: "Tools" }] });
+    const first = await rig.call("binder_write_plan", { markdown: planDoc("# Plan", [{ n: 1, title: "Store", description: "d" }, { n: 2, title: "Tools" }]) });
     expect(text(first)).toBe("Plan saved.");
-    expect(first.structuredContent).toEqual({ reset: [], cleared: [] });
-    expect(first.details).toEqual({ reset: [], cleared: [] });
-    const second = await rig.call("binder_set_plan", { steps: [{ n: 1, title: "Store and tools" }, { n: 2, title: "Tools" }] });
+    expect(first.structuredContent).toEqual({ reset: [], cleared: [], renumbered: [] });
+    expect(first.details).toEqual({ reset: [], cleared: [], renumbered: [] });
+    const second = await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "Store and tools" }, { n: 2, title: "Tools" }]) });
     expect(text(second)).toBe(
       "Plan saved. Step 1 was reset to pending because its title changed. If a step kept its meaning, restore its status with binder_update_step. Description removed from step 1.",
     );
-    expect(second.structuredContent).toEqual({ reset: [1], cleared: [1] });
+    expect(second.structuredContent).toEqual({ reset: [1], cleared: [1], renumbered: [] });
   });
 
-  it("binder_set_plan errors name what to do; the same plan writes nothing", async () => {
+  it("binder_write_plan errors name what to do; the same plan writes nothing", async () => {
     rig = makeRig();
-    await expect(rig.call("binder_set_plan", {})).rejects.toThrow(/first call needs/);
-    await expect(rig.call("binder_set_plan", { steps: [{ n: 1, title: "A" }, { n: 1, title: "B" }] })).rejects.toThrow("duplicate step numbers: 1");
-    await rig.call("binder_set_plan", { steps: steps("A") });
+    await expect(rig.call("binder_write_plan", {})).rejects.toThrow("markdown must be text: the full plan document");
+    await expect(rig.call("binder_write_plan", { markdown: " \n" })).rejects.toThrow(/first plan needs/);
+    await expect(rig.call("binder_write_plan", { markdown: "# P\n\n<!--[ step 1 ]-->\n" })).rejects.toThrow(
+      "Not saved: line 3: the step has no title; write it on the line after the marker",
+    );
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     const n = rig.events().length;
-    expect(text(await rig.call("binder_set_plan", { steps: steps("A") }))).toBe("Plan saved.");
+    expect(text(await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) }))).toBe("Plan saved.");
     expect(rig.events()).toHaveLength(n);
   });
 
-  it("an author goes on the plan event; a bot or agent without a name is rejected", async () => {
+  it("an author goes on the event; a bot or agent without a name is rejected", async () => {
     rig = makeRig();
-    await rig.call("binder_set_plan", { markdown: "# P", author: { kind: "human" } });
-    expect(rig.events().find((e) => e.type === "plan")!.author).toEqual({ kind: "human", name: "User" });
-    await expect(rig.call("binder_set_plan", { markdown: "# Q", author: { kind: "agent" } })).rejects.toThrow(/author.name is needed/);
+    await rig.call("binder_add_records", { records: [{ type: "decision", title: "D" }], author: { kind: "human" } });
+    expect(rig.events().find((e) => e.type === "decision")!.author).toEqual({ kind: "human", name: "User" });
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: { kind: "agent" } })).rejects.toThrow(/author.name is needed/);
   });
 
   it("binder_copy_plan copies the steps with their statuses", async () => {
     rig = makeRig();
-    await rig.call("binder_set_plan", { markdown: "# Source", steps: steps("Store", "Tools") });
+    await rig.call("binder_write_plan", { markdown: planDoc("# Source", steps("Store", "Tools")) });
     await rig.call("binder_update_step", { step: 1, action: "resolve" });
     // a second, separate root session
     const other = writeSession(join(rig.tmp, "sessions", "--proj--"), "other-root-1", { cwd: rig.work });
@@ -69,8 +72,8 @@ describe("plan tools", () => {
 describe("binder_update_step", () => {
   it("saves, and rejects a missing step, a missing note and a missing plan", async () => {
     rig = makeRig();
-    await expect(rig.call("binder_update_step", { step: 1, action: "start" })).rejects.toThrow("no plan yet: call binder_set_plan first");
-    await rig.call("binder_set_plan", { steps: steps("A", "B") });
+    await expect(rig.call("binder_update_step", { step: 1, action: "start" })).rejects.toThrow("no plan yet: call binder_write_plan first");
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     const result = await rig.call("binder_update_step", { step: 1, action: "start", commit: "abc1234" });
     expect(text(result)).toBe("Saved.");
     expect(result.structuredContent).toEqual({ id: expect.stringMatching(/^upd_/) });
@@ -86,16 +89,20 @@ describe("binder_update_step", () => {
   it("a stale plan is rejected once, through the tool, and the repeat is saved", async () => {
     rig = makeRig();
     const child = rig.host(childOf(rig));
-    await rig.call("binder_set_plan", { steps: steps("A", "B") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     // the child session starts and sees revision 1
     rig.env.seen.markCurrent("child-session-1", rig.events());
-    await rig.call("binder_set_plan", { steps: [...steps("A", "B"), { n: 3, title: "C" }] });
+    await rig.call("binder_write_plan", { markdown: planDoc("", [...steps("A", "B"), { n: 3, title: "C" }]) });
     await expect(rig.call("binder_update_step", { step: 3, action: "start" }, child)).rejects.toThrow(rejection(2));
     expect(text(await rig.call("binder_update_step", { step: 3, action: "start" }, child))).toBe("Saved.");
-    // a stale binder_set_plan
+    // a stale binder_write_plan
     rig.env.seen.set("child-session-1", 1);
-    await expect(rig.call("binder_set_plan", { markdown: "# x" }, child)).rejects.toThrow(rejection(2));
-    expect(text(await rig.call("binder_set_plan", { markdown: "# x" }, child))).toBe("Plan saved.");
+    await expect(rig.call("binder_write_plan", { markdown: planDoc("# x", steps("A", "B")) }, child)).rejects.toThrow(rejection(2));
+    expect(text(await rig.call("binder_write_plan", { markdown: planDoc("# x", steps("A", "B")) }, child))).toBe("Plan saved.");
+    // and a stale binder_edit_plan
+    rig.env.seen.set("child-session-1", 1);
+    await expect(rig.call("binder_edit_plan", { edits: [{ old_text: "# x", new_text: "# y" }] }, child)).rejects.toThrow(rejection(3));
+    expect(text(await rig.call("binder_edit_plan", { edits: [{ old_text: "# x", new_text: "# y" }] }, child))).toBe("Plan saved.\n  Plan text · lines 1");
   });
 });
 
@@ -103,9 +110,9 @@ describe("binder_add_findings and binder_update_finding", () => {
   it("a stale step in the second item of a batch gives the plain rejection, and the repeat saves", async () => {
     rig = makeRig();
     const child = rig.host(childOf(rig));
-    await rig.call("binder_set_plan", { steps: steps("A") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     rig.env.seen.markCurrent("child-session-1", rig.events());
-    await rig.call("binder_set_plan", { steps: steps("A", "B") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     const batch = { findings: [{ title: "one", step: 1 }, { title: "two", step: 2 }] };
     await expect(rig.call("binder_add_findings", batch, child)).rejects.toMatchObject({ message: rejection(2) });
     expect(rig.state().findings).toHaveLength(0);
@@ -117,9 +124,9 @@ describe("binder_add_findings and binder_update_finding", () => {
     rig = makeRig();
     const bob = { kind: "human", name: "bob" };
     const comment = { title: "c", source: "github", external_id: "1", step: 2 };
-    await rig.call("binder_set_plan", { steps: steps("A", "B") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     const id = text(await rig.call("binder_add_findings", { author: bob, findings: [comment] }));
-    await rig.call("binder_set_plan", { steps: steps("A") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     expect(text(await rig.call("binder_add_findings", { author: bob, findings: [comment] }))).toBe(`${id} already recorded`);
     // a new item with that step still fails
     await expect(rig.call("binder_add_findings", { author: bob, findings: [{ ...comment, external_id: "2" }] })).rejects.toThrow("step 2 is not in the plan");
@@ -221,7 +228,7 @@ describe("binder_add_findings and binder_update_finding", () => {
     rig = makeRig();
     const bob = { kind: "human", name: "bob" };
     await expect(rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", source: "github", external_id: "1", step: 2 }] })).rejects.toThrow("no plan yet");
-    await rig.call("binder_set_plan", { steps: steps("A", "B") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     await rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", source: "github", external_id: "1", step: 2 }] });
     expect(rig.state().currentSteps[1]!.history.map((e) => e.type)).toEqual(["finding"]);
     await expect(rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", step: 9 }] })).rejects.toThrow("step 9 is not in the plan (steps: 1–2)");
@@ -244,8 +251,8 @@ describe("binder_add_findings and binder_update_finding", () => {
     for (const action of ["block", "reply", "cancel"]) {
       await expect(rig.call("binder_update_finding", { id, action })).rejects.toThrow(new RegExp(`note is needed to ${action}`));
     }
-    await expect(rig.call("binder_update_finding", { id: ver, action: "resolve" })).rejects.toThrow(`${ver} is a verification: use binder_update_verification`);
-    await expect(rig.call("binder_update_finding", { id: "rec_01JZZZ", action: "resolve" })).rejects.toThrow("rec_01JZZZ is a record: use binder_update_record");
+    await expect(rig.call("binder_update_finding", { id: ver, action: "resolve" })).rejects.toThrow(`${ver} is a verification: use binder_cancel`);
+    await expect(rig.call("binder_update_finding", { id: "rec_01JZZZ", action: "resolve" })).rejects.toThrow("rec_01JZZZ is a record: use binder_cancel");
     await expect(rig.call("binder_update_finding", { id: "fnd_01JZZZ", action: "resolve" })).rejects.toThrow("fnd_01JZZZ is not in this binder");
     await expect(rig.call("binder_update_finding", { id: "xyz", action: "resolve" })).rejects.toThrow(/not a binder id/);
     await expect(rig.call("binder_update_finding", { id, action: "close" })).rejects.toThrow(/must be one of/);
@@ -255,7 +262,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 describe("verifications and records", () => {
   it("binder_add_verifications returns ids; step is validated; cancel needs a note and the right id", async () => {
     rig = makeRig();
-    await rig.call("binder_set_plan", { steps: steps("A") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     const result = await rig.call("binder_add_verifications", {
       verifications: [{ title: "npm test", result: "fail", body: "2 failed", step: 1, commit: "abc1234" }, { title: "lint", result: "pass" }],
       author: { kind: "agent", name: "reviewer" },
@@ -267,16 +274,16 @@ describe("verifications and records", () => {
     await expect(rig.call("binder_add_verifications", { verifications: [{ title: "x", result: "pass", step: 4 }] })).rejects.toThrow("step 4 is not in the plan (steps: 1)");
     await expect(rig.call("binder_add_verifications", { verifications: [{ title: " ", result: "pass" }] })).rejects.toThrow(/needs a title/);
 
-    await expect(rig.call("binder_update_verification", { id: ids[0], action: "cancel" })).rejects.toThrow(/note is needed/);
-    expect(text(await rig.call("binder_update_verification", { id: ids[0], action: "cancel", note: "ran the wrong suite" }))).toBe("Saved.");
+    await expect(rig.call("binder_cancel", { id: ids[0] })).rejects.toThrow("a note is needed to cancel a verification");
+    expect(text(await rig.call("binder_cancel", { id: ids[0], note: "ran the wrong suite" }))).toBe("Saved.");
     expect(rig.state().verifications[0]!.state).toBe("cancelled");
     const fnd = text(await rig.call("binder_add_findings", { findings: [{ title: "F" }] }));
-    await expect(rig.call("binder_update_verification", { id: fnd, action: "cancel", note: "x" })).rejects.toThrow(`${fnd} is a finding: use binder_update_finding`);
+    await expect(rig.call("binder_cancel", { id: fnd, note: "x" })).rejects.toThrow(`${fnd} is a finding: use binder_update_finding`);
   });
 
   it("binder_add_records: types, deviation step, replaces, cites, title or body", async () => {
     rig = makeRig();
-    await rig.call("binder_set_plan", { steps: steps("A") });
+    await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     const result = await rig.call("binder_add_records", {
       records: [
         { type: "requirement", title: "Works offline" },
@@ -301,10 +308,11 @@ describe("verifications and records", () => {
     });
     expect(rig.state().byId.get(dec)).toMatchObject({ state: "replaced", replacedBy: text(replaced) });
 
-    await expect(rig.call("binder_update_record", { id: req, action: "cancel" })).rejects.toThrow(/note is needed/);
-    expect(text(await rig.call("binder_update_record", { id: req, action: "cancel", note: "dropped" }))).toBe("Saved.");
+    await expect(rig.call("binder_cancel", { id: req })).rejects.toThrow("a note is needed to cancel a record");
+    expect(text(await rig.call("binder_cancel", { id: req, note: "dropped" }))).toBe("Saved.");
     expect(rig.state().byId.get(req)).toMatchObject({ state: "cancelled" });
-    await expect(rig.call("binder_update_record", { id: fnd, action: "cancel", note: "x" })).rejects.toThrow(`${fnd} is a finding: use binder_update_finding`);
+    await expect(rig.call("binder_cancel", { id: fnd, note: "x" })).rejects.toThrow(`${fnd} is a finding: use binder_update_finding`);
+    await expect(rig.call("binder_cancel", { id: "nope", note: "x" })).rejects.toThrow('"nope" is not a binder id');
   });
 });
 
@@ -389,7 +397,7 @@ describe("session handling", () => {
     rig = makeRig();
     const host = rig.host();
     host.sessionManager.getSessionFile = () => undefined;
-    await expect(rig.call("binder_set_plan", { markdown: "# x" }, host)).rejects.toThrow(BinderError);
+    await expect(rig.call("binder_write_plan", { markdown: "# x" }, host)).rejects.toThrow(BinderError);
     await expect(rig.call("binder_status", {}, host)).rejects.toThrow("This session has no session file (--no-session), so it has no binder.");
     await expect(rig.call("binder_enable", {}, host)).rejects.toThrow(/no binder/);
     expect(rig.active).not.toContain("binder_status");

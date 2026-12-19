@@ -3,13 +3,14 @@ import { dirname, join } from "node:path";
 import { initTheme } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { derive } from "../src/derive.ts";
-import { DIFF_CAP, normalizePlan, planEditedText, storedPlanText } from "../src/tui/plan-edit.ts";
+import { storedPlanText } from "../src/plan.ts";
+import { DIFF_CAP, normalizePlan, planEditedText } from "../src/tui/plan-edit.ts";
 import { NO_CHANGES_NOTE, READ_ONLY_NOTE, resetPendingPlans } from "../src/tui/actions.ts";
 import type { SessionLink } from "../src/tui/actions.ts";
 import type { RunOptions, RunResult } from "../src/tui/system.ts";
 import { clipboardCommands, isWebUrl, openCommand, osc52, revealCommand } from "../src/tui/system.ts";
 import { openCall } from "../src/tools/index.ts";
-import { childOf, makeRig } from "./tools-helpers.ts";
+import { childOf, makeRig, planDoc } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";
 import { at, ev, goTo, KEYS, makeViewer, writeBinder } from "./tui-helpers.ts";
 
@@ -30,16 +31,15 @@ interface Run {
  * A viewer on the rig's own binder, with a fake terminal, a fake program runner and a fake Pi session. `edit` is what
  * "the editor" does to the file it is given (the first quoted path of an editor command).
  */
+const SETUP_STEPS = [
+  { n: 1, title: "Store and tools" },
+  { n: 2, title: "Copy plan" },
+  { n: 3, title: "Session lookup" },
+];
+
 async function setup(options: { events?: boolean; confirm?: boolean; platform?: NodeJS.Platform; fail?: (run: Run) => RunResult | undefined } = {}) {
   rig = makeRig();
-  await rig.call("binder_set_plan", {
-    markdown: "# The plan\n\nFirst paragraph.\n\nSecond paragraph.\n",
-    steps: [
-      { n: 1, title: "Store and tools" },
-      { n: 2, title: "Copy plan" },
-      { n: 3, title: "Session lookup" },
-    ],
-  });
+  await rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nFirst paragraph.\n\nSecond paragraph.\n", SETUP_STEPS) });
   await rig.call("binder_update_step", { step: 1, action: "resolve" });
   await rig.call("binder_update_step", { step: 2, action: "start" });
   await rig.call("binder_add_findings", { findings: [{ title: "Race in manifest", body: "Two writers.\n\nSecond paragraph.", severity: "P1", file: "src/store.ts", line: 12 }, { title: "Gone file", file: "src/gone.ts", line: 3 }] });
@@ -204,7 +204,7 @@ describe("what e opens", () => {
 
   it("Plan edits: the diff that is shown, read-only", async () => {
     const s = await setup();
-    await rig.call("binder_set_plan", { markdown: "# The plan\n\nFirst paragraph.\n\nChanged paragraph.\n" });
+    await rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nFirst paragraph.\n\nChanged paragraph.\n", SETUP_STEPS) });
     s.v.press("2", "d");
     let content = "";
     s.editors.push((file) => void (content = readFileSync(file, "utf8")));
@@ -266,7 +266,7 @@ describe("editing the plan", () => {
     s.editors.push((file) => writeFileSync(file, "# The plan\n\nEdited from the steps tab.\n"));
     s.v.press("e");
     await s.v.viewer.settled();
-    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nEdited from the steps tab.\n");
+    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nEdited from the steps tab.");
   });
 
   it("stores a revision with the new Markdown, the current steps and the user as author; tells the agent; moves the last seen revision", async () => {
@@ -279,7 +279,7 @@ describe("editing the plan", () => {
     const d = derive(rig.events());
     expect(d.revisions).toHaveLength(2);
     const rev = d.revisions[1]!;
-    expect(rev.markdown).toBe("# The plan\n\nFirst paragraph.\n\nA better second paragraph.\n");
+    expect(rev.markdown).toBe("# The plan\n\nFirst paragraph.\n\nA better second paragraph.");
     expect(rev.event.author).toEqual({ kind: "human", name: "User" });
     expect(rev.steps.map((x) => x.title)).toEqual(["Store and tools", "Copy plan", "Session lookup"]);
     expect(rev.changes).toEqual([]); // the steps and their statuses are unchanged
@@ -295,7 +295,7 @@ describe("editing the plan", () => {
     expect(s.sent[0]!.content).toMatch(/- *5 Second paragraph\./);
     expect(s.sent[0]!.content).toMatch(/\+ *5 A better second paragraph\./);
     expect(lines.slice(-3)).toEqual([
-      "If the steps no longer match the plan, call binder_set_plan without markdown, with the new steps.",
+      "If the steps no longer match the plan, change them with binder_edit_plan.",
       "Check whether any step status is now wrong and fix it with binder_update_step.",
       "If you keep a copy of the plan in a file, update it.",
     ]);
@@ -309,7 +309,7 @@ describe("editing the plan", () => {
     const s = await setup();
     // another session (a child) changed the plan: the root session's last seen revision is behind
     const child = childOf(rig);
-    await rig.call("binder_set_plan", { markdown: "# The plan\n\nChild's version.\n" }, rig.host(child));
+    await rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nChild's version.\n", SETUP_STEPS) }, rig.host(child));
     expect(rig.env.seen.get(rig.root.sessionId)).toBe(1);
     rig.env.wrote.delete(rig.root.sessionId);
     s.v.press("2"); // the viewer reads revision 2, so there is nothing newer to ask about
@@ -317,7 +317,7 @@ describe("editing the plan", () => {
     s.v.press("e");
     await s.v.viewer.settled();
     expect(s.confirm).not.toHaveBeenCalled();
-    expect(derive(rig.events()).revisions.map((r) => r.markdown)).toEqual(["# The plan\n\nFirst paragraph.\n\nSecond paragraph.\n", "# The plan\n\nChild's version.\n", "# The plan\n\nUser's version.\n"]);
+    expect(derive(rig.events()).revisions.map((r) => r.markdown)).toEqual(["# The plan\n\nFirst paragraph.\n\nSecond paragraph.", "# The plan\n\nChild's version.", "# The plan\n\nUser's version."]);
     expect(rig.env.wrote.has(rig.root.sessionId)).toBe(false);
     expect(rig.env.seen.get(rig.root.sessionId)).toBe(1); // the agent has not been told yet
   });
@@ -435,7 +435,7 @@ describe("the message to the agent", () => {
       "-2 two",
       "+2 2",
       "Steps (unchanged): 1 A · done  2 B · in progress",
-      "If the steps no longer match the plan, call binder_set_plan without markdown, with the new steps.",
+      "If the steps no longer match the plan, change them with binder_edit_plan.",
       "Check whether any step status is now wrong and fix it with binder_update_step.",
       "If you keep a copy of the plan in a file, update it.",
     ]);
@@ -450,7 +450,7 @@ describe("the message to the agent", () => {
     expect(small).toContain("Diff:");
     const big = planEditedText("", `${"x".repeat(100)}\n`.repeat(60), steps);
     expect(Buffer.byteLength(big, "utf8")).toBeLessThan(DIFF_CAP);
-    expect(big).toContain("The diff is too large to show here: read the plan with binder_get_plan.");
+    expect(big).toContain("The diff is too large to show here: read the plan with binder_read_plan.");
     expect(big).not.toContain("Diff:");
     expect(big).not.toContain("xxxxxxxxxx");
   });
@@ -701,7 +701,7 @@ describe("a plan edit that stays pending", () => {
     expect(again.render(120).at(-2)).toContain("R read file");
     again.press("R");
     await again.viewer.settled();
-    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nSaved in the GUI after closing.\n");
+    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nSaved in the GUI after closing.");
     expect(s.sent).toHaveLength(1);
   });
 
@@ -718,14 +718,14 @@ describe("a plan edit that stays pending", () => {
     again.press("e");
     await again.viewer.settled();
     expect(seen).toBe("# The plan\n\nUnsaved text.\n");
-    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nUnsaved text.\n");
+    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nUnsaved text.");
   });
 
   it("an unchanged plan.md is written again with the latest revision", async () => {
     const s = await setup();
     s.v.press("2", "e");
     await s.v.viewer.settled();
-    await rig.call("binder_set_plan", { markdown: "# The plan\n\nThe agent moved on.\n" });
+    await rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nThe agent moved on.\n", SETUP_STEPS) });
     const again = reopen(s);
     again.press("2");
     let seen = "";
@@ -769,19 +769,19 @@ describe("what the agent is told, and when", () => {
     await s.v.viewer.settled();
     expect(derive(rig.events()).revisions).toHaveLength(2);
     // the agent is still working from revision 1
-    await expect(rig.call("binder_set_plan", { markdown: "# The plan\n\nAgent's version.\n" })).rejects.toThrow(/plan/i);
+    await expect(rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nAgent's version.\n", SETUP_STEPS) })).rejects.toThrow(/plan/i);
     expect(derive(rig.events()).revisions).toHaveLength(2);
-    await rig.call("binder_set_plan", { markdown: "# The plan\n\nAgent's version.\n" });
+    await rig.call("binder_write_plan", { markdown: planDoc("# The plan\n\nAgent's version.\n", SETUP_STEPS) });
     expect(derive(rig.events()).revisions.map((r) => r.markdown.includes("Agent's"))).toEqual([false, false, true]);
   });
 
-  it("stores the text with the final newline of the previous revision, so the diff has only the real change", async () => {
+  it("stores the text with clean line ends and no trailing blank lines, so the diff has only the real change", async () => {
     const s = await setup();
     s.v.press("2");
     s.editors.push((file) => writeFileSync(file, "# The plan\r\n\r\nFirst changed.\r\n\r\nSecond paragraph.\r\n\r\n\r\n"));
     s.v.press("e");
     await s.v.viewer.settled();
-    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nFirst changed.\n\nSecond paragraph.\n");
+    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nFirst changed.\n\nSecond paragraph.");
     const diff = s.sent[0]!.content;
     expect(diff).toMatch(/\+ *3 First changed\./);
     expect(diff).not.toMatch(/[-+] *5 Second paragraph/);

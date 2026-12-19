@@ -5,23 +5,21 @@ import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
-import { checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, forItem, isBlank, requireItem } from "./validate.ts";
+import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, forItem, isBlank } from "./validate.ts";
 
 export const verificationTools = (env: ToolEnv) => [
   binderTool(env, {
     name: "binder_add_verifications",
     label: "Binder: add verifications",
     description:
-      "Record checks that were run (tests, lint, a manual check) with their result, in a batch. Returns one id per item, in input order. A failed check that later passes is a new verification: the step shows the latest one.",
-    promptSnippet: "Record the result of a check (tests, lint, manual check), also as evidence for a step",
-    promptGuidelines: ["Attach evidence for a step (a screenshot, a log) to a verification with binder_add_verifications and `step`."],
+      "Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification. Use `step` and `artifacts` to attach evidence for a step.",
     parameters: Type.Object({
       verifications: Type.Array(
         Type.Object({
           title: Type.String({ description: 'One line: what was checked, e.g. "npm test"' }),
           result: stringEnum(["pass", "fail", "blocked"] as const),
           body: Type.Optional(Type.String({ description: "Commands and short output" })),
-          step: Type.Optional(Type.Integer({ description: "A step number of the current plan" })),
+          step: Type.Optional(Type.Integer()),
           commit: CommitField,
           artifacts: ArtifactsField,
         }),
@@ -53,27 +51,6 @@ export const verificationTools = (env: ToolEnv) => [
       const moves = results.flatMap((r) => r.moves);
       const ids = results.map((r) => r.event.id);
       return { text: joinLines([...ids, ...artifactLines(moves)]), data: { ids, artifacts: moveData(moves) } };
-    },
-  }),
-
-  binderTool(env, {
-    name: "binder_update_verification",
-    label: "Binder: update verification",
-    description: "Cancel one verification whose result was wrong. A note is needed. Returns Saved.",
-    promptSnippet: "Cancel a verification whose result was wrong",
-    parameters: Type.Object({
-      id: Type.String({ description: "A verification id (ver_…)" }),
-      action: stringEnum(["cancel"] as const, "The result was wrong"),
-      note: Type.String({ description: "Why the result was wrong" }),
-      author: AuthorField,
-    }),
-    outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }) }),
-    run(call, p) {
-      const verification = requireItem(derive(call.binder.events()), p.id, "verification");
-      const note = checkNote(p.note, "cancel", ["cancel"], "a verification: say why the result was wrong");
-      const author = checkAuthor(p.author);
-      const { event } = call.binder.append({ type: "update", about: verification.id, action: "cancel", note, ...(author ? { author } : {}) });
-      return { text: "Saved.", data: { id: event.id } };
     },
   }),
 ];
