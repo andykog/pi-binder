@@ -9,7 +9,13 @@ It does two things:
 - **Shared memory for the agent.** The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
 - **An audit trail you can read.** Open `/binder` to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
 
-<img src="./docs/images/timeline.png" alt="Timeline" width="49%"> <img src="./docs/images/steps.png" alt="Steps" width="49%">
+<img src="./docs/images/timeline.png" alt="Timeline" width="32%"> <img src="./docs/images/steps.png" alt="Steps" width="32%"> <img src="./docs/images/plan.png" alt="Plan" width="32%">
+
+## Install
+
+```
+pi install npm:pi-binder
+```
 
 ## What's in a binder
 
@@ -24,27 +30,11 @@ It does two things:
 
 Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and the deviations from the plan.
 
-## Install
-
-```
-pi install npm:pi-binder
-```
-
 ## Use
 
 - Ask the agent to plan or record its work in the binder. It turns the tools on with `binder_enable` (the only tool active by default, so an unused binder costs no prompt text).
-- `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step as a heading with its status and full description. Press `e` to edit the plan and its steps yourself, as one Markdown file: the steps follow the plan text, each one starting at a hidden `<!--[ step N ]-->` marker. The agent sees your changes with the next prompt.
+- `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`. In its revision history (`d`), `r` resets the plan to an earlier revision. Press `e` to edit the plan and its steps yourself, as one Markdown file: the plan text, then the steps, each one starting at a hidden `<!--[ step N ]-->` marker (give a new step an unused number). The agent sees your changes with the next prompt.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
-
-### Plan tools
-
-The agent works on the same plan document you edit, with tools named after Pi's built-in ones:
-
-- `binder_write_plan { markdown }` writes a new plan or replaces the whole plan.
-- `binder_edit_plan { edits: [{ old_text, new_text }] }` changes part of it with exact replacements, with the rules of Pi's `edit` (each `old_text` found once, no overlaps, all or nothing).
-- `binder_read_plan { offset?, limit? }` reads it, paged like `read`. `binder_status` lists the line range of each step, so the agent can read just one step.
-
-**Breaking change:** `binder_set_plan` is now `binder_write_plan`, and it takes the whole plan document in `markdown`; its `steps` input is gone. `binder_get_plan` is now `binder_read_plan`, and it returns the document. The old names have no aliases: update agent files, skills and prompts that name them.
 
 ### Subagents
 
@@ -77,3 +67,9 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 ```
 
 Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically.
+
+## How it works
+
+- [What the agent sees](docs/agent-api.md)
+- [How the binder works](docs/architecture.md)
+- [The /binder viewer](docs/viewer.md)

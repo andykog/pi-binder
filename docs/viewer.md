@@ -1,0 +1,88 @@
+# The `/binder` viewer
+
+`/binder` opens a focused overlay of about 90% of the terminal (`src/tui/`). It reads only: the one thing it writes is the plan, when you edit it. It refreshes when `events.jsonl` changes. Without a UI (print or RPC mode) it prints the `binder_status` text instead.
+
+What opens:
+
+- `/binder`: the current session's binder, on the Timeline tab. When the session has no binder yet, the binder list, with a line that says so.
+- `/binder <search>`: the binder whose session id, repo, branch, PR or title matches, or the list filtered by the search when more than one does.
+
+## Screens
+
+**Binder list** (`l` from any tab): the current binder first, then the others newest first, with date, repo, branch, PR, title and open findings. Typing filters it. `Enter` opens a binder; `Esc` clears the filter, then goes back to the binder you came from, or closes the overlay.
+
+**A binder**, with five tabs (`1`–`5`, or `Tab` / `Shift+Tab`):
+
+| Tab | Shows |
+|---|---|
+| **Timeline** | every event, oldest first, with the user's messages from the session files merged in. Updates are entries of their own ("Step 1 done", "Resolved finding: …"). Artifacts are rows under their event. A row starts each day. `t` shows telemetry: tool calls and messages from the session files, under the event they came after. |
+| **Plan** | the current revision: **Intro** (the plan text, rendered as Markdown), then one row per step with its status, block or cancel note and full description. A step's title is shown as written when it has its number in it (`Step 1: Store`), else as `1 Store`. Each starts open and collapses with `Space`. `d` opens **Plan edits**: the revision's author, time and step changes, and the diff of the plan documents against the revision before. `-` / `=` go to an older / newer revision; `r` resets the plan to the revision on show (see Editing the plan). |
+| **Steps** | the steps of the current revision with status, commit and latest verification. Open a step for its description and its history since the revision that started it. Below: the deviations from the plan, then **Earlier steps**, the steps a revision reset or removed, with their old history. |
+| **Findings** | findings with their threads. Outside comments (with `source`) are labeled "Comment" and grouped by thread. By default only `open` and `blocked` are shown. |
+| **Artifacts** | attached files with caption, size and their event. Images preview inline in terminals that support it; text files show their first lines. |
+
+![Timeline](images/timeline.png)
+
+![Steps](images/steps.png)
+
+![Plan](images/plan.png)
+
+## Rows
+
+Every list has one selected row (`▌`). The footer shows only the keys that work on it.
+
+- A row with more to show (body, links, artifacts, thread, history) starts collapsed (`▸`); `Space` or `Enter` opens it in place (`▾`).
+- An open entry shows its Markdown body (about 12 lines, then a `▸ N more lines` row), a meta line (time, author, badges, short `head`, `+` when the tree was dirty), its links, its updates and its artifacts.
+- Links are `→` rows: `→ src/store.ts:42` opens the editor, `→ step 2` goes to the step, `→ finding: …` to the entry, `→ prompted by User: "…"` to the user message before the event, `→ plan edits, revision 3` to that diff, and `copied_from` / `forked_from` / `related` to the other binder. `Enter` follows a link; `←` goes back and `→` forward again.
+- The author is left out for the root agent. Severity is shown as written, colored when it is a known level (`P0`–`P4`, `critical`, `major`, `nit`, …).
+- An event made on an abandoned `/tree` branch is dimmed and marked `off-branch`; it still counts.
+
+## Keys
+
+| Key | Does |
+|---|---|
+| `↑` `↓` | select (scroll in Plan edits) |
+| `[` `]` | previous / next row at the same level |
+| `p` | the parent item of a row inside an open item |
+| `Space` / `Enter` | open or collapse; `Enter` also follows a link or shows all lines |
+| `←` `→` | back / forward after following a link |
+| `/` | search the tab's text |
+| `f` | filter mode: `t` type, `a` author, `s` state, `c` clear, `Esc` done |
+| `e` | open in the editor (see below) |
+| `o` `r` `y` | open a file with the OS opener, reveal it in the file manager, copy its path (`r` in Plan edits: reset the plan to that revision) |
+| `t` | telemetry on the Timeline |
+| `l` | the binder list |
+| `R` | read the plan file again (see Editing the plan) |
+| `ctrl+f` / `ctrl+b`, `ctrl+d` / `ctrl+u`, `g` / `G` | page, half page, top / bottom (also Pi's own scroll keybindings) |
+| `Esc` | close Plan edits, clear a filter or search, or close the overlay |
+
+In fullscreen mode the mouse works too: the wheel scrolls, and a click on a tab, a footer hint or a row does what its key does.
+
+## The editor (`e`)
+
+| Selected | Opens |
+|---|---|
+| a finding with a file, or a `→ file:line` link | that file at the line (relative to the manifest's `cwd`) |
+| an artifact | the artifact file |
+| the Plan or Steps tab | the plan document, to edit (below) |
+| Plan edits | the diff |
+| any other entry | its body |
+
+Bodies, diffs and another binder's plan are written to read-only temp files under `<tmpdir>/pi-binder-<uid>/<root-session-id>/`; the status line says changes don't change the binder. The command comes from the config's `editor` (`{file}` and `{line}` are filled in), else Pi's `externalEditor` setting, `$VISUAL`, `$EDITOR`, then the platform default. The viewer stops the TUI while the editor runs and starts it again after.
+
+## Editing the plan
+
+`e` on the Plan or Steps tab of the current session's binder writes the current revision as a plan document (format in [agent-api.md](agent-api.md#the-plan-document)) to `plan.md` in the temp folder, and opens it. You change the text and the steps (titles, descriptions, order, new and removed steps) in one file; statuses stay out of it.
+
+When the editor exits, the viewer reads the file:
+
+- **No change:** nothing is saved. A GUI editor that returns at once (no `--wait`) gets the note: save, then press `R` to read the file again.
+- **It can't be read:** `Not saved: line 12: …`. The file is kept: fix it and press `R`.
+- **The plan changed while you edited** (a newer revision; status updates don't count): a dialog asks whether to save yours as the next revision anyway. On no, the file is kept.
+- **Otherwise** it is saved as a new revision by `User`, through the same path as the agent's plan tools: continuing steps keep their status, a changed title resets the step, and a step number used twice gets a free number (the status line says which). The stale-plan check is not applied to your edit.
+
+The agent is told with your next prompt by a `binder-plan-edited` message: the diff, the steps with their statuses, the reset steps, and what to check ([agent-api.md](agent-api.md#messages-without-a-call)). Until that message goes out, the agent's own plan write is rejected once.
+
+The plan of another binder, or of a session that can't write its binder right now, opens as a read-only copy, and the status line says why.
+
+**Resetting to a revision.** `r` in Plan edits, on a revision before the current one, asks for a confirmation, then saves that revision's text and steps as a new revision by `User`, through the same path as an edit: continuing steps keep their status, a step whose title differs is reset, a step that comes back starts fresh. The agent gets a `binder-plan-edited` message that starts with `The user reset the plan to revision N.` Only the current session's own plan can be reset.
