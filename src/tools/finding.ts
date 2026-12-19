@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { derive, findingKey, lookupFinding } from "../derive.ts";
+import { deriveCached, findingKey, lookupFinding } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
@@ -45,7 +45,7 @@ export const findingTools = (env: ToolEnv) => [
     run(call, p) {
       const items = checkList(p.findings, "findings");
       const batchAuthor = checkAuthor(p.author);
-      const d = derive(call.binder.events());
+      const d = deriveCached(call.binder.events());
 
       type Ref = { existing: string } | { index: number };
       interface Planned {
@@ -153,7 +153,7 @@ export const findingTools = (env: ToolEnv) => [
     outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }), artifacts: ArtifactMovesSchema }),
     run(call, p) {
       const action = checkAction(p.action, FINDING_ACTIONS, "a finding");
-      const d = derive(call.binder.events());
+      const d = deriveCached(call.binder.events());
       const finding = requireItem(d, p.id, "finding");
       const note = checkNote(p.note, action, ["block", "reply", "cancel"], "a finding: say " + (action === "block" ? "what it waits for" : action === "reply" ? "what you reply" : "why"));
       const artifacts = checkArtifacts(p.artifacts);

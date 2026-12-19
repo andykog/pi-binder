@@ -17,8 +17,8 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { noBinderMessage, readSessionHeader } from "./sessions.ts";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { isInside, noBinderMessage, readSessionHeader } from "./sessions.ts";
 import type { SessionBinder } from "./sessions.ts";
 
 /** An error whose message is meant to be shown to the agent as is. */
@@ -273,10 +273,12 @@ export function parseEvents(text: string): BinderEvent[] {
 }
 
 const eventsCache = new Map<string, { mtimeMs: number; size: number; events: readonly BinderEvent[] }>();
+/** The binders whose events stay in memory: the ones read most recently. */
+const MAX_CACHED_BINDERS = 20;
 
 /**
  * All events of a binder folder in file order. Lines that don't parse (a partial last line, garbage) are skipped.
- * Cached by modification time and size.
+ * Cached by modification time and size, for the most recently read binders.
  */
 export function readEvents(dir: string): readonly BinderEvent[] {
   const file = join(dir, "events.jsonl");
@@ -287,9 +289,15 @@ export function readEvents(dir: string): readonly BinderEvent[] {
     return [];
   }
   const hit = eventsCache.get(file);
-  if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.events;
+  // Deleted and set again, so the Map's order is least recently read first.
+  eventsCache.delete(file);
+  if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) {
+    eventsCache.set(file, hit);
+    return hit.events;
+  }
   const events = parseEvents(readFileSync(file, "utf8"));
   eventsCache.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, events });
+  if (eventsCache.size > MAX_CACHED_BINDERS) eventsCache.delete(eventsCache.keys().next().value!);
   return events;
 }
 
@@ -558,10 +566,9 @@ export function openBinder(session: SessionBinder, options: BinderOptions): Bind
 
     ensureManifest();
     const results = events.map((event, i): AppendResult => ({ event, moves: prepared[i]!.filter((a) => !a.inPlace).map(placeArtifact) }));
-    for (const line of lines) {
-      // A crashed writer can leave a partial last line: start on a new line, so this event is not lost with it.
-      appendFileSync(eventsFile, `${endsWithNewline(eventsFile) ? "" : "\n"}${line}\n`, { mode: 0o600 });
-    }
+    // One write for the whole batch, so no other writer's line lands inside it.
+    // A crashed writer can leave a partial last line: start on a new line, so this batch is not lost with it.
+    appendFileSync(eventsFile, `${endsWithNewline(eventsFile) ? "" : "\n"}${lines.join("\n")}\n`, { mode: 0o600 });
     return results;
   };
 
@@ -586,12 +593,6 @@ function realOrSelf(path: string): string {
   } catch {
     return path;
   }
-}
-
-/** True when `file` is below `folder` (both real paths). */
-function isInside(folder: string, file: string): boolean {
-  const rel = relative(folder, file);
-  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
 }
 
 function hashFile(file: string): string {

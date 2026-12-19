@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { findSessionFile, readSessionHeader, resolveSession, sessionIdFromFileName, sessionsDirOf } from "../src/sessions.ts";
+import { findSessionFile, isInside, readSessionHeader, resolveSession, sessionIdFromFileName, sessionsDirOf } from "../src/sessions.ts";
 import { childFolder, makeTempDir, writeChild, writeSession } from "./helpers.ts";
 
 let tmp: string;
@@ -245,6 +245,16 @@ describe("readSessionHeader", () => {
     const file = join(tmp, "long.jsonl");
     writeFileSync(file, `${JSON.stringify({ type: "session", id: "x", cwd: "c".repeat(40_000) })}\n`);
     expect(readSessionHeader(file)?.id).toBe("x");
+  });
+});
+
+describe("isInside", () => {
+  it("a folder whose name starts with .. is inside; the parent and siblings are not", () => {
+    expect(isInside("/a/p", "/a/p/..cache/s.jsonl")).toBe(true);
+    expect(isInside("/a/p", "/a/p/x/s.jsonl")).toBe(true);
+    expect(isInside("/a/p", "/a/p")).toBe(false);
+    expect(isInside("/a/p", "/a")).toBe(false);
+    expect(isInside("/a/p", "/a/q/s.jsonl")).toBe(false);
   });
 });
 

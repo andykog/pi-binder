@@ -1,7 +1,7 @@
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveEditorCommand } from "../config.ts";
-import { derive } from "../derive.ts";
+import { deriveCached } from "../derive.ts";
 import type { PlanStep } from "../derive.ts";
 import { fromDoc, renumberedText, toDoc } from "../plan-doc.ts";
 import type { Call } from "../tools/index.ts";
@@ -232,7 +232,7 @@ export class Actions {
     if ("problem" in current) return note(`This session can't write its binder: ${current.problem}`);
     const { session, call } = current;
     if (call.session.rootId !== pending.rootId) return note("This session has no binder to write to.");
-    const latest = derive(call.binder.events()).revisions.at(-1);
+    const latest = deriveCached(call.binder.events()).revisions.at(-1);
     if (!latest) return note("The binder has no plan.");
     const parsed = fromDoc(text, latest);
     if ("error" in parsed) return note(`Not saved: ${parsed.error}. Your file is kept: fix it and press \`R\`. ${pending.file}`);
@@ -271,7 +271,7 @@ export class Actions {
     if ("problem" in current) return void note(`This session can't write its binder: ${current.problem}`), false;
     const { session, call } = current;
     if (call.session.rootId !== rootId) return void note("Only this session's own plan can be reset."), false;
-    const latest = derive(call.binder.events()).revisions.at(-1);
+    const latest = deriveCached(call.binder.events()).revisions.at(-1);
     if (!latest || latest.revision === rev.revision) return void note("This is the current revision."), false;
     const yes = await session.confirm(
       "Reset the plan",

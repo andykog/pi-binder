@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { derive } from "../derive.ts";
+import { deriveCached } from "../derive.ts";
 import { idKind } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { binderTool } from "./shared.ts";
@@ -18,7 +18,7 @@ export const cancelTools = (env: ToolEnv) => [
     run(call, p) {
       // Any other id gets requireItem's error for a record, which names the right tool.
       const kind = idKind(p.id) === "verification" ? "verification" : "record";
-      const item = requireItem(derive(call.binder.events()), p.id, kind);
+      const item = requireItem(deriveCached(call.binder.events()), p.id, kind);
       const note = checkNote(p.note, "cancel", ["cancel"], `a ${kind}: say why`);
       const { event } = call.binder.append({ type: "update", about: item.id, action: "cancel", note });
       return { text: "Saved.", data: { id: event.id } };

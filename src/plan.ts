@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
-import { derive } from "./derive.ts";
+import { deriveCached } from "./derive.ts";
 import type { Derived, PlanStep, StepRun, StepState, UpdateAction } from "./derive.ts";
-import { fromDoc, layoutDoc, renumberedText } from "./plan-doc.ts";
+import { fromDoc, layoutDoc, normalizeTitle, renumberedText } from "./plan-doc.ts";
 import type { DocLayout, ParsedDoc, Renumbered } from "./plan-doc.ts";
 import { findSessionFile, resolveSession } from "./sessions.ts";
 import { BinderError, binderDir, readEvents } from "./store.ts";
@@ -90,8 +90,6 @@ export function describeNumbers(numbers: readonly number[]): string {
 
 export const statusLabel = (status: StepState): string => status.replace("_", " ");
 
-const normalizeTitle = (title: string): string => title.replace(/\s+/g, " ").trim().toLowerCase();
-
 // ---------------------------------------------------------------------------------------------------------------------
 // Step references (shared by the step update and every write that names a step)
 
@@ -99,7 +97,7 @@ const normalizeTitle = (title: string): string => title.replace(/\s+/g, " ").tri
  * The step of the current plan that a write names. Throws when there is no plan, the step is not in it, or the step was
  * started by a revision newer than the session last saw (once: the session then counts as having seen the plan).
  */
-export function requireStep(ctx: PlanContext, n: number, d: Derived = derive(ctx.binder.events())): StepRun {
+export function requireStep(ctx: PlanContext, n: number, d: Derived = deriveCached(ctx.binder.events())): StepRun {
   const current = d.revisions.at(-1);
   if (!current) throw new BinderError(NO_PLAN);
   const run = d.currentSteps.find((s) => s.n === n);
@@ -161,7 +159,7 @@ export function setPlan(ctx: PlanContext, input: SetPlanInput): PlanResult<SetPl
   if (input.markdown !== undefined && typeof input.markdown !== "string") throw new BinderError("markdown must be text");
   const given = input.steps === undefined ? undefined : validateSteps(input.steps);
   const events = ctx.binder.events();
-  const d = derive(events);
+  const d = deriveCached(events);
   const previous = d.revisions.at(-1);
 
   const seen = ctx.seen.get(ctx.sessionId);
@@ -215,7 +213,7 @@ export interface DocPlanData extends SetPlanData {
  * The text names the steps that got a new number.
  */
 export function storeParsedPlan(ctx: PlanContext, plan: Exclude<ParsedDoc, { error: string }>, author: Author | undefined): PlanResult<DocPlanData> {
-  const previous = derive(ctx.binder.events()).revisions.at(-1);
+  const previous = deriveCached(ctx.binder.events()).revisions.at(-1);
   const markdown = previous && plan.markdown !== previous.markdown ? storedPlanText(plan.markdown, previous.markdown) : plan.markdown;
   const saved = setPlan(ctx, { markdown, steps: plan.steps, author });
   return { text: [saved.text, ...renumberedText(plan.renumbered)].join(" "), data: { ...saved.data, renumbered: plan.renumbered } };
@@ -233,7 +231,7 @@ const EMPTY_PLAN = { markdown: "", steps: [] as PlanStep[] };
 /** `binder_write_plan`: the full plan document. */
 export function writePlan(ctx: PlanContext, input: { markdown: string }): PlanResult<DocPlanData> {
   if (typeof input.markdown !== "string") throw new BinderError("markdown must be text: the full plan document");
-  const current = derive(ctx.binder.events()).revisions.at(-1) ?? EMPTY_PLAN;
+  const current = deriveCached(ctx.binder.events()).revisions.at(-1) ?? EMPTY_PLAN;
   return storeParsedPlan(ctx, parseAgentDoc(input.markdown, current), undefined);
 }
 
@@ -277,12 +275,12 @@ const sameStep = (a: PlanStep | undefined, b: PlanStep): boolean => a !== undefi
 
 /** `binder_edit_plan`: exact replacements in the current plan document. */
 export function editPlan(ctx: PlanContext, input: { edits: PlanEdit[] }): PlanResult<EditPlanData> {
-  const previous = derive(ctx.binder.events()).revisions.at(-1);
+  const previous = deriveCached(ctx.binder.events()).revisions.at(-1);
   if (!previous) throw new BinderError(NO_PLAN);
   const before = layoutDoc(previous.markdown, previous.steps);
   const saved = storeParsedPlan(ctx, parseAgentDoc(applyEdits(before.text, input.edits), previous), undefined);
 
-  const current = derive(ctx.binder.events()).revisions.at(-1)!;
+  const current = deriveCached(ctx.binder.events()).revisions.at(-1)!;
   const after = layoutDoc(current.markdown, current.steps);
   const old = new Map(previous.steps.map((s) => [s.n, s]));
   const oldRange = new Map(before.steps.map((r) => [r.n, r]));
@@ -373,7 +371,7 @@ export function readPlan(ctx: PlanContext, input: { offset?: number | undefined;
     const v = input[key];
     if (v !== undefined && (typeof v !== "number" || !Number.isSafeInteger(v) || v < 1)) throw new BinderError(`${key} must be a whole number, 1 or more`);
   }
-  const doc = currentDoc(derive(ctx.binder.events()));
+  const doc = currentDoc(deriveCached(ctx.binder.events()));
   if (!doc) throw new BinderError(NO_PLAN);
   const seen = ctx.seen.get(ctx.sessionId);
   ctx.seen.set(ctx.sessionId, doc.revision);
@@ -455,11 +453,11 @@ export function copyPlan(ctx: PlanContext, input: { session_id: string }, lookup
   const sourceDir = binderDir(lookup.storageDir, rootId);
   const sourceEvents = readEvents(sourceDir);
   if (sourceEvents.length === 0) throw new BinderError(`session ${query} has no binder`);
-  const source = derive(sourceEvents);
+  const source = deriveCached(sourceEvents);
   const revision = source.revisions.at(-1);
   if (!revision) throw new BinderError(`binder ${rootId} has no plan to copy`);
 
-  const current = derive(ctx.binder.events()).revisions.at(-1);
+  const current = deriveCached(ctx.binder.events()).revisions.at(-1);
   const mine = new Set((current?.steps ?? []).map((s) => s.n));
   const reset = revision.steps.filter((s) => mine.has(s.n)).map((s) => s.n);
 

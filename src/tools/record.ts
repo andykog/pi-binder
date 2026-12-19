@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { RECORD_TYPES, derive } from "../derive.ts";
+import { RECORD_TYPES, deriveCached } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { NewEvent } from "../store.ts";
@@ -41,7 +41,7 @@ export const recordTools = (env: ToolEnv) => [
     run(call, p) {
       const items = checkList(p.records, "records");
       const author = checkAuthor(p.author);
-      const d = derive(call.binder.events());
+      const d = deriveCached(call.binder.events());
       const events = items.map((item, i) =>
         forItem("record", i, items.length, (): NewEvent => {
           const title = checkTitle(item.title);

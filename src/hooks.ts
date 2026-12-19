@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { derive } from "./derive.ts";
+import { deriveCached } from "./derive.ts";
 import type { BinderEvent } from "./store.ts";
 import { BINDER_TOOL_NAMES, enableBinderTools, tryCall } from "./tools/index.ts";
 import type { Call, ToolEnv, ToolHost } from "./tools/index.ts";
@@ -20,7 +20,7 @@ const MAX_OPEN_ITEMS = 20;
 
 /** The `binder-open-items` text, or `undefined` when nothing is open. `blocked` steps and findings are left out. */
 export function openItemsText(events: readonly BinderEvent[]): string | undefined {
-  const d = derive(events);
+  const d = deriveCached(events);
   const items = [
     ...d.currentSteps.filter((s) => s.status === "in_progress").map((s) => `step ${s.n} in progress`),
     ...d.findings.filter((f) => f.state === "open").map((f) => `${f.id} ${clip(titleOf(f.latest), 80)} (open)`),
