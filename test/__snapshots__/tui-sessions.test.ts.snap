@@ -31,7 +31,7 @@ exports[`telemetry > shows telemetry, with a child group, at 80 columns 1`] = `
 │    ┄ subagent:bbb2                                                           │
 │        ◇ assistant: the summary                                              │
 │ Telemetry on · 1 session file missing                                        │
-│ ↑↓ select · e editor · t hide telemetry · l binders                          │
+│ ↑↓ move · e editor · t hide telemetry · l binders                            │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -66,7 +66,7 @@ exports[`telemetry > shows telemetry, with a child group, at 120 columns 1`] = `
 │    ┄ subagent:bbb2                                                                                                   │
 │        ◇ assistant: the summary                                                                                      │
 │ Telemetry on · 1 session file missing                                                                                │
-│ ↑↓ select · e editor · t hide telemetry · l binders                                                                  │
+│ ↑↓ move · e editor · t hide telemetry · l binders                                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -96,7 +96,7 @@ exports[`user messages in the Timeline > shows user messages, tasks, steers and 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · e editor · t telemetry · l binders                               │
+│ ↑↓ move · e editor · t telemetry · l binders                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -126,6 +126,6 @@ exports[`user messages in the Timeline > shows user messages, tasks, steers and 
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · e editor · t telemetry · l binders                                                                       │
+│ ↑↓ move · e editor · t telemetry · l binders                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;

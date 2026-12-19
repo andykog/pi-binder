@@ -71,7 +71,7 @@ describe("search with /", () => {
     const v = open();
     v.press("/");
     expect(bar(v)).toContain("Search:");
-    expect(footer(v)).toBe("↑↓ select · Enter keep · Esc clear");
+    expect(footer(v)).toBe("↑↓ move · Enter keep · Esc clear");
     v.press(..."lock");
     expect(bar(v)).toContain("Search: lock▏");
     const text = v.text();
@@ -132,10 +132,10 @@ describe("search with /", () => {
     expect(bar(v)).toContain("[Plan]"); // the Plan tab has no rows to search
   });
 
-  it("the binder list is searched by typing", () => {
+  it("the binder list is searched with /", () => {
     writeBinder(dir, "second", [ev("meta", { ...at("09:00"), key: "branch", value: "unique-branch" })], { repo_name: "second" });
     const v = makeViewer(dir, { view: "list" }, { rows: 30, currentRootId: "tabs" });
-    v.press(..."unique");
+    v.press("/", ..."unique");
     expect(v.text()).toContain("second");
     expect(v.text()).not.toContain("feat/binder-viewer");
   });

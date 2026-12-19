@@ -9,7 +9,7 @@ import { DIFF_CAP, normalizePlan, planEditedText } from "../src/tui/plan-edit.ts
 import { NO_CHANGES_NOTE, READ_ONLY_NOTE, resetPendingPlans } from "../src/tui/actions.ts";
 import type { SessionLink } from "../src/tui/actions.ts";
 import type { RunOptions, RunResult } from "../src/tui/system.ts";
-import { clipboardCommands, isWebUrl, openCommand, osc52, revealCommand } from "../src/tui/system.ts";
+import { clipboardCommands, isWebUrl, openCommand, osc52, revealCommand, trashCommand } from "../src/tui/system.ts";
 import { openCall } from "../src/tools/index.ts";
 import { childOf, makeRig, planDoc } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";
@@ -156,7 +156,7 @@ describe("what e opens", () => {
     goTo(s.v, "Finding: Race in manifest");
     s.v.press(KEYS.enter);
     goTo(s.v, "→ src/store.ts:12");
-    expect(s.footer()).toBe("↑↓ select · Enter open in editor · y copy path · r reveal · p parent");
+    expect(s.footer()).toBe("↑↓ move · Enter open in editor · y copy path · r reveal · p parent");
     s.v.press(KEYS.enter);
     expect(s.runs[0]!.command).toContain(`${join(s.cwd, "src/store.ts")}':12`);
   });
@@ -174,7 +174,7 @@ describe("what e opens", () => {
   it("an artifact: the stored file itself, with no line", async () => {
     const s = await setup();
     s.v.press("5");
-    expect(s.footer()).toBe("↑↓ select · Space first lines · e editor · o open · r reveal · y copy path");
+    expect(s.footer()).toBe("↑↓ move · Space first lines · e editor · o open · r reveal · y copy path");
     s.v.press("e");
     expect(s.runs[0]!.command).toMatch(/^ed '.*\/artifacts\/[0-9a-f]{12}-test\.txt':1$/);
     expect(readFileSync(/'([^']+)'/.exec(s.runs[0]!.command)![1]!, "utf8")).toBe("log line 1\nlog line 2\n");
@@ -629,7 +629,7 @@ describe("o, r and y", () => {
     await rig.call("binder_add_records", { records: [{ type: "note", title: "Screenshot", artifacts: [{ path: shot }] }] });
     s.v.press("5");
     goTo(s.v, "shot.png");
-    expect(s.footer()).toBe("↑↓ select · Space preview · o open · r reveal · y copy path");
+    expect(s.footer()).toBe("↑↓ move · Space preview · o open · r reveal · y copy path");
     s.v.press("e");
     expect(s.status()).toBe("An image: press `o` to open it.");
     expect(s.runs).toEqual([]);
@@ -661,6 +661,15 @@ describe("commands per platform", () => {
     expect(revealCommand("/a/b.png", "darwin")).toEqual({ command: "open", args: ["-R", "/a/b.png"] });
     expect(revealCommand("C:\\a\\b.png", "win32")).toEqual({ command: "explorer", args: ["/select,C:\\a\\b.png"] });
     expect(revealCommand("/a/b.png", "linux")).toEqual({ command: "xdg-open", args: ["/a"] });
+  });
+
+  it("trashes with Apple's trash, the Recycle Bin through PowerShell, and gio", () => {
+    expect(trashCommand("/a/b", "darwin")).toEqual({ command: "/usr/bin/trash", args: ["/a/b"] });
+    expect(trashCommand("/a/b", "linux")).toEqual({ command: "gio", args: ["trash", "/a/b"] });
+    const win = trashCommand("C:\\Users\\o'neil\\x’y", "win32");
+    expect(win.command).toBe("powershell");
+    // a quote in a single-quoted PowerShell string, also a typographic one, is written twice
+    expect(win.args.at(-1)).toContain("DeleteDirectory('C:\\Users\\o''neil\\x’’y', 'OnlyErrorDialogs', 'SendToRecycleBin')");
   });
 
   it("copies with pbcopy, clip, and wl-copy or xclip by session type", () => {

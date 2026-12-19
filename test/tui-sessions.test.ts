@@ -89,7 +89,7 @@ describe("prompted by", () => {
     goTo(v, "Decision: Use a lock file");
     v.press(KEYS.enter, KEYS.down);
     expect(v.selected()).toContain('→ prompted by User: "Please add a lock to the manifest"');
-    expect(footer(v)).toBe("↑↓ select · Enter go to message · p parent");
+    expect(footer(v)).toBe("↑↓ move · Enter go to message · p parent");
     v.press(KEYS.enter);
     expect(v.selected()).toContain("Message: Please add a lock to the manifest");
     v.press(KEYS.left);

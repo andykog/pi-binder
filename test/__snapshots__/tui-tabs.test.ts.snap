@@ -53,7 +53,7 @@ exports[`Artifacts tab > lists artifacts with caption, size and owning event, at
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space first lines · e editor · o open · r reveal · y copy path   │
+│ ↑↓ move · Space first lines · e editor · o open · r reveal · y copy path     │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -110,7 +110,7 @@ exports[`Artifacts tab > lists artifacts with caption, size and owning event, at
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space first lines · e editor · o open · r reveal · y copy path                                           │
+│ ↑↓ move · Space first lines · e editor · o open · r reveal · y copy path                                             │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -149,7 +149,7 @@ exports[`Artifacts tab > opens a text artifact to its first lines and an image t
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space collapse · o open · r reveal · y copy path                 │
+│ ↑↓ move · Space collapse · o open · r reveal · y copy path                   │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -188,7 +188,7 @@ exports[`Artifacts tab > opens a text artifact to its first lines and an image t
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space collapse · o open · r reveal · y copy path                                                         │
+│ ↑↓ move · Space collapse · o open · r reveal · y copy path                                                           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -236,7 +236,7 @@ exports[`Findings tab > shows all findings with comments grouped by thread and a
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space collapse · e editor · l binders                            │
+│ ↑↓ move · Space collapse · e editor · l binders                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -284,7 +284,7 @@ exports[`Findings tab > shows all findings with comments grouped by thread and a
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space collapse · e editor · l binders                                                                    │
+│ ↑↓ move · Space collapse · e editor · l binders                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -341,7 +341,7 @@ exports[`Findings tab > shows open and blocked findings by default, at 80 column
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space open · e editor · l binders                                │
+│ ↑↓ move · Space open · e editor · l binders                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -398,7 +398,7 @@ exports[`Findings tab > shows open and blocked findings by default, at 120 colum
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space open · e editor · l binders                                                                        │
+│ ↑↓ move · Space open · e editor · l binders                                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -683,7 +683,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space collapse · d plan edits · e editor · l binders             │
+│ ↑↓ move · Space collapse · d plan edits · e editor · l binders               │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -740,7 +740,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 120
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space collapse · d plan edits · e editor · l binders                                                     │
+│ ↑↓ move · Space collapse · d plan edits · e editor · l binders                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -761,7 +761,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · l binders                                                        │
+│ ↑↓ move · l binders                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -782,7 +782,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · l binders                                                        │
+│ ↑↓ move · l binders                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -803,7 +803,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · l binders                                                                                                │
+│ ↑↓ move · l binders                                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -824,7 +824,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · l binders                                                                                                │
+│ ↑↓ move · l binders                                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -863,7 +863,7 @@ exports[`Steps tab > shows the collapsed tab, at 80 columns 1`] = `
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space open · e editor · l binders                                │
+│ ↑↓ move · Space open · e editor · l binders                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -902,7 +902,7 @@ exports[`Steps tab > shows the collapsed tab, at 120 columns 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space open · e editor · l binders                                                                        │
+│ ↑↓ move · Space open · e editor · l binders                                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -968,7 +968,7 @@ exports[`Steps tab > shows the steps, an open step with its history, deviations 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ select · Space collapse · e editor · l binders · p parent                 │
+│ ↑↓ move · Space collapse · e editor · l binders · p parent                   │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -1034,6 +1034,6 @@ exports[`Steps tab > shows the steps, an open step with its history, deviations 
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ select · Space collapse · e editor · l binders · p parent                                                         │
+│ ↑↓ move · Space collapse · e editor · l binders · p parent                                                           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;

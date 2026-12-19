@@ -4,7 +4,7 @@ import { derive, latestMeta } from "../derive.ts";
 import { buildSessionIndex } from "../session-read.ts";
 import type { SessionIndex } from "../session-read.ts";
 import type { Derived, FindingView, StepRun } from "../derive.ts";
-import { binderDir, parseEvents, readEvents, readManifest } from "../store.ts";
+import { TRASH_DIR, binderDir, parseEvents, readEvents, readManifest } from "../store.ts";
 import type { BinderEvent, Manifest } from "../store.ts";
 import { planTitle } from "../tools/format.ts";
 import { prNumber } from "../tools/meta.ts";
@@ -126,6 +126,7 @@ export function listBinders(storageDir: string, currentRootId?: string): BinderS
   }
   const list: BinderSummary[] = [];
   for (const name of names) {
+    if (name === TRASH_DIR) continue;
     const dir = join(storageDir, name);
     let stamp: string;
     try {

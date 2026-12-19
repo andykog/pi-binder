@@ -50,6 +50,20 @@ export function revealCommand(file: string, platform: NodeJS.Platform = process.
   return { command: "xdg-open", args: [dirname(file)] };
 }
 
+/**
+ * Moves a file or folder to the OS trash: Apple's `trash` (macOS 15 and later), `gio trash` (GLib), or the Recycle Bin through
+ * PowerShell. In PowerShell the path is a single-quoted string, where a quote (also a typographic one) is written twice.
+ */
+export function trashCommand(path: string, platform: NodeJS.Platform = process.platform): Command {
+  if (platform === "darwin") return { command: "/usr/bin/trash", args: [path] };
+  if (platform === "win32") {
+    const quoted = `'${path.replace(/['\u2018\u2019\u201a\u201b]/g, "$&$&")}'`;
+    const script = `Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory(${quoted}, 'OnlyErrorDialogs', 'SendToRecycleBin')`;
+    return { command: "powershell", args: ["-NoProfile", "-NonInteractive", "-Command", script] };
+  }
+  return { command: "gio", args: ["trash", path] };
+}
+
 /** The clipboard programs to try, in order. When none works the text goes out as an OSC 52 sequence (see `osc52`). */
 export function clipboardCommands(platform: NodeJS.Platform = process.platform, env: Record<string, string | undefined> = process.env): Command[] {
   if (platform === "darwin") return [{ command: "pbcopy", args: [] }];

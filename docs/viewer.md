@@ -9,7 +9,7 @@ What opens:
 
 ## Screens
 
-**Binder list** (`l` from any tab): the current binder first, then the others newest first, with date, repo, branch, PR, title and open findings. Typing filters it. `Enter` opens a binder; `Esc` clears the filter, then goes back to the binder you came from, or closes the overlay.
+**Binder list** (`l` from any tab): the current binder first, then the others newest first, with date, repo, branch, PR, title and open findings. `/` filters it (`Enter` keeps the filter, `Esc` clears it). `Enter` opens a binder. `Space` selects or unselects a binder (`✓`). `x` moves the binders with `✓`, or else the binder on the selected row, to the OS trash after you confirm: Apple's `/usr/bin/trash` (macOS 15 and later), `gio trash` on Linux, the Recycle Bin on Windows. Where that does not work (an older macOS, no GLib), they go to `<storageDir>/.trash/` instead. To restore one, move its folder (named by the root session id) back to the storage dir. `X` deletes them for good, also after you confirm; it is not in the footer. The current session's binder can't be selected or removed, and removing needs a Pi session for the dialog. `Esc` clears the filter, then unselects all, then goes back to the binder you came from, or closes the overlay.
 
 **A binder**, with five tabs (`1`–`5`, or `Tab` / `Shift+Tab`):
 
@@ -41,7 +41,7 @@ Every list has one selected row (`▌`). The footer shows only the keys that wor
 
 | Key | Does |
 |---|---|
-| `↑` `↓` | select (scroll in Plan edits) |
+| `↑` `↓` | move the selection (scroll in Plan edits) |
 | `[` `]` | previous / next row at the same level |
 | `p` | the parent item of a row inside an open item |
 | `Space` / `Enter` | open or collapse; `Enter` also follows a link or shows all lines |
