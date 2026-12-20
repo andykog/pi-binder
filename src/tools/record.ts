@@ -4,8 +4,10 @@ import { requireStep } from "../plan.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
+import { clip } from "./format.ts";
+import { authorText, count, detail, metaLine, rows } from "./render.ts";
 import { ArtifactMovesSchema, ArtifactsField, AuthorField, artifactLines, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
-import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, firstLine, forItem, isBlank, requireItem } from "./validate.ts";
+import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 /** `cites` holds event ids or `session:<session-id>#<entry-id>`. */
 function checkCites(cites: string[] | undefined): string[] | undefined {
@@ -39,6 +41,37 @@ export const recordTools = (env: ToolEnv) => [
       author: AuthorField,
     }),
     outputSchema: Type.Object({ ids: Type.Array(Type.String(), { description: "One id per item, in input order" }), artifacts: ArtifactMovesSchema }),
+    display: {
+      call: (a, p) => count(a.records, "record", p),
+      result(r, p) {
+        const items: Record<string, unknown>[] = Array.isArray(r.args.records) ? r.args.records : [];
+        const author = authorText(r.args.author, undefined);
+        return rows(
+          items.map((x) => {
+            const titled = !isBlank(x.title as string | undefined);
+            // A pr without title or body shows its url as the title.
+            const url = titled || !isBlank(x.body as string | undefined) ? (x.url as string | undefined) : undefined;
+            return {
+              row: `${p.fg("muted", String(x.type ?? ""))} ${clip(titleOf(x), 80)}`,
+              detail: [
+                ...detail(x.body, p, !titled),
+                ...metaLine(
+                  [
+                    author && `by ${author}`,
+                    typeof x.step === "number" ? `step ${x.step}` : undefined,
+                    typeof x.replaces === "string" ? `replaces ${x.replaces}` : undefined,
+                    url,
+                  ],
+                  p,
+                ),
+              ],
+            };
+          }),
+          "record",
+          r,
+        );
+      },
+    },
     run(call, p) {
       const items = checkList(p.records, "records");
       const author = checkAuthor(p.author);

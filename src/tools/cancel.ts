@@ -2,8 +2,9 @@ import { Type } from "typebox";
 import { deriveCached } from "../derive.ts";
 import { idKind } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
+import { updateCall, updateResult } from "./render.ts";
 import { binderTool } from "./shared.ts";
-import { checkNote, requireItem } from "./validate.ts";
+import { checkNote, requireItem, titleOf } from "./validate.ts";
 
 export const cancelTools = (env: ToolEnv) => [
   binderTool(env, {
@@ -15,13 +16,17 @@ export const cancelTools = (env: ToolEnv) => [
       note: Type.String(),
     }),
     outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }) }),
+    display: {
+      call: (a, p) => updateCall(a.id, "cancel", a.note, p),
+      result: updateResult,
+    },
     run(call, p) {
       // Any other id gets requireItem's error for a record, which names the right tool.
       const kind = idKind(p.id) === "verification" ? "verification" : "record";
       const item = requireItem(deriveCached(call.binder.events()), p.id, kind);
       const note = checkNote(p.note, "cancel", ["cancel"], `a ${kind}: say why`);
       const { event } = call.binder.append({ type: "update", about: item.id, action: "cancel", note });
-      return { text: "Saved.", data: { id: event.id } };
+      return { text: "Saved.", data: { id: event.id }, view: { title: titleOf(item.event) } };
     },
   }),
 ];

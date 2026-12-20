@@ -1,13 +1,61 @@
+import { generateDiffString } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { copyPlan, editPlan, writePlan } from "../plan.ts";
+import { deriveCached } from "../derive.ts";
+import { copyPlan, describeNumbers, editPlan, writePlan } from "../plan.ts";
+import type { PlanResult } from "../plan.ts";
+import { toDoc } from "../plan-doc.ts";
 import { BinderError } from "../store.ts";
-import type { ToolEnv } from "./context.ts";
+import type { Palette } from "../tui/style.ts";
+import type { Call, ToolEnv } from "./context.ts";
+import { clip, planTitle } from "./format.ts";
+import { count, planDiff } from "./render.ts";
+import type { ResultView } from "./render.ts";
 import { binderTool } from "./shared.ts";
+import type { ToolOutput } from "./shared.ts";
 import { isBlank } from "./validate.ts";
 
 const RenumberedSchema = Type.Array(Type.Object({ from: Type.Integer(), to: Type.Integer(), title: Type.String() }), {
   description: "Steps whose number another step already had, with the free number they got",
 });
+
+/** The plan document of the latest revision, undefined without a plan. */
+function currentDocText(call: Call): string | undefined {
+  const rev = deriveCached(call.binder.events()).revisions.at(-1);
+  return rev ? toDoc(rev.markdown, rev.steps) : undefined;
+}
+
+/** Runs a plan write and keeps the diff of the plan document for the chat (`view.diff`; `created` for the first plan). */
+function withDiff<T>(call: Call, write: () => PlanResult<T>): ToolOutput {
+  const before = currentDocText(call);
+  const out = write();
+  const after = currentDocText(call) ?? "";
+  const diff = before === after ? "" : generateDiffString(before ?? "", after).diff;
+  return { ...out, view: { diff, created: before === undefined } };
+}
+
+const STEP_MARKER = /^<!--\[\s*step\s+\d+\s*\]-->\s*$/gm;
+
+/** `"Title" · 3 steps` of a plan document, while it streams in. */
+function docSummary(markdown: unknown, p: Palette): string | undefined {
+  if (typeof markdown !== "string" || markdown.trim() === "") return undefined;
+  const steps = markdown.match(STEP_MARKER)?.length ?? 0;
+  return `${p.fg("accent", clip(planTitle(markdown), 60))}${p.fg("muted", ` · ${steps} ${steps === 1 ? "step" : "steps"}`)}`;
+}
+
+/** What a plan write changed besides the text: resets, lost descriptions, new numbers. Then the diff. */
+function planResult(r: ResultView, p: Palette): string | undefined {
+  const lines: string[] = [];
+  const reset: number[] = r.data.reset ?? [];
+  const cleared: number[] = r.data.cleared ?? [];
+  const renumbered: { from: number; to: number; title: string }[] = r.data.renumbered ?? [];
+  if (reset.length > 0) lines.push(p.fg("warning", `${reset.length === 1 ? "Step" : "Steps"} ${describeNumbers(reset)} reset to pending: title changed`));
+  if (cleared.length > 0) lines.push(p.fg("muted", `${cleared.length === 1 ? "Step" : "Steps"} ${describeNumbers(cleared)} lost the description`));
+  for (const x of renumbered) lines.push(p.fg("warning", `Step ${x.from} renumbered to ${x.to}: ${clip(x.title, 60)}`));
+  const diff = planDiff(r.view, r, p);
+  // Stored before the chat view existed: the text says what happened.
+  if (diff === undefined) return r.text ? p.fg("toolOutput", r.text.split("\n")[0]!) : undefined;
+  return [...lines, diff].join("\n");
+}
 
 export const planTools = (env: ToolEnv) => [
   binderTool(env, {
@@ -27,12 +75,17 @@ export const planTools = (env: ToolEnv) => [
         Type.Array(Type.Object({ n: Type.Integer(), title: Type.String(), status: Type.String() }), { description: "With copy_from_session_id: the copied steps" }),
       ),
     }),
+    display: {
+      call: (a, p) => (typeof a.copy_from_session_id === "string" ? p.fg("muted", `copy from ${a.copy_from_session_id}`) : docSummary(a.markdown, p)),
+      // A copy shows its steps with their statuses: the text lists them.
+      result: (r, p) => (r.args.copy_from_session_id ? r.text.split("\n").map((l) => p.fg("toolOutput", l)).join("\n") : planResult(r, p)),
+    },
     run(call, p) {
       const copy = !isBlank(p.copy_from_session_id);
       if (copy === (p.markdown !== undefined)) {
         throw new BinderError("pass exactly one of markdown (the plan document) and copy_from_session_id (to copy another session's plan)");
       }
-      return copy ? copyPlan(call.plan, { session_id: p.copy_from_session_id! }, call.lookup) : writePlan(call.plan, { markdown: p.markdown! });
+      return copy ? copyPlan(call.plan, { session_id: p.copy_from_session_id! }, call.lookup) : withDiff(call, () => writePlan(call.plan, { markdown: p.markdown! }));
     },
   }),
 
@@ -53,6 +106,7 @@ export const planTools = (env: ToolEnv) => [
         description: "Steps the edit added or changed, with their line ranges in the new document",
       }),
     }),
-    run: (call, p) => editPlan(call.plan, { edits: p.edits }),
+    display: { call: (a, p) => count(a.edits, "edit", p), result: planResult },
+    run: (call, p) => withDiff(call, () => editPlan(call.plan, { edits: p.edits })),
   }),
 ];
