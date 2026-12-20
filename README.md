@@ -9,18 +9,6 @@ It does two things:
 - **Shared memory for the agent.** The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
 - **An audit trail you can read.** Open `/binder` to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
 
-### Timeline
-
-![Timeline](./docs/images/timeline.png)
-
-### Plan
-
-![Plan](./docs/images/plan.png)
-
-### Steps
-
-![Steps](./docs/images/steps.png)
-
 ## Install
 
 ```
@@ -39,6 +27,18 @@ pi install npm:pi-binder
 | **Artifact** | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
 
 Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and the deviations from the plan.
+
+##### Timeline
+
+<img src="./docs/images/timeline.png" alt="Timeline" width="600">
+
+##### Plan
+
+<img src="./docs/images/plan.png" alt="Plan" width="600">
+
+##### Steps
+
+<img src="./docs/images/steps.png" alt="Steps" width="600">
 
 ## Use
 
