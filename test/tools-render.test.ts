@@ -73,17 +73,40 @@ describe("tool results", () => {
   it("a batch lists its items, collapsed to the first few", async () => {
     rig = makeRig();
     const findings = [
-      { title: "Null check", severity: "P1", file: "a.ts", line: 3, source: "github", external_id: "1", author: "human:bob" },
-      ...Array.from({ length: 6 }, (_, i) => ({ body: `Nit ${i}\nmore` })),
+      { title: "Null check", body: "x can be null", severity: "P1", file: "a.ts", line: 3, source: "github", external_id: "1", author: "human:bob", url: "https://gh/1" },
+      ...Array.from({ length: 6 }, (_, i) => ({ body: `Nit ${i}\n\nmore ${i}` })),
     ];
     await rig.call("binder_add_findings", { findings: findings.slice(0, 1) });
-    const result = await rig.call("binder_add_findings", { findings });
+    const result = await rig.call("binder_add_findings", { findings, author: "agent:reviewer" });
     const r = renderer("binder_add_findings");
-    expect(r.result(result, { findings })).toBe(["P1 Null check a.ts:3 · already recorded", "Nit 0", "Nit 1", "Nit 2", "Nit 3", "… (2 more lines, ctrl+o to expand)"].join("\n"));
-    expect(r.result(result, { findings }, { expanded: true }).split("\n")).toHaveLength(7);
+    const args = { findings, author: "agent:reviewer" };
+    expect(r.result(result, args)).toBe(
+      ["P1 Null check a.ts:3 · bob (gh) · already recorded", "Nit 0", "Nit 1", "Nit 2", "Nit 3", "… (2 more findings, ctrl+o to expand)"].join("\n"),
+    );
+    // Expanded: the body under each row (without the line that became the title), then author, step, url.
+    expect(r.result(result, args, { expanded: true }).split("\n").slice(0, 6)).toEqual([
+      "P1 Null check a.ts:3 · bob (gh) · already recorded",
+      "  x can be null",
+      "  https://gh/1",
+      "Nit 0",
+      "  more 0",
+      "  by reviewer",
+    ]);
 
-    const verifications = [{ title: "npm test", result: "pass" }, { title: "lint", result: "fail" }];
-    expect(renderer("binder_add_verifications").result(await rig.call("binder_add_verifications", { verifications }), { verifications })).toBe("✓ npm test\n✗ lint");
+    const verifications = [{ title: "npm test", result: "pass" }, { title: "lint", result: "fail", body: "2 errors", step: 1 }];
+    await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }]) });
+    const checked = await rig.call("binder_add_verifications", { verifications });
+    const v = renderer("binder_add_verifications");
+    expect(v.result(checked, { verifications })).toBe("✓ npm test\n✗ lint\n… (details, ctrl+o to expand)");
+    expect(v.result(checked, { verifications }, { expanded: true })).toBe("✓ npm test\n✗ lint\n  2 errors\n  step 1");
+  });
+
+  it("a long body is cut under its row", async () => {
+    rig = makeRig();
+    const records = [{ type: "decision", title: "Use X", body: Array.from({ length: 14 }, (_, i) => `line ${i}`).join("\n") }];
+    const shown = renderer("binder_add_records").result(await rig.call("binder_add_records", { records }), { records }, { expanded: true }).split("\n");
+    expect(shown).toHaveLength(12);
+    expect(shown.at(-1)).toBe("  … 4 more lines");
   });
 
   it("a status change shows the title of what it changed; an error shows its message", async () => {
@@ -91,6 +114,12 @@ describe("tool results", () => {
     await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "Store" }]) });
     const args = { step: 1, action: "start" };
     expect(renderer("binder_update_step").result(await rig.call("binder_update_step", args), args)).toBe("Store");
+    // A note the call line cut shows in full when expanded.
+    const note = `${"waits for the API review ".repeat(5)}\nand the second line`;
+    const blocked = { step: 1, action: "block", note, commit: "abc123" };
+    const result = await rig.call("binder_update_step", blocked);
+    expect(renderer("binder_update_step").result(result, blocked)).toBe("Store\n… (details, ctrl+o to expand)");
+    expect(renderer("binder_update_step").result(result, blocked, { expanded: true }).split("\n")).toEqual(["Store", `  ${note.split("\n")[0]!.trimEnd()}`, "  and the second line", "  commit abc123"]);
     expect(renderer("binder_update_step").result({ content: [{ type: "text", text: "step 9 is not in the plan" }] }, { step: 9 }, { isError: true })).toBe("step 9 is not in the plan");
   });
 

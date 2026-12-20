@@ -2,7 +2,7 @@ import { Type } from "typebox";
 import { deriveCached } from "../derive.ts";
 import { idKind } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
-import { updateCall } from "./render.ts";
+import { updateCall, updateResult } from "./render.ts";
 import { binderTool } from "./shared.ts";
 import { checkNote, requireItem, titleOf } from "./validate.ts";
 
@@ -18,7 +18,7 @@ export const cancelTools = (env: ToolEnv) => [
     outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }) }),
     display: {
       call: (a, p) => updateCall(a.id, "cancel", a.note, p),
-      result: (r, p) => (typeof r.view?.title === "string" ? p.fg("muted", r.view.title) : undefined),
+      result: updateResult,
     },
     run(call, p) {
       // Any other id gets requireItem's error for a record, which names the right tool.

@@ -7,8 +7,8 @@ import { severityText } from "../tui/style.ts";
 import type { Palette } from "../tui/style.ts";
 import type { ToolEnv } from "./context.ts";
 import { clip } from "./format.ts";
-import { count, rows, updateCall } from "./render.ts";
-import type { ResultView } from "./render.ts";
+import { authorText, count, detail, itemTitle, metaLine, rows, updateCall, updateResult } from "./render.ts";
+import type { Item, ResultView } from "./render.ts";
 import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
@@ -33,15 +33,27 @@ const findingItem = Type.Object({
 function findingRows(r: ResultView, p: Palette): string {
   const items: Record<string, unknown>[] = Array.isArray(r.args.findings) ? r.args.findings : [];
   const recorded = new Set<string>(r.data.recorded ?? []);
-  const lines = items.map((item, i) => {
-    const title = clip((typeof item.title === "string" && item.title.trim()) || firstLine(item.body as string | undefined) || "", 80);
-    const severity = typeof item.severity === "string" && item.severity.trim() ? `${severityText(p, item.severity.trim())} ` : "";
-    const place = typeof item.file === "string" ? p.fg("dim", ` ${item.file}${typeof item.line === "number" ? `:${item.line}` : ""}`) : "";
-    const id: unknown = r.data.ids?.[i];
-    const known = typeof id === "string" && recorded.has(id) ? p.fg("dim", " · already recorded") : "";
-    return `${severity}${title}${place}${known}`;
-  });
-  return rows(lines, r);
+  return rows(
+    items.map((item, i): Item => {
+      const severity = typeof item.severity === "string" && item.severity.trim() ? `${severityText(p, item.severity.trim())} ` : "";
+      const place = typeof item.file === "string" ? p.fg("dim", ` ${item.file}${typeof item.line === "number" ? `:${item.line}` : ""}`) : "";
+      // Outside feedback names who wrote it on the row; any other author waits for the detail.
+      const author = authorText(item.author ?? r.args.author, item.source);
+      const outside = isBlank(item.source as string | undefined) ? undefined : author;
+      const by = outside ? p.fg("accent", ` · ${outside}`) : "";
+      const id: unknown = r.data.ids?.[i];
+      const known = typeof id === "string" && recorded.has(id) ? p.fg("dim", " · already recorded") : "";
+      return {
+        row: `${severity}${clip(itemTitle(item), 80)}${place}${by}${known}`,
+        detail: [
+          ...detail(item.body, p, isBlank(item.title as string | undefined)),
+          ...metaLine([outside ? undefined : author && `by ${author}`, typeof item.step === "number" ? `step ${item.step}` : undefined, item.url as string | undefined], p),
+        ],
+      };
+    }),
+    "finding",
+    r,
+  );
 }
 
 export const findingTools = (env: ToolEnv) => [
@@ -170,7 +182,7 @@ export const findingTools = (env: ToolEnv) => [
     outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }), artifacts: ArtifactMovesSchema }),
     display: {
       call: (a, p) => updateCall(a.id, a.action, a.note, p),
-      result: (r, p) => (typeof r.view?.title === "string" ? p.fg("muted", r.view.title) : undefined),
+      result: updateResult,
     },
     run(call, p) {
       const action = checkAction(p.action, FINDING_ACTIONS, "a finding");
