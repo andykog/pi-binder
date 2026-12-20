@@ -90,7 +90,7 @@ const KIND_NAME: Record<IdKind, string> = {
   plan: "a plan revision",
   finding: "a finding",
   verification: "a verification",
-  record: "a record (requirement, decision, note, report, deviation or pr)",
+  record: "a record (requirement, decision, note, deviation or pr)",
   update: "an update",
   meta: "a meta event",
 };

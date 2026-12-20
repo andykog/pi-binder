@@ -32,7 +32,7 @@ Every event has:
 | Field | Value |
 |---|---|
 | `id` | a ULID with a type prefix: `pln_` plan, `fnd_` finding, `ver_` verification, `rec_` record, `upd_` update, `met_` meta |
-| `type` | `plan`, `finding`, `verification`, `requirement`, `decision`, `note`, `report`, `deviation`, `pr`, `update` or `meta` |
+| `type` | `plan`, `finding`, `verification`, `requirement`, `decision`, `note`, `deviation`, `pr`, `update` or `meta` |
 | `ts` | ISO time, for display |
 | `session`, `entry` | the writing session and its leaf entry at write time (used to place telemetry and to spot events on an abandoned `/tree` branch) |
 | `head`, `dirty` | git HEAD at write time; `dirty: true` when the tree has changes (left out when clean or when `git status` takes over 300 ms) |

@@ -15,6 +15,7 @@ export const verificationTools = (env: ToolEnv) => [
     label: "Binder: add verifications",
     description:
       "Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification.",
+    promptGuidelines: ["Record checks you ran with binder_add_verifications as soon as they finish. Attach the evidence files you make (logs, screenshots, videos) as `artifacts`."],
     parameters: Type.Object({
       verifications: Type.Array(
         Type.Object({

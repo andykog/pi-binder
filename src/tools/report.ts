@@ -283,7 +283,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
     "None.",
   );
   const active = records.filter((r) => r.state === "active" && r.type !== "deviation");
-  for (const type of ["requirement", "decision", "note", "report"] as const) {
+  for (const type of ["requirement", "decision", "note"] as const) {
     const list = active.filter((r) => r.type === type);
     if (list.length > 0) section(`${type[0]!.toUpperCase()}${type.slice(1)}s`, list.flatMap((r) => [`### ${r.id} ${r.title}`, ...(r.body ? [r.body] : []), ""]), "");
   }
