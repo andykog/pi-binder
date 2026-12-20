@@ -44,9 +44,15 @@ describe("plan tools", () => {
 
   it("an author goes on the event; a bot or agent without a name is rejected", async () => {
     rig = makeRig();
-    await rig.call("binder_add_records", { records: [{ type: "decision", title: "D" }], author: { kind: "human" } });
+    await rig.call("binder_add_records", { records: [{ type: "decision", title: "D" }], author: "human" });
     expect(rig.events().find((e) => e.type === "decision")!.author).toEqual({ kind: "human", name: "User" });
-    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: { kind: "agent" } })).rejects.toThrow(/author.name is needed/);
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: "agent" })).rejects.toThrow('author "agent" needs a name, e.g. "agent:reviewer"');
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: "bot: " })).rejects.toThrow(/needs a name/);
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: "alice" })).rejects.toThrow(/must be human, agent or bot/);
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: { kind: "agent", name: "x" } })).rejects.toThrow(/author must be text/);
+    // a name may hold a colon; spaces around the parts are dropped
+    await rig.call("binder_add_records", { records: [{ type: "note", title: "C" }], author: " bot : ci:nightly " });
+    expect(rig.events().find((e) => e.title === "C")!.author).toEqual({ kind: "bot", name: "ci:nightly" });
   });
 
   it("binder_write_plan with copy_from_session_id copies the steps with their statuses", async () => {
@@ -125,7 +131,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 
   it("an already recorded finding is returned before its step is checked", async () => {
     rig = makeRig();
-    const bob = { kind: "human", name: "bob" };
+    const bob = "human:bob";
     const comment = { title: "c", source: "github", external_id: "1", step: 2 };
     await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     const id = text(await rig.call("binder_add_findings", { author: bob, findings: [comment] }));
@@ -138,7 +144,7 @@ describe("binder_add_findings and binder_update_finding", () => {
   it("returns ids in input order, derives the title from the body, keeps severity as given", async () => {
     rig = makeRig();
     const result = await rig.call("binder_add_findings", {
-      author: { kind: "agent", name: "reviewer" },
+      author: "agent:reviewer",
       findings: [
         { title: "Race in manifest create", severity: "P1", file: "src/store.ts", line: 42 },
         { body: "Why not a lock file?\nIt would be simpler.", severity: "needs-thought" },
@@ -175,21 +181,21 @@ describe("binder_add_findings and binder_update_finding", () => {
     const message = /feedback from outside: set author/;
     await expect(rig.call("binder_add_findings", { findings: [{ title: "c", source: "github", external_id: "1" }] })).rejects.toThrow(message);
     // a human without a name is the user, not a commenter
-    await expect(rig.call("binder_add_findings", { author: { kind: "human" }, findings: [{ title: "c", source: "github", external_id: "1" }] })).rejects.toThrow(message);
+    await expect(rig.call("binder_add_findings", { author: "human", findings: [{ title: "c", source: "github", external_id: "1" }] })).rejects.toThrow(message);
     expect(rig.events()).toHaveLength(0);
     // the item's author overrides the batch author
     await rig.call("binder_add_findings", {
-      author: { kind: "agent", name: "reviewer" },
-      findings: [{ title: "c", source: "github", external_id: "1", author: { kind: "human", name: "alice" }, url: "https://x/1", thread: "t1" }],
+      author: "agent:reviewer",
+      findings: [{ title: "c", source: "github", external_id: "1", author: "human:alice", url: "https://x/1", thread: "t1" }],
     });
     expect(rig.events().find((e) => e.type === "finding")).toMatchObject({ source: "github", external_id: "1", author: { kind: "human", name: "alice" }, url: "https://x/1", thread: "t1" });
     // the batch author is enough when it has a name
-    await rig.call("binder_add_findings", { author: { kind: "bot", name: "ci" }, findings: [{ title: "d", source: "ci", external_id: "9" }] });
+    await rig.call("binder_add_findings", { author: "bot:ci", findings: [{ title: "d", source: "ci", external_id: "9" }] });
   });
 
   it("a known source + external_id returns the id: same body, or a new version marked (edited)", async () => {
     rig = makeRig();
-    const alice = { kind: "human", name: "alice" };
+    const alice = "human:alice";
     const added = await rig.call("binder_add_findings", { author: alice, findings: [{ body: "Rename this", source: "github", external_id: "c1" }] });
     const id = text(added);
     const same = await rig.call("binder_add_findings", { author: alice, findings: [{ body: "Rename this", source: "github", external_id: "c1" }] });
@@ -216,7 +222,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 
   it("two items with the same source + external_id in one batch are one finding", async () => {
     rig = makeRig();
-    const alice = { kind: "human", name: "alice" };
+    const alice = "human:alice";
     const result = await rig.call("binder_add_findings", {
       author: alice,
       findings: [{ body: "a", source: "github", external_id: "c1" }, { body: "a", source: "github", external_id: "c1" }, { body: "b", source: "github", external_id: "c1" }],
@@ -229,7 +235,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 
   it("step on a comment is validated against the plan", async () => {
     rig = makeRig();
-    const bob = { kind: "human", name: "bob" };
+    const bob = "human:bob";
     await expect(rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", source: "github", external_id: "1", step: 2 }] })).rejects.toThrow("no plan yet");
     await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     await rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", source: "github", external_id: "1", step: 2 }] });
@@ -268,7 +274,7 @@ describe("verifications and records", () => {
     await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     const result = await rig.call("binder_add_verifications", {
       verifications: [{ title: "npm test", result: "fail", body: "2 failed", step: 1, commit: "abc1234" }, { title: "lint", result: "pass" }],
-      author: { kind: "agent", name: "reviewer" },
+      author: "agent:reviewer",
     });
     const ids = text(result).split("\n");
     expect(ids).toHaveLength(2);
@@ -378,7 +384,7 @@ describe("artifacts through the tools", () => {
     expect(rig.state().findings[0]!.updates[0]!.event.artifacts).toHaveLength(1);
     await expect(rig.call("binder_update_finding", { id, action: "reply", note: "x", artifacts: [{ path: join(rig.work, "missing.png") }] })).rejects.toThrow(/not found/);
 
-    const alice = { kind: "human", name: "alice" };
+    const alice = "human:alice";
     await rig.call("binder_add_findings", { author: alice, findings: [{ title: "c", source: "gh", external_id: "1" }] });
     const again = rig.file("again.png");
     const second = await rig.call("binder_add_findings", { author: alice, findings: [{ title: "c", source: "gh", external_id: "1", artifacts: [{ path: again }] }] });

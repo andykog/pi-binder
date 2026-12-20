@@ -30,7 +30,7 @@ Binder tools enabled. Plan revision 2, steps 1/3 done, 2 findings open. Read bin
 
 - **The binder** is the root session's: a child session (subagent) writes to its parent's binder. It is created by the first write. A session without a session file (`--no-session`) gets an error from every tool.
 - **Write results** hold only what the agent can't know: new ids (one per item, in input order), what to do next, or `Saved.`
-- **`author`** (optional on the adds and `binder_update_finding`, where the agent records someone else's input): `{ kind: "human" | "agent" | "bot", name? }`. Default: the writing agent. A human without a name is the user (`User`); everyone else needs a name.
+- **`author`** (optional on the adds and `binder_update_finding`, where the agent records someone else's input): a string `kind:name` with kind `human`, `agent` or `bot`, e.g. `agent:reviewer`, `human:alice`. Default: the writing agent. `human` alone is the user (`User`); everyone else needs a name. It is stored as `{ kind, name }`.
 - **`artifacts`** (on adds and `binder_update_finding`): `[{ path, caption? }]`. The file is **moved** into the binder (copied with `"artifacts": "copy"` in the config). A file tracked by git is rejected in move mode. Each move adds a line to the result:
   ```
   ai-evidence/tui.png moved to ~/.pi/binder/<root>/artifacts/3f2a91c04b1e-tui.png (binder record: read it, keep it unchanged)
@@ -43,7 +43,7 @@ Binder tools enabled. Plan revision 2, steps 1/3 done, 2 findings open. Read bin
   step 7 is not in the plan (steps: 1–2)
   a note is needed to block a step: say what it waits for
   rec_01MA… is a record: use binder_cancel
-  author.name is needed for kind "agent": only a human without name (the user) can leave it out
+  author "agent" needs a name, e.g. "agent:reviewer": only the user ("human") goes without one
   event of 1200 KB is over the 1 MB limit for one event: attach the long text as an artifact (artifacts: [{path, caption}]) and keep the body short.
   ```
 
@@ -220,7 +220,7 @@ fnd_01MA7J7SNY4J3B8QGKK70MZ9HX
 fnd_01MA7J7SP0B5H14WE3CBWDFH0T already recorded
 ```
 
-A finding with `source` needs an author with a name: `a finding with source "github" is feedback from outside: set author to the one who wrote it, with a name (for example {kind: "human", name: "alice"})`. `structuredContent`: `{ ids, recorded, edited, artifacts }`.
+A finding with `source` needs an author with a name: `a finding with source "github" is feedback from outside: set author to the one who wrote it, with a name (for example "human:alice")`. `structuredContent`: `{ ids, recorded, edited, artifacts }`.
 
 ### `binder_update_finding`
 

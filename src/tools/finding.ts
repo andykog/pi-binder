@@ -4,7 +4,7 @@ import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorSchema, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem } from "./validate.ts";
 
 const FINDING_ACTIONS = ["block", "reply", "resolve", "cancel", "reopen"] as const;
@@ -16,7 +16,7 @@ const findingItem = Type.Object({
   file: Type.Optional(Type.String()),
   line: Type.Optional(Type.Integer()),
   step: Type.Optional(Type.Integer()),
-  author: Type.Optional(authorSchema("Required with source")),
+  author: authorField("Required with source"),
   source: Type.Optional(Type.String({ description: 'Outside feedback: "github", ...' })),
   external_id: Type.Optional(Type.String({ description: "Dedupe key, with source" })),
   url: Type.Optional(Type.String()),
@@ -32,7 +32,7 @@ export const findingTools = (env: ToolEnv) => [
     promptGuidelines: ["Record review findings with binder_add_findings as soon as they exist."],
     parameters: Type.Object({
       findings: Type.Array(findingItem),
-      author: Type.Optional(authorSchema("The reviewer")),
+      author: authorField("The reviewer"),
     }),
     outputSchema: Type.Object({
       ids: Type.Array(Type.String(), { description: "One id per item, in input order" }),
@@ -67,7 +67,7 @@ export const findingTools = (env: ToolEnv) => [
           const source = isBlank(item.source) ? undefined : item.source!.trim();
           if (source !== undefined && (author === undefined || isBlank(author.name))) {
             throw new BinderError(
-              `a finding with source "${source}" is feedback from outside: set author to the one who wrote it, with a name (for example {kind: "human", name: "alice"})`,
+              `a finding with source "${source}" is feedback from outside: set author to the one who wrote it, with a name (for example "human:alice")`,
             );
           }
           if (item.line !== undefined && (!Number.isInteger(item.line) || item.line < 1)) throw new BinderError("line must be a whole number, 1 or more");

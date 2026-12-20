@@ -114,7 +114,7 @@ describe("binder_status", () => {
     await rig.call("binder_write_plan", { markdown: planDoc("# Ship it\n\ntext", [{ n: 1, title: "Store" }, { n: 2, title: "Tools" }]) });
     await rig.call("binder_update_step", { step: 1, action: "resolve" });
     await rig.call("binder_update_step", { step: 2, action: "start" });
-    const fnd = text(await rig.call("binder_add_findings", { author: { kind: "agent", name: "reviewer" }, findings: [{ title: "Race", severity: "P1", step: 2 }, { title: "Wait", body: "b" }] })).split("\n");
+    const fnd = text(await rig.call("binder_add_findings", { author: "agent:reviewer", findings: [{ title: "Race", severity: "P1", step: 2 }, { title: "Wait", body: "b" }] })).split("\n");
     await rig.call("binder_update_finding", { id: fnd[1], action: "block", note: "asks the user" });
     await rig.call("binder_add_verifications", { verifications: [{ title: "npm test", result: "fail", step: 2 }, { title: "lint", result: "fail" }, { title: "build", result: "fail", step: 1 }] });
     await rig.call("binder_add_verifications", { verifications: [{ title: "lint", result: "pass" }, { title: "build (after fix)", result: "pass", step: 1 }] });
