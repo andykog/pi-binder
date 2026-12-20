@@ -9,6 +9,12 @@ It does two things:
 - **Shared memory for the agent.** The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
 - **An audit trail you can read.** Open `/binder` to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
 
+## Why
+
+In a long session, the work gets lost in the chat: a plan, then follow-ups, rounds of review, fixes, checks that pass or fail, decisions made along the way. Plans end up as stray files in different worktrees, and review findings scroll out of view.
+
+The binder keeps all of it in one structured place per session, outside the repo and the context window, so you and the agent (and its subagents) read the same up-to-date picture.
+
 ## Install
 
 ```
