@@ -405,10 +405,9 @@ export function createEntries({ model, palette: p, clock }: TimelineEnv) {
         return make(event, { ...base, title: number !== undefined ? `PR #${number}` : `PR: ${value}`, links: [link(`${event.id}:url`, value, { type: "url", url: value }, "link")] });
       }
       case "related":
-      case "copied_from":
         return make(event, {
           ...base,
-          title: `${key === "related" ? "Related binder" : "Copied plan from binder"} ${value.slice(0, 8)}`,
+          title: `Related binder ${value.slice(0, 8)}`,
           links: [link(`${event.id}:binder`, `binder ${value}`, { type: "binder", rootId: value }, "binder")],
         });
       default:

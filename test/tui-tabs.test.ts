@@ -816,7 +816,6 @@ describe("links between binders", () => {
     const fixture = writeTabBinder(dir, "tabs");
     const copy = [
       ev("plan", { ...at("12:00"), markdown: "# Copy", steps: [{ n: 1, title: "A" }], reset: [], copied_from: { root_session: "tabs", id: fixture.ids.plan2 } }),
-      ev("meta", { ...at("12:00"), key: "copied_from", value: "tabs" }),
     ];
     writeBinder(dir, "copy-1", copy);
     const v = open("copy-1", 40);
@@ -930,7 +929,8 @@ describe("links in both directions", () => {
   it("a binder shows `Linked from binder X` for forks, plan copies and related binders, and follows them", () => {
     writeTabBinder(dir, "tabs");
     writeBinder(dir, "fork", [ev("meta", { ...at("12:00"), key: "branch", value: "feat/fork" })], { forked_from: "tabs", started_at: "2025-12-17T09:00:00.000Z" });
-    writeBinder(dir, "copy-4", [ev("meta", { ...at("12:00"), key: "copied_from", value: "tabs" }), ev("meta", { ...at("12:01"), key: "copied_from", value: "tabs" })], { started_at: "2025-12-18T09:00:00.000Z" });
+    const copied = (time: string, n: number) => ev("plan", { ...at(time), markdown: "# Copy", steps: [{ n, title: "A" }], reset: [], copied_from: { root_session: "tabs", id: "pln_X" } });
+    writeBinder(dir, "copy-4", [copied("12:00", 1), copied("12:01", 2)], { started_at: "2025-12-18T09:00:00.000Z" });
     writeBinder(dir, "rel", [ev("meta", { ...at("12:00"), key: "related", value: "tabs" })], { started_at: "2025-12-19T09:00:00.000Z" });
     writeBinder(dir, "unrelated", [ev("note", { title: "x" })]);
     const v = open("tabs", 60);

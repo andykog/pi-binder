@@ -43,7 +43,7 @@ The rest is the tool input. Special cases:
 
 - `plan`: `markdown` (the plan text) and `steps: [{ n, title, description? }]`, both stored in full in every revision, plus `reset: number[]` (the steps this revision reset) and, for a copy, `copied_from`. Revision numbers are not stored: plan events in file order are revisions 1, 2, 3…
 - `update`: a change to another item: `about` (an event id) or `step`, `action`, optional `note` and `commit`.
-- `meta`: `key` and `value`; the latest per key wins. Keys: `branch` (written by the extension when the branch changes), `pr`, `title`, `related`, `session`, `copied_from`.
+- `meta`: `key` and `value`; the latest per key wins. Keys: `branch` (written by the extension when the branch changes), `pr`, `title`, `related`, `session`.
 
 ## Derived state
 

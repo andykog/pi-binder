@@ -470,7 +470,6 @@ export function copyPlan(ctx: PlanContext, input: { session_id: string }, lookup
       reset,
       copied_from: { root_session: rootId, id: revision.event.id },
     },
-    { type: "meta", key: "copied_from", value: rootId },
     ...steps
       .filter((s): s is typeof s & { status: Exclude<StepState, "pending"> } => s.status !== "pending")
       .map((s) => ({

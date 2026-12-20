@@ -84,7 +84,7 @@ function summarize(rootId: string, dir: string, events: readonly BinderEvent[], 
   const d = derive(events);
   const facts = factsOf(d);
   const metaIds = (key: string): string[] => [...new Set((d.meta.get(key) ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string" && v !== ""))];
-  const links: OutLinks = { forkedFrom: manifest?.forked_from ?? undefined, copiedFrom: metaIds("copied_from"), related: metaIds("related") };
+  const links: OutLinks = { forkedFrom: manifest?.forked_from ?? undefined, copiedFrom: [...new Set(d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])))], related: metaIds("related") };
   const sessions = new Set(events.map((e) => e.session));
   const repo = manifest?.repo_name ?? "";
   const haystack = [

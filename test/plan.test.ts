@@ -351,7 +351,7 @@ describe("copy plan", () => {
     const sourcePlan = readEvents(sourceFile()).find((e) => e.type === "plan")!;
     expect(plan).toMatchObject({ markdown: "# Source plan", reset: [], copied_from: { root_session: "source-root-1", id: sourcePlan.id } });
     expect(plan.steps).toEqual(sourcePlan.steps);
-    expect(events.filter((e) => e.type === "meta" && e.key === "copied_from")).toMatchObject([{ value: "source-root-1" }]);
+    expect(events.some((e) => e.type === "meta" && e.key === "copied_from")).toBe(false);
     const updates = events.filter((e) => e.type === "update");
     expect(updates.map((u) => [u.step, u.action, u.note])).toEqual([
       [1, "resolve", "Copied from source-root-1: ok"],

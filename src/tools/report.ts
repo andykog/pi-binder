@@ -209,7 +209,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
   };
   const links = {
     forked_from: manifest?.forked_from ?? null,
-    copied_from: (d.meta.get("copied_from") ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string"),
+    copied_from: d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])),
     related: (d.meta.get("related") ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string"),
   };
 
