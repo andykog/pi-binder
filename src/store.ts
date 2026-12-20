@@ -51,7 +51,6 @@ const TYPE_KIND: Record<string, IdKind> = {
   requirement: "record",
   decision: "record",
   note: "record",
-  report: "record",
   deviation: "record",
   pr: "record",
   update: "update",

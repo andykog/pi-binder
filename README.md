@@ -23,7 +23,7 @@ pi install npm:pi-binder
 | **Step** | One numbered task of the plan, with an optional description. A step whose title changes goes back to pending. | pending, in progress, done, blocked, cancelled |
 | **Finding** | Something to fix or answer: a review finding, or outside feedback such as a PR comment. Can point to a file, line and step, and holds a reply thread. | open, blocked, resolved, cancelled |
 | **Verification** | A check that was run (tests, lint, a manual check) and its result. Linked to a step, it is that step's evidence; a later run is a new verification. | pass, fail, blocked, cancelled |
-| **Record** | Context that is not a task: a *requirement*, *decision*, *note*, *report*, *deviation* (work done differently from the plan, or work no step covers), or *pr* (the pull or merge request the agent opened). | active, cancelled, replaced |
+| **Record** | Context that is not a task: a *requirement*, *decision*, *note*, *deviation* (work done differently from the plan, or work no step covers), or *pr* (the pull or merge request the agent opened). | active, cancelled, replaced |
 | **Artifact** | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
 
 Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and the deviations from the plan.

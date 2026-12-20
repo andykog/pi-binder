@@ -63,6 +63,9 @@ export const planTools = (env: ToolEnv) => [
     label: "Binder: write plan",
     description:
       "Write or replace the whole plan as one Markdown document: plan text, then step blocks (one of them may be empty). Example:\n```markdown\n# Title\n\nGoal, context, decisions\n\n<!--[ step 1 ]-->\n## Step 1: Implement A\n\nWhat it covers, when it is done\n\n<!--[ step 2 ]-->\n## Step 2: Implement B\n```\nKeep existing step numbers; give new steps unused ones. Statuses are not in the document.\nTo continue another session's work, pass copy_from_session_id instead of markdown: it copies that binder's plan and step statuses.",
+    promptGuidelines: [
+      "When you make or get a plan with several steps, save it with binder_write_plan. Resolve each step with binder_update_step when done.",
+    ],
     parameters: Type.Object({
       markdown: Type.Optional(Type.String()),
       copy_from_session_id: Type.Optional(Type.String({ description: "Any session of the other binder (id or unique prefix)" })),

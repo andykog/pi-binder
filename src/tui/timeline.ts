@@ -39,7 +39,6 @@ const RECORDS: Record<string, { icon: string; color: ThemeColor; label: string }
   requirement: { icon: "◆", color: "accent", label: "Requirement" },
   decision: { icon: "◈", color: "accent", label: "Decision" },
   note: { icon: "·", color: "muted", label: "Note" },
-  report: { icon: "▣", color: "muted", label: "Report" },
   deviation: { icon: "⇄", color: "warning", label: "Deviation" },
   pr: { icon: "↗", color: "accent", label: "PR" },
 };

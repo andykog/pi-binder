@@ -20,7 +20,7 @@ export type FindingState = "open" | "blocked" | "resolved" | "cancelled";
 export type VerificationState = "pass" | "fail" | "blocked" | "cancelled";
 export type RecordState = "active" | "cancelled" | "replaced";
 
-export const RECORD_TYPES = ["requirement", "decision", "note", "report", "deviation", "pr"] as const;
+export const RECORD_TYPES = ["requirement", "decision", "note", "deviation", "pr"] as const;
 export type RecordType = (typeof RECORD_TYPES)[number];
 
 const isRecordType = (type: string): type is RecordType => (RECORD_TYPES as readonly string[]).includes(type);

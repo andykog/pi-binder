@@ -24,7 +24,8 @@ export const recordTools = (env: ToolEnv) => [
     name: "binder_add_records",
     label: "Binder: add records",
     description:
-      "Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.",
+      "Record requirements, decisions, notes, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url.",
+    promptGuidelines: ["Record requirements the user states, decisions worth keeping, deviations from the plan, and the PR you open with binder_add_records when they happen."],
     parameters: Type.Object({
       records: Type.Array(
         Type.Object({

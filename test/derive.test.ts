@@ -69,7 +69,7 @@ describe("verification state", () => {
 });
 
 describe("record state", () => {
-  for (const type of ["requirement", "decision", "note", "report", "deviation"]) {
+  for (const type of ["requirement", "decision", "note", "deviation"]) {
     it(`${type}: active, then cancelled`, () => {
       const r = ev(type, { title: "R" });
       expect(derive([r]).records[0]).toMatchObject({ type, state: "active" });

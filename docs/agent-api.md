@@ -111,6 +111,9 @@ Keep existing step numbers; give new steps unused ones. Statuses are not in the 
 To continue another session's work, pass copy_from_session_id instead of markdown: it copies that binder's plan and step statuses.
 ~~~~
 
+Guidelines:
+- When you make or get a plan with several steps, save it with binder_write_plan. Resolve each step with binder_update_step when done.
+
 Input: `{ markdown?: string; copy_from_session_id?: string }`, exactly one of them (else `pass exactly one of markdown (the plan document) and copy_from_session_id (to copy another session's plan)`). `copy_from_session_id` is any session of the other binder: a full id or a unique prefix.
 
 ```
@@ -235,15 +238,21 @@ Input: `{ id; action: "block" | "reply" | "resolve" | "cancel" | "reopen"; note?
 
 > Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification.
 
+Guidelines:
+- Record checks you ran with binder_add_verifications as soon as they finish. Attach the evidence files you make (logs, screenshots, videos) as `artifacts`.
+
 A step shows its latest verification.
 
 Input: `{ verifications: { title; result: "pass" | "fail" | "blocked"; body?; step?; commit?; artifacts? }[]; author? }`. Result: one `ver_…` id per line; `structuredContent`: `{ ids, artifacts }`.
 
 ### `binder_add_records`
 
-> Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.
+> Record requirements, decisions, notes, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url.
 
-Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "deviation" | "pr"; title?; body?; url? (pr only, and required there: an http(s) URL); step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. A `pr` needs no title or body. The binder's PR is its latest active `pr` record, on any platform; the number comes from `/pull/N`, `/merge_requests/N` or `/pull-requests/N`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
+Guidelines:
+- Record requirements the user states, decisions worth keeping, deviations from the plan, and the PR you open with binder_add_records when they happen.
+
+Input: `{ records: { type: "requirement" | "decision" | "note" | "deviation" | "pr"; title?; body?; url? (pr only, and required there: an http(s) URL); step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. A `pr` needs no title or body. The binder's PR is its latest active `pr` record, on any platform; the number comes from `/pull/N`, `/merge_requests/N` or `/pull-requests/N`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
 
 ### `binder_cancel`
 
