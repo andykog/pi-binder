@@ -38,7 +38,7 @@ function defaults(home: string): BinderConfig {
   return {
     editor: undefined,
     enable: "always",
-    openItemsNudge: true,
+    openItemsNudge: false,
     storageDir: join(home, ".pi", "binder"),
     artifacts: "move",
   };
