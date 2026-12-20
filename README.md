@@ -64,14 +64,15 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 
 ```jsonc
 {
+  // Opens files in this command instead of Pi's editor ($VISUAL, $EDITOR).
   "editor": "code -g {file}:{line}",
-  // "always": the binder tools are on in every session; "auto": on when the session has a binder; "manual": on with binder_enable.
+  // "always" (default), "auto": on when the session has a binder, or "manual" (binder_enable).
   "enable": "always",
-  // After a run, remind the agent of steps in progress and open findings.
+  // (default) After a run, remind the agent of steps in progress and open findings.
   "openItemsNudge": true,
-  // Where binders are stored: <storageDir>/<root-session-id>/.
+  // Where binders are stored, as <storageDir>/<root-session-id>/: "~/.pi/binder" (default).
   "storageDir": "~/.pi/binder",
-  // Attached files are moved into the binder ("move") or copied ("copy").
+  // Attached files are moved into the binder ("move", default) or copied ("copy").
   "artifacts": "move"
 }
 ```
