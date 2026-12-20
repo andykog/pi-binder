@@ -414,7 +414,8 @@ export class RowTree {
 
   /**
    * The row at a line of the last `render`, for a click: the row itself, or the item that an open content row belongs
-   * to. `activate`: the click does what `Enter` does (a link or a `▸ N more` row, or the row was selected already).
+   * to. `activate`: the click does what `Enter` does (a row that opens, a link or a `▸ N more` row, or the row was
+   * selected already).
    */
   hitAt(line: number): { key: string; activate: boolean } | undefined {
     const span = this.spans.find((s) => line >= s.start && line < s.end);
@@ -423,7 +424,7 @@ export class RowTree {
     if (!span.selectable) {
       return row.parentKey !== undefined && this.spans.some((s) => s.key === row.parentKey && s.selectable) ? { key: row.parentKey, activate: false } : undefined;
     }
-    return { key: span.key, activate: span.key === this.selected || row.kind === "more" || row.node?.link !== undefined };
+    return { key: span.key, activate: span.key === this.selected || row.openable || row.kind === "more" || row.node?.link !== undefined };
   }
 
   selectFirst(): void {

@@ -137,14 +137,12 @@ describe("clicks", () => {
     expect(v.text()).toBe(before);
   });
 
-  it("a click on a row selects it; a click on the selected row is Enter", () => {
+  it("a click on a row selects it and is Enter at once: it opens; a second click collapses it", () => {
     const v = open(60);
     v.press("3");
     const step = find(v, "Copy plan");
     click(v, step.x, step.y);
     expect(v.selected()).toContain("Copy plan");
-    expect(v.selected()).toContain("▸");
-    click(v, step.x, step.y); // the selected row: opens
     expect(v.selected()).toContain("▾");
     expect(v.text()).toContain("Copy steps and their statuses");
     click(v, step.x, step.y);
@@ -152,7 +150,7 @@ describe("clicks", () => {
     const other = find(v, "Session lookup");
     click(v, other.x, other.y);
     expect(v.selected()).toContain("Session lookup");
-    expect(v.selected()).toContain("▸"); // selected only: not opened
+    expect(v.selected()).toContain("▾");
   });
 
   it("a click on a link is Enter at once", () => {
@@ -187,8 +185,7 @@ describe("clicks", () => {
       v.press(mode);
       if (mode === "/") v.press(..."plan");
       const row = find(v, "Plan revision 1");
-      click(v, row.x, row.y); // selects
-      click(v, row.x, row.y); // opens
+      click(v, row.x, row.y); // selects and opens
       const link = find(v, "→ plan edits, revision 1");
       click(v, link.x, link.y);
       expect(() => v.render(80)).not.toThrow();
