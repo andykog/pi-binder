@@ -6,7 +6,7 @@ import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { clip } from "./format.ts";
 import { authorText, count, detail, metaLine, rows } from "./render.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, artifactLines, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, artifactLines, binderTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 /** `cites` holds event ids or `session:<session-id>#<entry-id>`. */
@@ -33,7 +33,7 @@ export const recordTools = (env: ToolEnv) => [
           step: Type.Optional(Type.Integer({ description: "Deviation only: the step it differs from" })),
           title: Type.Optional(Type.String({ description: "Or body" })),
           url: Type.Optional(Type.String({ description: "pr only: the PR's URL" })),
-          body: Type.Optional(Type.String()),
+          body: bodyField(),
           replaces: Type.Optional(Type.String({ description: "rec_… it corrects" })),
           cites: Type.Optional(Type.Array(Type.String(), { description: "Event ids or session:<session-id>#<entry-id>" })),
           artifacts: ArtifactsField,
