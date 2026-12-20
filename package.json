@@ -1,6 +1,6 @@
 {
   "name": "pi-binder",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Pi extension that keeps the engineering narrative of agent work (plan, findings, checks, decisions) in one binder per root session.",
   "keywords": [
     "pi-package",
