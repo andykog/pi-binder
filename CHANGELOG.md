@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.7](https://github.com/andykog/pi-binder/compare/v0.1.6...v0.1.7) (2026-12-20)
+
+
+### Features
+
+* guide the agent to save plans, checks, requirements and decisions, and drop the report record type ([#26](https://github.com/andykog/pi-binder/issues/26)) ([732cc2c](https://github.com/andykog/pi-binder/commit/732cc2c4ca578c456cbc6da4009fa6912764c6e8))
+* tell the agent that bodies are Markdown ([#31](https://github.com/andykog/pi-binder/issues/31)) ([a11031f](https://github.com/andykog/pi-binder/commit/a11031f31917dbd4404f9cc9f523aefc6dd09eb7))
+* **tui:** open a row on the first click ([#29](https://github.com/andykog/pi-binder/issues/29)) ([df86e84](https://github.com/andykog/pi-binder/commit/df86e848fda76f7af0931fd6c551f225769bba70))
+* turn openItemsNudge off by default ([#27](https://github.com/andykog/pi-binder/issues/27)) ([059fcad](https://github.com/andykog/pi-binder/commit/059fcad0c8168ef3f60f6cdba2652ad8834ca3ab))
+
 ## [0.1.6](https://github.com/andykog/pi-binder/compare/v0.1.5...v0.1.6) (2026-12-20)
 
 
