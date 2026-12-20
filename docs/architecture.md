@@ -74,7 +74,7 @@ Steps across revisions (`src/derive.ts`, `src/plan.ts` `setPlan`):
 
 Every plan write goes through `setPlan`. It refuses an empty plan, does nothing when nothing changed, computes `reset` and `cleared`, and appends the revision. The agent's `binder_write_plan` and `binder_edit_plan` and the user's edit in `/binder` all reach it through `storeParsedPlan`, which also keeps the previous revision's final newline on changed plan text.
 
-`binder_copy_plan` stores another binder's current revision with `copied_from`, resets every step number this plan already had, then writes one update per non-pending step with the source status. The source binder is never written.
+`binder_copy_plan` writes another binder's current revision through `setPlan` like any plan write (so a step that keeps its number and title continues, and the stale-plan check applies), with `copied_from`; the revision is written even when nothing changed, to keep the link. Then each step whose status here differs from the source's gets one update with the source status (`reopen` for pending). The source binder is never written.
 
 ### The last seen revision
 
