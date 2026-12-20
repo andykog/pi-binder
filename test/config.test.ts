@@ -24,7 +24,7 @@ const write = (text: string, mtimeSeconds?: number) => {
 describe("loadConfig", () => {
   it("uses defaults, without a warning, when there is no file", () => {
     expect(loadConfig({ agentDir, home })).toEqual({
-      config: { editor: undefined, enable: "auto", openItemsNudge: true, storageDir: "/home/test/.pi/binder", artifacts: "move" },
+      config: { editor: undefined, enable: "always", openItemsNudge: true, storageDir: "/home/test/.pi/binder", artifacts: "move" },
     });
   });
 
@@ -50,7 +50,7 @@ describe("loadConfig", () => {
   it("falls back to defaults with a warning on invalid JSON", () => {
     write("{ nope");
     const { config, warning } = loadConfig({ agentDir, home });
-    expect(config.enable).toBe("auto");
+    expect(config.enable).toBe("always");
     expect(config.artifacts).toBe("move");
     expect(warning).toContain(CONFIG_FILE);
     expect(warning).toContain("using defaults");
@@ -58,13 +58,13 @@ describe("loadConfig", () => {
 
   it("falls back to defaults with a warning when the JSON is not an object", () => {
     write("[1,2]");
-    expect(loadConfig({ agentDir, home })).toMatchObject({ config: { enable: "auto" }, warning: expect.stringContaining("JSON object") });
+    expect(loadConfig({ agentDir, home })).toMatchObject({ config: { enable: "always" }, warning: expect.stringContaining("JSON object") });
   });
 
   it("uses the default for a key of the wrong type, keeps the valid keys, and names the keys in the warning", () => {
     write(JSON.stringify({ enable: "sometimes", openItemsNudge: "yes", artifacts: "copy", editor: 5, storageDir: "" }));
     const { config, warning } = loadConfig({ agentDir, home });
-    expect(config).toEqual({ editor: undefined, enable: "auto", openItemsNudge: true, storageDir: "/home/test/.pi/binder", artifacts: "copy" });
+    expect(config).toEqual({ editor: undefined, enable: "always", openItemsNudge: true, storageDir: "/home/test/.pi/binder", artifacts: "copy" });
     for (const key of ["enable", "openItemsNudge", "editor", "storageDir"]) expect(warning).toContain(`"${key}"`);
     expect(warning).not.toContain('"artifacts"');
   });
@@ -75,27 +75,27 @@ describe("loadConfig", () => {
   });
 
   it("is cached by modification time and reloads when the file changes", () => {
-    write(JSON.stringify({ enable: "always" }), 1_000_000);
+    write(JSON.stringify({ enable: "auto" }), 1_000_000);
     const first = loadConfig({ agentDir, home });
-    expect(first.config.enable).toBe("always");
+    expect(first.config.enable).toBe("auto");
     expect(loadConfig({ agentDir, home })).toBe(first);
     write(JSON.stringify({ enable: "manual" }), 1_000_100);
     expect(loadConfig({ agentDir, home }).config.enable).toBe("manual");
   });
 
   it("goes back to defaults when the file is removed", () => {
-    write(JSON.stringify({ enable: "always" }));
-    expect(loadConfig({ agentDir, home }).config.enable).toBe("always");
+    write(JSON.stringify({ enable: "manual" }));
+    expect(loadConfig({ agentDir, home }).config.enable).toBe("manual");
     rmSync(join(agentDir, CONFIG_FILE));
-    expect(loadConfig({ agentDir, home }).config.enable).toBe("auto");
+    expect(loadConfig({ agentDir, home }).config.enable).toBe("always");
   });
 
   it("reads the Pi agent dir (PI_CODING_AGENT_DIR) by default", () => {
-    write(JSON.stringify({ enable: "always" }));
+    write(JSON.stringify({ enable: "manual" }));
     const before = process.env.PI_CODING_AGENT_DIR;
     process.env.PI_CODING_AGENT_DIR = agentDir;
     try {
-      expect(loadConfig({ home }).config.enable).toBe("always");
+      expect(loadConfig({ home }).config.enable).toBe("manual");
     } finally {
       if (before === undefined) delete process.env.PI_CODING_AGENT_DIR;
       else process.env.PI_CODING_AGENT_DIR = before;

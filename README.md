@@ -42,7 +42,7 @@ Every item has an author: the agent, a subagent, or you. The Timeline shows all 
 
 ## Use
 
-- Ask the agent to plan or record its work in the binder. It turns the tools on with `binder_enable` (the only tool active by default, so an unused binder costs no prompt text).
+- Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
 - `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`. In its revision history (`d`), `r` resets the plan to an earlier revision. Press `e` to edit the plan and its steps yourself, as one Markdown file: the plan text, then the steps, each one starting at a hidden `<!--[ step N ]-->` marker (give a new step an unused number). The agent sees your changes with the next prompt.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 
@@ -65,8 +65,8 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 ```jsonc
 {
   "editor": "code -g {file}:{line}",
-  // "auto": on when the session has a binder, "always", or "manual" (binder_enable).
-  "enable": "auto",
+  // "always": the binder tools are on in every session; "auto": on when the session has a binder; "manual": on with binder_enable.
+  "enable": "always",
   // After a run, remind the agent of steps in progress and open findings.
   "openItemsNudge": true,
   // Where binders are stored: <storageDir>/<root-session-id>/.

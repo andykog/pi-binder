@@ -8,7 +8,7 @@ Everything the agent sees of pi-binder:
 
 ## Turning the tools on
 
-Only `binder_enable` is active by default. It adds the other binder tools to the active set; they appear on the next model request. The `enable` config can also turn them on by themselves (see the README).
+Pi registers only `binder_enable` as active. The `enable` config decides when the others come on (see the README): `"always"` (the default) turns them on at session start, `"auto"` only when the session has a binder, and `"manual"` leaves it to `binder_enable`, which adds them to the active set; they appear on the next model request. Turning them on also takes `binder_enable` out of the active set: it has nothing left to do.
 
 ### `binder_enable`
 

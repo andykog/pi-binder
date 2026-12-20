@@ -19,13 +19,15 @@ export const BINDER_TOOL_NAMES = [
   "binder_get",
 ] as const;
 
-/** Adds the binder tools to the active set. Returns true when they were all on already. */
+/**
+ * Adds the binder tools to the active set and takes `binder_enable` out of it: it has nothing left to do, and its text would cost
+ * prompt space. Returns true when the tools were all on already.
+ */
 export function enableBinderTools(pi: ToolEnv["pi"]): boolean {
   const active = pi.getActiveTools();
   const missing = BINDER_TOOL_NAMES.filter((name) => !active.includes(name));
-  if (missing.length === 0) return true;
-  pi.setActiveTools([...active, ...missing]);
-  return false;
+  if (missing.length > 0 || active.includes("binder_enable")) pi.setActiveTools([...active.filter((name) => name !== "binder_enable"), ...missing]);
+  return missing.length === 0;
 }
 
 /** The state of the binder and the next step, as `binder_enable` tells it. */

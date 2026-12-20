@@ -72,7 +72,9 @@ describe("binder_enable", () => {
       "Binder tools enabled. No binder yet; it starts with the first write. If you have a plan, record it with binder_write_plan.",
     );
     expect(BINDER_TOOL_NAMES.every((n) => rig.active.includes(n))).toBe(true);
-    expect(rig.active.slice(0, 3)).toEqual(["read", "bash", "binder_enable"]);
+    // binder_enable has done its job: it leaves the active set
+    expect(rig.active.slice(0, 2)).toEqual(["read", "bash"]);
+    expect(rig.active).not.toContain("binder_enable");
 
     // already enabled
     expect(text(await rig.call("binder_enable"))).toBe(
