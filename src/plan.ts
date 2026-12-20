@@ -26,7 +26,7 @@ export class PlanChangedError extends BinderError {
 // The last plan revision each session has seen
 
 /**
- * In memory, per session id. A session starts at the current revision (`markCurrent`), and moves on write_plan, edit_plan, copy_plan,
+ * In memory, per session id. A session starts at the current revision (`markCurrent`), and moves on write_plan (also a copy), edit_plan,
  * read_plan, status, the status and plan-edited messages, and the rejection (`markCurrent`).
  * A session that was never started is not checked.
  */
@@ -120,6 +120,8 @@ export interface SetPlanInput {
   steps?: { n: number; title: string; description?: string | undefined }[] | undefined;
   markdown?: string | undefined;
   author?: Author | undefined;
+  /** The source of a copy (`binder_write_plan` with `copy_from_session_id`): the revision is written even when nothing changed, so the link is kept. */
+  copiedFrom?: { root_session: string; id: string } | undefined;
 }
 
 export interface SetPlanData {
@@ -174,7 +176,7 @@ export function setPlan(ctx: PlanContext, input: SetPlanInput): PlanResult<SetPl
     throw new BinderError(previous ? "the plan can't be empty: keep plan text or at least one step" : "the first plan needs plan text or at least one step");
   }
 
-  if (previous && previous.markdown === markdown && sameSteps(previous.steps, steps)) {
+  if (previous && !input.copiedFrom && previous.markdown === markdown && sameSteps(previous.steps, steps)) {
     ctx.seen.set(ctx.sessionId, previous.revision);
     return { text: "Plan saved.", data: { reset: [], cleared: [] } };
   }
@@ -183,7 +185,14 @@ export function setPlan(ctx: PlanContext, input: SetPlanInput): PlanResult<SetPl
   const reset = steps.filter((s) => before.has(s.n) && normalizeTitle(before.get(s.n)!.title) !== normalizeTitle(s.title)).map((s) => s.n);
   const cleared = steps.filter((s) => s.description === undefined && before.get(s.n)?.description !== undefined).map((s) => s.n);
 
-  ctx.binder.append({ type: "plan", markdown, steps, reset, ...(input.author ? { author: input.author } : {}) });
+  ctx.binder.append({
+    type: "plan",
+    markdown,
+    steps,
+    reset,
+    ...(input.copiedFrom ? { copied_from: input.copiedFrom } : {}),
+    ...(input.author ? { author: input.author } : {}),
+  });
   ctx.seen.set(ctx.sessionId, currentRevision(ctx.binder.events()));
 
   let text = "Plan saved.";
@@ -404,7 +413,7 @@ export function readPlan(ctx: PlanContext, input: { offset?: number | undefined;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// binder_copy_plan
+// binder_write_plan with copy_from_session_id
 
 export interface CopyPlanLookup {
   storageDir: string;
@@ -416,7 +425,9 @@ export interface CopyPlanData {
   steps: { n: number; title: string; status: StepState }[];
 }
 
-const COPY_ACTIONS: Record<Exclude<StepState, "pending">, UpdateAction> = {
+/** The update that gives a step a status. */
+const STATUS_ACTIONS: Record<StepState, UpdateAction> = {
+  pending: "reopen",
   done: "resolve",
   in_progress: "start",
   blocked: "block",
@@ -457,31 +468,22 @@ export function copyPlan(ctx: PlanContext, input: { session_id: string }, lookup
   const revision = source.revisions.at(-1);
   if (!revision) throw new BinderError(`binder ${rootId} has no plan to copy`);
 
-  const current = deriveCached(ctx.binder.events()).revisions.at(-1);
-  const mine = new Set((current?.steps ?? []).map((s) => s.n));
-  const reset = revision.steps.filter((s) => mine.has(s.n)).map((s) => s.n);
+  // Written like any plan write: a step that keeps its number and title continues, one whose title changed is reset.
+  setPlan(ctx, { markdown: revision.markdown, steps: revision.steps.map((s) => ({ ...s })), copiedFrom: { root_session: rootId, id: revision.event.id } });
 
+  // Then every step whose status here differs from the source gets the source status.
+  const here = new Map(deriveCached(ctx.binder.events()).currentSteps.map((run) => [run.n, run.status]));
   const steps = source.currentSteps.map((run) => ({ n: run.n, title: run.title, status: run.status, note: run.statusUpdate?.event.note, commit: run.statusUpdate?.event.commit }));
-  ctx.binder.appendMany([
-    {
-      type: "plan",
-      markdown: revision.markdown,
-      steps: revision.steps.map((s) => ({ ...s })),
-      reset,
-      copied_from: { root_session: rootId, id: revision.event.id },
-    },
-    { type: "meta", key: "copied_from", value: rootId },
-    ...steps
-      .filter((s): s is typeof s & { status: Exclude<StepState, "pending"> } => s.status !== "pending")
-      .map((s) => ({
-        type: "update",
-        step: s.n,
-        action: COPY_ACTIONS[s.status],
-        note: s.note ? `Copied from ${rootId}: ${s.note}` : `Copied from ${rootId}`,
-        ...(s.commit ? { commit: s.commit } : {}),
-      })),
-  ]);
-  ctx.seen.markCurrent(ctx.sessionId, ctx.binder.events());
+  const updates = steps
+    .filter((s) => here.get(s.n) !== s.status)
+    .map((s) => ({
+      type: "update",
+      step: s.n,
+      action: STATUS_ACTIONS[s.status],
+      note: s.note ? `Copied from ${rootId}: ${s.note}` : `Copied from ${rootId}`,
+      ...(s.commit ? { commit: s.commit } : {}),
+    }));
+  if (updates.length > 0) ctx.binder.appendMany(updates);
 
   const text = steps.length === 0 ? "Plan copied. It has no steps." : steps.map((s) => `${s.n} ${s.title} · ${statusLabel(s.status)}`).join("\n");
   return { text, data: { steps: steps.map(({ n, title, status }) => ({ n, title, status })) } };

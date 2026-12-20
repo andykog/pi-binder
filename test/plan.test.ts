@@ -351,7 +351,7 @@ describe("copy plan", () => {
     const sourcePlan = readEvents(sourceFile()).find((e) => e.type === "plan")!;
     expect(plan).toMatchObject({ markdown: "# Source plan", reset: [], copied_from: { root_session: "source-root-1", id: sourcePlan.id } });
     expect(plan.steps).toEqual(sourcePlan.steps);
-    expect(events.filter((e) => e.type === "meta" && e.key === "copied_from")).toMatchObject([{ value: "source-root-1" }]);
+    expect(events.some((e) => e.type === "meta" && e.key === "copied_from")).toBe(false);
     const updates = events.filter((e) => e.type === "update");
     expect(updates.map((u) => [u.step, u.action, u.note])).toEqual([
       [1, "resolve", "Copied from source-root-1: ok"],
@@ -373,18 +373,31 @@ describe("copy plan", () => {
     expect(copyPlan(target(), { session_id: "source-c" }, lookup()).data.steps).toHaveLength(5);
   });
 
-  it("resets every step number the current plan also has, whatever the title", () => {
+  it("into a binder with a plan: like a plan write (same title continues, changed title resets), then the source statuses", () => {
     const ctx = target();
-    setPlan(ctx, { steps: [{ n: 1, title: "store and TOOLS" }, { n: 2, title: "Something else" }, { n: 9, title: "Mine" }] });
+    setPlan(ctx, { steps: [{ n: 1, title: "store and TOOLS" }, { n: 2, title: "Something else" }, { n: 3, title: "Context" }, { n: 9, title: "Mine" }] });
     updateStep(ctx, { step: 1, action: "resolve" });
+    updateStep(ctx, { step: 3, action: "resolve" });
     updateStep(ctx, { step: 9, action: "resolve" });
     copyPlan(ctx, { session_id: "source-root-1" }, lookup());
     const d = state(ctx);
-    expect(d.revisions[1]!.reset).toEqual([1, 2]);
+    expect(d.revisions[1]!.reset).toEqual([2]);
     expect(d.revisions[1]!.copiedFrom!.root_session).toBe("source-root-1");
     expect(d.currentSteps.map((s) => s.n)).toEqual([1, 2, 3, 4, 5]);
-    expect(d.earlierSteps.map((s) => [s.n, s.endReason])).toEqual([[1, "reset"], [2, "reset"], [9, "removed"]]);
+    expect(d.earlierSteps.map((s) => [s.n, s.endReason])).toEqual([[2, "reset"], [9, "removed"]]);
+    // 1 was done here and in the source: no update. 3 was done here but is pending in the source: reopened.
     expect(statusOf(ctx)).toEqual({ 1: "done", 2: "in_progress", 3: "pending", 4: "blocked", 5: "cancelled" });
+    const copied = ctx.binder.events().filter((e) => e.type === "update" && String(e.note).startsWith("Copied"));
+    expect(copied.map((u) => [u.step, u.action])).toEqual([[2, "start"], [3, "reopen"], [4, "block"], [5, "cancel"]]);
+  });
+
+  it("copying the same plan again writes a revision with the link, and no updates", () => {
+    const ctx = target();
+    copyPlan(ctx, { session_id: "source-root-1" }, lookup());
+    const before = ctx.binder.events().filter((e) => e.type === "update").length;
+    copyPlan(ctx, { session_id: "source-root-1" }, lookup());
+    expect(state(ctx).revisions.map((r) => r.copiedFrom?.root_session)).toEqual(["source-root-1", "source-root-1"]);
+    expect(ctx.binder.events().filter((e) => e.type === "update")).toHaveLength(before);
   });
 
   it("errors: unknown, ambiguous, no binder, no plan, own binder", () => {

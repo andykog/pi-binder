@@ -22,14 +22,16 @@ export function checkTitle(title: string | undefined, field = "title", hint = " 
   return title.trim();
 }
 
-export function checkAuthor(author: Author | undefined): Author | undefined {
+/** An author given as `kind:name` (`human:alice`, `agent:reviewer`, `bot:ci`), or `human` for the user. */
+export function checkAuthor(author: string | undefined): Author | undefined {
   if (author === undefined) return undefined;
-  const a = author as { kind?: unknown; name?: unknown };
-  if (a.kind !== "human" && a.kind !== "agent" && a.kind !== "bot") throw new BinderError('author.kind must be "human", "agent" or "bot"');
-  if (a.name !== undefined && typeof a.name !== "string") throw new BinderError("author.name must be text");
-  const name = typeof a.name === "string" ? a.name.trim() : "";
-  if (a.kind !== "human" && name === "") throw new BinderError(`author.name is needed for kind "${a.kind}": only a human without name (the user) can leave it out`);
-  return name === "" ? { kind: a.kind } : { kind: a.kind, name };
+  if (typeof author !== "string") throw new BinderError('author must be text: "kind:name", e.g. "agent:reviewer"');
+  const at = author.indexOf(":");
+  const kind = (at === -1 ? author : author.slice(0, at)).trim();
+  const name = at === -1 ? "" : author.slice(at + 1).trim();
+  if (kind !== "human" && kind !== "agent" && kind !== "bot") throw new BinderError(`author "${author}": the kind before ":" must be human, agent or bot`);
+  if (kind !== "human" && name === "") throw new BinderError(`author "${author}" needs a name, e.g. "${kind}:reviewer": only the user ("human") goes without one`);
+  return name === "" ? { kind } : { kind, name };
 }
 
 /** The note an action needs, or none. `needing` lists the actions that must have one. */
@@ -81,14 +83,14 @@ const WRONG_KIND: Record<IdKind, string> = {
   verification: "a verification: use binder_cancel",
   record: "a record: use binder_cancel",
   update: "an update, and updates can't be changed: change the item it is about",
-  meta: "a meta event: use binder_set_meta",
+  meta: "a meta event, which the extension writes",
 };
 
 const KIND_NAME: Record<IdKind, string> = {
   plan: "a plan revision",
   finding: "a finding",
   verification: "a verification",
-  record: "a record (requirement, decision, note, report or deviation)",
+  record: "a record (requirement, decision, note, report, deviation or pr)",
   update: "an update",
   meta: "a meta event",
 };
@@ -110,9 +112,11 @@ export function requireItem(d: Derived, id: string, expected: "finding" | "verif
   return item;
 }
 
-/** One line for an item or event: its title, else the first line of its body. */
+/** One line for an item or event: its title, else the first line of its body, else its url (a `pr` record needs only that). */
 export function titleOf(event: Readonly<Record<string, unknown>>): string {
   const title = typeof event.title === "string" ? event.title.trim() : "";
   if (title !== "") return title;
-  return typeof event.body === "string" ? (firstLine(event.body) ?? "") : "";
+  const body = typeof event.body === "string" ? (firstLine(event.body) ?? "") : "";
+  if (body !== "") return body;
+  return typeof event.url === "string" ? event.url.trim() : "";
 }

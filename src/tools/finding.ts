@@ -4,20 +4,20 @@ import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorSchema, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem } from "./validate.ts";
 
 const FINDING_ACTIONS = ["block", "reply", "resolve", "cancel", "reopen"] as const;
 
 const findingItem = Type.Object({
-  title: Type.Optional(Type.String({ description: "Default: first line of body; title or body required" })),
+  title: Type.Optional(Type.String({ description: "Default: body's first line" })),
   body: Type.Optional(Type.String()),
-  severity: Type.Optional(Type.String({ description: "As the reviewer gave it (P1, nit, ...)" })),
+  severity: Type.Optional(Type.String({ description: "As given: P1, nit, ..." })),
   file: Type.Optional(Type.String()),
   line: Type.Optional(Type.Integer()),
   step: Type.Optional(Type.Integer()),
-  author: Type.Optional(authorSchema("Overrides the batch author; required with source")),
-  source: Type.Optional(Type.String({ description: 'Outside feedback: "github", "slack", ...' })),
+  author: authorField("Required with source"),
+  source: Type.Optional(Type.String({ description: 'Outside feedback: "github", ...' })),
   external_id: Type.Optional(Type.String({ description: "Dedupe key, with source" })),
   url: Type.Optional(Type.String()),
   thread: Type.Optional(Type.String({ description: "Groups a conversation" })),
@@ -29,12 +29,10 @@ export const findingTools = (env: ToolEnv) => [
     name: "binder_add_findings",
     label: "Binder: add findings",
     description: "Record review findings and outside feedback (PR comments, ...), in a batch.",
-    promptGuidelines: [
-      "Record review findings with binder_add_findings as soon as they exist, with the reviewer as `author`. For outside feedback set `source`, `external_id` and the commenter as `author`.",
-    ],
+    promptGuidelines: ["Record review findings with binder_add_findings as soon as they exist."],
     parameters: Type.Object({
       findings: Type.Array(findingItem),
-      author: Type.Optional(authorSchema("The reviewer")),
+      author: authorField("The reviewer"),
     }),
     outputSchema: Type.Object({
       ids: Type.Array(Type.String(), { description: "One id per item, in input order" }),
@@ -69,7 +67,7 @@ export const findingTools = (env: ToolEnv) => [
           const source = isBlank(item.source) ? undefined : item.source!.trim();
           if (source !== undefined && (author === undefined || isBlank(author.name))) {
             throw new BinderError(
-              `a finding with source "${source}" is feedback from outside: set author to the one who wrote it, with a name (for example {kind: "human", name: "alice"})`,
+              `a finding with source "${source}" is feedback from outside: set author to the one who wrote it, with a name (for example "human:alice")`,
             );
           }
           if (item.line !== undefined && (!Number.isInteger(item.line) || item.line < 1)) throw new BinderError("line must be a whole number, 1 or more");
@@ -138,10 +136,8 @@ export const findingTools = (env: ToolEnv) => [
   binderTool(env, {
     name: "binder_update_finding",
     label: "Binder: update finding",
-    description: "Change a finding: block, reply (adds to its thread), resolve (fixed), cancel (won't fix, invalid, duplicate) or reopen.",
-    promptGuidelines: [
-      "Close every finding, PR comments too, with binder_update_finding: `resolve` when fixed, else `cancel` with a `note` saying why.",
-    ],
+    description: "Change a finding. reply: adds to its thread; resolve: fixed; cancel: won't fix, invalid or duplicate.",
+    promptGuidelines: ["Close every finding with binder_update_finding: resolve, or cancel with a note saying why."],
     parameters: Type.Object({
       id: Type.String({ description: "fnd_…" }),
       action: stringEnum(FINDING_ACTIONS),

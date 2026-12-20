@@ -8,7 +8,7 @@ Everything the agent sees of pi-binder:
 
 ## Turning the tools on
 
-Only `binder_enable` is active by default. It adds the other fourteen tools to the active set; they appear on the next model request. The `enable` config can also turn them on by themselves (see the README).
+Pi registers only `binder_enable` as active. The `enable` config decides when the others come on (see the README): `"always"` (the default) turns them on at session start, `"auto"` only when the session has a binder, and `"manual"` leaves it to `binder_enable`, which adds them to the active set; they appear on the next model request. Turning them on also takes `binder_enable` out of the active set: it has nothing left to do.
 
 ### `binder_enable`
 
@@ -30,7 +30,7 @@ Binder tools enabled. Plan revision 2, steps 1/3 done, 2 findings open. Read bin
 
 - **The binder** is the root session's: a child session (subagent) writes to its parent's binder. It is created by the first write. A session without a session file (`--no-session`) gets an error from every tool.
 - **Write results** hold only what the agent can't know: new ids (one per item, in input order), what to do next, or `Saved.`
-- **`author`** (optional on the adds and `binder_update_finding`, where the agent records someone else's input): `{ kind: "human" | "agent" | "bot", name? }`. Default: the writing agent. A human without a name is the user (`User`); everyone else needs a name.
+- **`author`** (optional on the adds and `binder_update_finding`, where the agent records someone else's input): a string `kind:name` with kind `human`, `agent` or `bot`, e.g. `agent:reviewer`, `human:alice`. Default: the writing agent. `human` alone is the user (`User`); everyone else needs a name. It is stored as `{ kind, name }`.
 - **`artifacts`** (on adds and `binder_update_finding`): `[{ path, caption? }]`. The file is **moved** into the binder (copied with `"artifacts": "copy"` in the config). A file tracked by git is rejected in move mode. Each move adds a line to the result:
   ```
   ai-evidence/tui.png moved to ~/.pi/binder/<root>/artifacts/3f2a91c04b1e-tui.png (binder record: read it, keep it unchanged)
@@ -43,7 +43,7 @@ Binder tools enabled. Plan revision 2, steps 1/3 done, 2 findings open. Read bin
   step 7 is not in the plan (steps: 1–2)
   a note is needed to block a step: say what it waits for
   rec_01MA… is a record: use binder_cancel
-  author.name is needed for kind "agent": only a human without name (the user) can leave it out
+  author "agent" needs a name, e.g. "agent:reviewer": only the user ("human") goes without one
   event of 1200 KB is over the 1 MB limit for one event: attach the long text as an artifact (artifacts: [{path, caption}]) and keep the body short.
   ```
 
@@ -108,9 +108,10 @@ What it covers, when it is done
 ## Step 2: Implement B
 ```
 Keep existing step numbers; give new steps unused ones. Statuses are not in the document.
+To continue another session's work, pass copy_from_session_id instead of markdown: it copies that binder's plan and step statuses.
 ~~~~
 
-Input: `{ markdown: string }`.
+Input: `{ markdown?: string; copy_from_session_id?: string }`, exactly one of them (else `pass exactly one of markdown (the plan document) and copy_from_session_id (to copy another session's plan)`). `copy_from_session_id` is any session of the other binder: a full id or a unique prefix.
 
 ```
 Plan saved.
@@ -127,6 +128,15 @@ Not saved: line 3: this code fence is never closed, so the step markers below it
 ```
 
 `structuredContent`: `{ reset: number[], cleared: number[], renumbered: [{ from, to, title }] }` (`cleared`: steps that lost their description).
+
+A copy is stored like a plan write, so a step that keeps its number and title continues and one whose title changed is reset. Then each step gets the source binder's status. The result lists the copied steps with their statuses:
+
+```
+1 Step 1: Store and tools · done
+2 Step 2: Copy plan · pending
+```
+
+`Plan copied. It has no steps.` for a plan without steps. `structuredContent`: `{ steps: [{ n, title, status }] }`.
 
 ### `binder_edit_plan`
 
@@ -185,21 +195,6 @@ Done when tests pass.
 
 `structuredContent`: `{ document, revision, range: { start, end }, total_lines, steps: [{ n, title, status, start, end }] }` (`document`: the lines of this page).
 
-### `binder_copy_plan`
-
-> Copy the current plan of another session's binder into this one, to continue its work.
-
-Returns the copied steps with their statuses.
-
-Input: `{ session_id: string }` (any session of the source binder: a full id or a unique prefix).
-
-```
-1 Step 1: Store and tools · done
-2 Step 2: Copy plan · pending
-```
-
-`Plan copied. It has no steps.` for a plan without steps. `structuredContent`: `{ steps: [{ n, title, status }] }`.
-
 ### `binder_update_step`
 
 > Change a step's status: start, resolve (done), block, cancel or reopen (to pending).
@@ -216,7 +211,7 @@ Input: `{ step: number; action: "start" | "resolve" | "block" | "cancel" | "reop
 > Record review findings and outside feedback (PR comments, ...), in a batch.
 
 Guidelines:
-- Record review findings with binder_add_findings as soon as they exist, with the reviewer as `author`. For outside feedback set `source`, `external_id` and the commenter as `author`.
+- Record review findings with binder_add_findings as soon as they exist.
 
 Input: `{ findings: Finding[]; author? }`, where a finding has `title?`, `body?` (at least one), `severity?` (any convention, kept as given), `file?`, `line?`, `step?`, `author?`, `source?`, `external_id?`, `url?`, `thread?`, `artifacts?`.
 
@@ -225,20 +220,20 @@ fnd_01MA7J7SNY4J3B8QGKK70MZ9HX
 fnd_01MA7J7SP0B5H14WE3CBWDFH0T already recorded
 ```
 
-A finding with `source` needs an author with a name: `a finding with source "github" is feedback from outside: set author to the one who wrote it, with a name (for example {kind: "human", name: "alice"})`. `structuredContent`: `{ ids, recorded, edited, artifacts }`.
+A finding with `source` needs an author with a name: `a finding with source "github" is feedback from outside: set author to the one who wrote it, with a name (for example "human:alice")`. `structuredContent`: `{ ids, recorded, edited, artifacts }`.
 
 ### `binder_update_finding`
 
-> Change a finding: block, reply (adds to its thread), resolve (fixed), cancel (won't fix, invalid, duplicate) or reopen.
+> Change a finding. reply: adds to its thread; resolve: fixed; cancel: won't fix, invalid or duplicate.
 
 Guidelines:
-- Close every finding, PR comments too, with binder_update_finding: `resolve` when fixed, else `cancel` with a `note` saying why.
+- Close every finding with binder_update_finding: resolve, or cancel with a note saying why.
 
 Input: `{ id; action: "block" | "reply" | "resolve" | "cancel" | "reopen"; note?; commit?; author?; artifacts? }`. Result: `Saved.`; `structuredContent`: `{ id, artifacts }`.
 
 ### `binder_add_verifications`
 
-> Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification. Use `step` and `artifacts` to attach evidence for a step.
+> Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification.
 
 A step shows its latest verification.
 
@@ -246,23 +241,15 @@ Input: `{ verifications: { title; result: "pass" | "fail" | "blocked"; body?; st
 
 ### `binder_add_records`
 
-> Record requirements, decisions, notes, reports and deviations, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why.
+> Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.
 
-Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "deviation"; title?; body?; step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
+Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "deviation" | "pr"; title?; body?; url? (pr only, and required there: an http(s) URL); step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. A `pr` needs no title or body. The binder's PR is its latest active `pr` record, on any platform; the number comes from `/pull/N`, `/merge_requests/N` or `/pull-requests/N`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
 
 ### `binder_cancel`
 
 > Cancel a verification whose result was wrong, or a record that no longer holds.
 
 Input: `{ id: string; note: string }` (a `ver_…` or `rec_…` id). Result: `Saved.`; `structuredContent`: `{ id }`. Other ids get an error that names the right tool.
-
-### `binder_set_meta`
-
-> Set the binder's `pr` (URL), `title` (one line) or a `related` binder (any of its session ids). The latest value wins.
-
-`related` is stored as the root session id it resolves to.
-
-Input: `{ key: "pr" | "title" | "related"; value }`. Result: `Saved.`, or `Saved. Related binder: <root id>`.
 
 ## Read tools
 
@@ -291,7 +278,9 @@ It stays bounded: over 30 steps only the open ones are listed, then up to 20 fin
 
 ### `binder_get`
 
-> Read one binder item in full: text, state, updates, artifacts.
+> Read one binder item in full: text, state, updates, artifacts. With id "report": the whole binder as one Markdown report, without the plan text. Not capped: it can be 20–50 KB.
+
+Input: `{ id: string }`: an item id, or `report`. An item:
 
 ```
 fnd_01MA7J7SNY4J3B8QGKK70MZ9HX finding · open
@@ -305,11 +294,7 @@ Updates:
 - 2026-12-19 16:30 reply · main: Looking at it
 ```
 
-### `binder_get_report`
-
-> The full binder report as Markdown, without the plan text. Not capped: it can be 20–50 KB.
-
-The text starts with `# Binder report: <title>`, then `## Steps (plan revision N)`, `## Deviations from the plan`, `## Findings`, `## Verifications`, the records, `## Artifacts` and `## Links`.
+The report starts with `# Binder report: <title>`, then `## Steps (plan revision N)`, `## Deviations from the plan`, `## Findings`, `## Verifications`, the records, `## Artifacts` and `## Links`.
 
 ## Messages without a call
 

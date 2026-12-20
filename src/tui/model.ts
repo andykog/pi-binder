@@ -1,13 +1,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { derive, deriveCached, latestMeta } from "../derive.ts";
+import { currentPr, derive, deriveCached, latestMeta } from "../derive.ts";
 import { buildSessionIndex } from "../session-read.ts";
 import type { SessionIndex } from "../session-read.ts";
 import type { Derived, FindingView, StepRun } from "../derive.ts";
 import { TRASH_DIR, binderDir, parseEvents, readEvents, readManifest } from "../store.ts";
 import type { BinderEvent, Manifest } from "../store.ts";
 import { planTitle } from "../tools/format.ts";
-import { prNumber } from "../tools/meta.ts";
 
 /** The facts of a binder that the list shows and searches. */
 export interface BinderFacts {
@@ -27,15 +26,13 @@ export function factsOf(d: Derived): BinderFacts {
     const value = latestMeta(d, key)?.value;
     return typeof value === "string" && value !== "" ? value : undefined;
   };
-  const pr = latestMeta(d, "pr");
-  const prUrl = typeof pr?.value === "string" ? pr.value : undefined;
-  const number = typeof pr?.number === "number" ? pr.number : prUrl !== undefined ? prNumber(prUrl) : undefined;
+  const pr = currentPr(d);
   const plan = d.revisions.at(-1);
   return {
     branch: text("branch"),
-    prNumber: number,
-    prUrl,
-    title: text("title") ?? (plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined),
+    prNumber: pr?.number,
+    prUrl: pr?.url,
+    title: plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined,
     openFindings: d.findings.filter(needsAction).length,
   };
 }
@@ -43,11 +40,10 @@ export function factsOf(d: Derived): BinderFacts {
 // ---------------------------------------------------------------------------------------------------------------------
 // The list
 
-/** The links a binder points to: the binder it was forked from, the ones whose plan it copied, related ones. */
+/** The links a binder points to: the binder it was forked from, the ones whose plan it copied. */
 export interface OutLinks {
   forkedFrom: string | undefined;
   copiedFrom: string[];
-  related: string[];
 }
 
 export interface BinderSummary extends BinderFacts {
@@ -83,8 +79,7 @@ function readEventsOnce(dir: string): BinderEvent[] {
 function summarize(rootId: string, dir: string, events: readonly BinderEvent[], manifest: Manifest | undefined): BinderSummary {
   const d = derive(events);
   const facts = factsOf(d);
-  const metaIds = (key: string): string[] => [...new Set((d.meta.get(key) ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string" && v !== ""))];
-  const links: OutLinks = { forkedFrom: manifest?.forked_from ?? undefined, copiedFrom: metaIds("copied_from"), related: metaIds("related") };
+  const links: OutLinks = { forkedFrom: manifest?.forked_from ?? undefined, copiedFrom: [...new Set(d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])))] };
   const sessions = new Set(events.map((e) => e.session));
   const repo = manifest?.repo_name ?? "";
   const haystack = [
@@ -137,20 +132,19 @@ export function listBinders(storageDir: string, currentRootId?: string): BinderS
 }
 
 export interface IncomingLink {
-  kind: "forked" | "copied" | "related";
+  kind: "forked" | "copied";
   /** The binder that has the link. */
   rootId: string;
   branch: string | undefined;
 }
 
-/** The links that other binders have to `rootId` (forks, plan copies, `related`), in the order of `list`. */
+/** The links that other binders have to `rootId` (forks, plan copies), in the order of `list`. */
 export function incomingLinks(list: readonly BinderSummary[], rootId: string): IncomingLink[] {
   const found: IncomingLink[] = [];
   for (const b of list) {
     if (b.rootId === rootId) continue;
     if (b.links.forkedFrom === rootId) found.push({ kind: "forked", rootId: b.rootId, branch: b.branch });
     if (b.links.copiedFrom.includes(rootId)) found.push({ kind: "copied", rootId: b.rootId, branch: b.branch });
-    if (b.links.related.includes(rootId)) found.push({ kind: "related", rootId: b.rootId, branch: b.branch });
   }
   return found;
 }

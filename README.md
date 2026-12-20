@@ -23,7 +23,7 @@ pi install npm:pi-binder
 | **Step** | One numbered task of the plan, with an optional description. A step whose title changes goes back to pending. | pending, in progress, done, blocked, cancelled |
 | **Finding** | Something to fix or answer: a review finding, or outside feedback such as a PR comment. Can point to a file, line and step, and holds a reply thread. | open, blocked, resolved, cancelled |
 | **Verification** | A check that was run (tests, lint, a manual check) and its result. Linked to a step, it is that step's evidence; a later run is a new verification. | pass, fail, blocked, cancelled |
-| **Record** | Context that is not a task: a *requirement*, *decision*, *note*, *report*, or *deviation* (work done differently from the plan, or work no step covers). | active, cancelled, replaced |
+| **Record** | Context that is not a task: a *requirement*, *decision*, *note*, *report*, *deviation* (work done differently from the plan, or work no step covers), or *pr* (the pull or merge request the agent opened). | active, cancelled, replaced |
 | **Artifact** | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
 
 Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and the deviations from the plan.
@@ -42,7 +42,7 @@ Every item has an author: the agent, a subagent, or you. The Timeline shows all 
 
 ## Use
 
-- Ask the agent to plan or record its work in the binder. It turns the tools on with `binder_enable` (the only tool active by default, so an unused binder costs no prompt text).
+- Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
 - `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`. In its revision history (`d`), `r` resets the plan to an earlier revision. Press `e` to edit the plan and its steps yourself, as one Markdown file: the plan text, then the steps, each one starting at a hidden `<!--[ step N ]-->` marker (give a new step an unused number). The agent sees your changes with the next prompt.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 
@@ -64,14 +64,15 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 
 ```jsonc
 {
+  // Opens files in this command instead of Pi's editor ($VISUAL, $EDITOR).
   "editor": "code -g {file}:{line}",
-  // "auto": on when the session has a binder, "always", or "manual" (binder_enable).
-  "enable": "auto",
-  // After a run, remind the agent of steps in progress and open findings.
+  // "always" (default), "auto": on when the session has a binder, or "manual" (binder_enable).
+  "enable": "always",
+  // (default) After a run, remind the agent of steps in progress and open findings.
   "openItemsNudge": true,
-  // Where binders are stored: <storageDir>/<root-session-id>/.
+  // Where binders are stored, as <storageDir>/<root-session-id>/: "~/.pi/binder" (default).
   "storageDir": "~/.pi/binder",
-  // Attached files are moved into the binder ("move") or copied ("copy").
+  // Attached files are moved into the binder ("move", default) or copied ("copy").
   "artifacts": "move"
 }
 ```

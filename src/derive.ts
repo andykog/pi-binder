@@ -1,3 +1,4 @@
+import { prNumber } from "./pr.ts";
 import type { Author, BinderEvent } from "./store.ts";
 
 /**
@@ -19,7 +20,7 @@ export type FindingState = "open" | "blocked" | "resolved" | "cancelled";
 export type VerificationState = "pass" | "fail" | "blocked" | "cancelled";
 export type RecordState = "active" | "cancelled" | "replaced";
 
-export const RECORD_TYPES = ["requirement", "decision", "note", "report", "deviation"] as const;
+export const RECORD_TYPES = ["requirement", "decision", "note", "report", "deviation", "pr"] as const;
 export type RecordType = (typeof RECORD_TYPES)[number];
 
 const isRecordType = (type: string): type is RecordType => (RECORD_TYPES as readonly string[]).includes(type);
@@ -419,6 +420,13 @@ export function deriveCached(events: readonly BinderEvent[]): Derived {
 /** The latest meta event of a key (file order), e.g. `pr`, `title`, `branch`. */
 export function latestMeta(d: Derived, key: string): BinderEvent | undefined {
   return d.meta.get(key)?.at(-1);
+}
+
+/** The binder's PR: the latest active `pr` record, else the latest `pr` meta event (written by older versions). */
+export function currentPr(d: Derived): { url: string; number: number | undefined } | undefined {
+  const record = d.records.findLast((r) => r.type === "pr" && r.state === "active");
+  const url = str(record ? record.event.url : latestMeta(d, "pr")?.value);
+  return url ? { url, number: prNumber(url) } : undefined;
 }
 
 /**

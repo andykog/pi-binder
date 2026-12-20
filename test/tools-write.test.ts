@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { derive } from "../src/derive.ts";
+import { currentPr } from "../src/derive.ts";
 import { BinderError, readEvents } from "../src/store.ts";
 import { writeSession } from "./helpers.ts";
 import { fakeGit } from "./store-helpers.ts";
@@ -31,7 +31,7 @@ describe("plan tools", () => {
 
   it("binder_write_plan errors name what to do; the same plan writes nothing", async () => {
     rig = makeRig();
-    await expect(rig.call("binder_write_plan", {})).rejects.toThrow("markdown must be text: the full plan document");
+    await expect(rig.call("binder_write_plan", {})).rejects.toThrow(/exactly one of markdown/);
     await expect(rig.call("binder_write_plan", { markdown: " \n" })).rejects.toThrow(/first plan needs/);
     await expect(rig.call("binder_write_plan", { markdown: "# P\n\n<!--[ step 1 ]-->\n" })).rejects.toThrow(
       "Not saved: line 3: the step has no title; write it on the line after the marker",
@@ -44,19 +44,25 @@ describe("plan tools", () => {
 
   it("an author goes on the event; a bot or agent without a name is rejected", async () => {
     rig = makeRig();
-    await rig.call("binder_add_records", { records: [{ type: "decision", title: "D" }], author: { kind: "human" } });
+    await rig.call("binder_add_records", { records: [{ type: "decision", title: "D" }], author: "human" });
     expect(rig.events().find((e) => e.type === "decision")!.author).toEqual({ kind: "human", name: "User" });
-    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: { kind: "agent" } })).rejects.toThrow(/author.name is needed/);
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: "agent" })).rejects.toThrow('author "agent" needs a name, e.g. "agent:reviewer"');
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: "bot: " })).rejects.toThrow(/needs a name/);
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: "alice" })).rejects.toThrow(/must be human, agent or bot/);
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: { kind: "agent", name: "x" } })).rejects.toThrow(/author must be text/);
+    // a name may hold a colon; spaces around the parts are dropped
+    await rig.call("binder_add_records", { records: [{ type: "note", title: "C" }], author: " bot : ci:nightly " });
+    expect(rig.events().find((e) => e.title === "C")!.author).toEqual({ kind: "bot", name: "ci:nightly" });
   });
 
-  it("binder_copy_plan copies the steps with their statuses", async () => {
+  it("binder_write_plan with copy_from_session_id copies the steps with their statuses", async () => {
     rig = makeRig();
     await rig.call("binder_write_plan", { markdown: planDoc("# Source", steps("Store", "Tools")) });
     await rig.call("binder_update_step", { step: 1, action: "resolve" });
     // a second, separate root session
     const other = writeSession(join(rig.tmp, "sessions", "--proj--"), "other-root-1", { cwd: rig.work });
     const host = rig.host({ sessionId: "other-root-1", sessionFile: other.file });
-    const result = await rig.call("binder_copy_plan", { session_id: "root-session" }, host);
+    const result = await rig.call("binder_write_plan", { copy_from_session_id: "root-session" }, host);
     expect(text(result)).toBe("1 Store · done\n2 Tools · pending");
     expect(result.structuredContent).toEqual({
       steps: [
@@ -64,8 +70,11 @@ describe("plan tools", () => {
         { n: 2, title: "Tools", status: "pending" },
       ],
     });
-    await expect(rig.call("binder_copy_plan", { session_id: "nope" }, host)).rejects.toThrow(/unknown session/);
-    await expect(rig.call("binder_copy_plan", { session_id: "root-session" })).rejects.toThrow(/own binder/);
+    await expect(rig.call("binder_write_plan", { copy_from_session_id: "nope" }, host)).rejects.toThrow(/unknown session/);
+    await expect(rig.call("binder_write_plan", { copy_from_session_id: "root-session" })).rejects.toThrow(/own binder/);
+    // exactly one of markdown and copy_from_session_id
+    await expect(rig.call("binder_write_plan", { copy_from_session_id: "  " }, host)).rejects.toThrow(/exactly one of markdown/);
+    await expect(rig.call("binder_write_plan", { markdown: "# x", copy_from_session_id: "root-session" }, host)).rejects.toThrow(/exactly one of markdown/);
   });
 });
 
@@ -122,7 +131,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 
   it("an already recorded finding is returned before its step is checked", async () => {
     rig = makeRig();
-    const bob = { kind: "human", name: "bob" };
+    const bob = "human:bob";
     const comment = { title: "c", source: "github", external_id: "1", step: 2 };
     await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     const id = text(await rig.call("binder_add_findings", { author: bob, findings: [comment] }));
@@ -135,7 +144,7 @@ describe("binder_add_findings and binder_update_finding", () => {
   it("returns ids in input order, derives the title from the body, keeps severity as given", async () => {
     rig = makeRig();
     const result = await rig.call("binder_add_findings", {
-      author: { kind: "agent", name: "reviewer" },
+      author: "agent:reviewer",
       findings: [
         { title: "Race in manifest create", severity: "P1", file: "src/store.ts", line: 42 },
         { body: "Why not a lock file?\nIt would be simpler.", severity: "needs-thought" },
@@ -172,21 +181,21 @@ describe("binder_add_findings and binder_update_finding", () => {
     const message = /feedback from outside: set author/;
     await expect(rig.call("binder_add_findings", { findings: [{ title: "c", source: "github", external_id: "1" }] })).rejects.toThrow(message);
     // a human without a name is the user, not a commenter
-    await expect(rig.call("binder_add_findings", { author: { kind: "human" }, findings: [{ title: "c", source: "github", external_id: "1" }] })).rejects.toThrow(message);
+    await expect(rig.call("binder_add_findings", { author: "human", findings: [{ title: "c", source: "github", external_id: "1" }] })).rejects.toThrow(message);
     expect(rig.events()).toHaveLength(0);
     // the item's author overrides the batch author
     await rig.call("binder_add_findings", {
-      author: { kind: "agent", name: "reviewer" },
-      findings: [{ title: "c", source: "github", external_id: "1", author: { kind: "human", name: "alice" }, url: "https://x/1", thread: "t1" }],
+      author: "agent:reviewer",
+      findings: [{ title: "c", source: "github", external_id: "1", author: "human:alice", url: "https://x/1", thread: "t1" }],
     });
     expect(rig.events().find((e) => e.type === "finding")).toMatchObject({ source: "github", external_id: "1", author: { kind: "human", name: "alice" }, url: "https://x/1", thread: "t1" });
     // the batch author is enough when it has a name
-    await rig.call("binder_add_findings", { author: { kind: "bot", name: "ci" }, findings: [{ title: "d", source: "ci", external_id: "9" }] });
+    await rig.call("binder_add_findings", { author: "bot:ci", findings: [{ title: "d", source: "ci", external_id: "9" }] });
   });
 
   it("a known source + external_id returns the id: same body, or a new version marked (edited)", async () => {
     rig = makeRig();
-    const alice = { kind: "human", name: "alice" };
+    const alice = "human:alice";
     const added = await rig.call("binder_add_findings", { author: alice, findings: [{ body: "Rename this", source: "github", external_id: "c1" }] });
     const id = text(added);
     const same = await rig.call("binder_add_findings", { author: alice, findings: [{ body: "Rename this", source: "github", external_id: "c1" }] });
@@ -213,7 +222,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 
   it("two items with the same source + external_id in one batch are one finding", async () => {
     rig = makeRig();
-    const alice = { kind: "human", name: "alice" };
+    const alice = "human:alice";
     const result = await rig.call("binder_add_findings", {
       author: alice,
       findings: [{ body: "a", source: "github", external_id: "c1" }, { body: "a", source: "github", external_id: "c1" }, { body: "b", source: "github", external_id: "c1" }],
@@ -226,7 +235,7 @@ describe("binder_add_findings and binder_update_finding", () => {
 
   it("step on a comment is validated against the plan", async () => {
     rig = makeRig();
-    const bob = { kind: "human", name: "bob" };
+    const bob = "human:bob";
     await expect(rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", source: "github", external_id: "1", step: 2 }] })).rejects.toThrow("no plan yet");
     await rig.call("binder_write_plan", { markdown: planDoc("", steps("A", "B")) });
     await rig.call("binder_add_findings", { author: bob, findings: [{ title: "c", source: "github", external_id: "1", step: 2 }] });
@@ -265,7 +274,7 @@ describe("verifications and records", () => {
     await rig.call("binder_write_plan", { markdown: planDoc("", steps("A")) });
     const result = await rig.call("binder_add_verifications", {
       verifications: [{ title: "npm test", result: "fail", body: "2 failed", step: 1, commit: "abc1234" }, { title: "lint", result: "pass" }],
-      author: { kind: "agent", name: "reviewer" },
+      author: "agent:reviewer",
     });
     const ids = text(result).split("\n");
     expect(ids).toHaveLength(2);
@@ -279,6 +288,24 @@ describe("verifications and records", () => {
     expect(rig.state().verifications[0]!.state).toBe("cancelled");
     const fnd = text(await rig.call("binder_add_findings", { findings: [{ title: "F" }] }));
     await expect(rig.call("binder_cancel", { id: fnd, note: "x" })).rejects.toThrow(`${fnd} is a finding: use binder_update_finding`);
+  });
+
+  it("binder_add_records type pr: needs an http(s) url; the latest active one is the binder's PR, any platform", async () => {
+    rig = makeRig();
+    await expect(rig.call("binder_add_records", { records: [{ type: "pr", title: "x" }] })).rejects.toThrow("a pr needs url");
+    await expect(rig.call("binder_add_records", { records: [{ type: "pr", url: "github.com/a/b/pull/1" }] })).rejects.toThrow("a pr needs url");
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "n", url: "https://x" }] })).rejects.toThrow("url is for type pr only");
+
+    const first = text(await rig.call("binder_add_records", { records: [{ type: "pr", url: " https://github.com/a/b/pull/12 " }] }));
+    expect(rig.events().find((e) => e.id === first)).toMatchObject({ type: "pr", url: "https://github.com/a/b/pull/12" });
+    expect(currentPr(rig.state())).toEqual({ url: "https://github.com/a/b/pull/12", number: 12 });
+    // without a title, the url is its title
+    expect(text(await rig.call("binder_get", { id: first }))).toContain("Title: https://github.com/a/b/pull/12");
+
+    const second = text(await rig.call("binder_add_records", { records: [{ type: "pr", title: "Fix", url: "https://gitlab.com/a/b/-/merge_requests/3" }] }));
+    expect(currentPr(rig.state())).toEqual({ url: "https://gitlab.com/a/b/-/merge_requests/3", number: 3 });
+    await rig.call("binder_cancel", { id: second, note: "wrong repo" });
+    expect(currentPr(rig.state())?.number).toBe(12);
   });
 
   it("binder_add_records: types, deviation step, replaces, cites, title or body", async () => {
@@ -357,38 +384,12 @@ describe("artifacts through the tools", () => {
     expect(rig.state().findings[0]!.updates[0]!.event.artifacts).toHaveLength(1);
     await expect(rig.call("binder_update_finding", { id, action: "reply", note: "x", artifacts: [{ path: join(rig.work, "missing.png") }] })).rejects.toThrow(/not found/);
 
-    const alice = { kind: "human", name: "alice" };
+    const alice = "human:alice";
     await rig.call("binder_add_findings", { author: alice, findings: [{ title: "c", source: "gh", external_id: "1" }] });
     const again = rig.file("again.png");
     const second = await rig.call("binder_add_findings", { author: alice, findings: [{ title: "c", source: "gh", external_id: "1", artifacts: [{ path: again }] }] });
     expect(text(second)).toMatch(/already recorded\n.*again\.png not stored/);
     expect(existsSync(again)).toBe(true);
-  });
-});
-
-describe("binder_set_meta", () => {
-  it("sets pr, title and related; related resolves to the root session id", async () => {
-    rig = makeRig();
-    expect(text(await rig.call("binder_set_meta", { key: "pr", value: "https://github.com/ak/pi-binder/pull/42" }))).toBe("Saved.");
-    expect(text(await rig.call("binder_set_meta", { key: "title", value: " My binder " }))).toBe("Saved.");
-    expect(rig.events().find((e) => e.key === "pr")).toMatchObject({ value: "https://github.com/ak/pi-binder/pull/42", number: 42 });
-    expect(rig.events().find((e) => e.key === "title")!.value).toBe("My binder");
-
-    // another binder with a child session: the child id resolves to its root
-    const other = writeSession(join(rig.tmp, "sessions", "--proj--"), "other-root-9", { cwd: rig.work });
-    writeSession(other.file.replace(/\.jsonl$/, "/run-1/run-0"), "other-child-9", { parentSession: other.file, fileName: "session.jsonl" });
-    const result = await rig.call("binder_set_meta", { key: "related", value: "other-child" });
-    expect(text(result)).toBe("Saved. Related binder: other-root-9");
-    expect(result.structuredContent).toEqual({ key: "related", value: "other-root-9" });
-    expect(rig.events().find((e) => e.key === "related")!.value).toBe("other-root-9");
-
-    await expect(rig.call("binder_set_meta", { key: "related", value: "root-session-1" })).rejects.toThrow(/own binder/);
-    await expect(rig.call("binder_set_meta", { key: "related", value: "zzz" })).rejects.toThrow(/unknown session/);
-    const longTitle = rig.call("binder_set_meta", { key: "title", value: "a\nb" });
-    await expect(longTitle).rejects.toThrow("title must be one line");
-    await expect(longTitle).rejects.not.toThrow(/body/);
-    await expect(rig.call("binder_set_meta", { key: "pr", value: " " })).rejects.toThrow(/pull request URL/);
-    expect(derive(rig.events()).meta.get("title")).toHaveLength(1);
   });
 });
 

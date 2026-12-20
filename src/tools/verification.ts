@@ -12,11 +12,11 @@ export const verificationTools = (env: ToolEnv) => [
     name: "binder_add_verifications",
     label: "Binder: add verifications",
     description:
-      "Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification. Use `step` and `artifacts` to attach evidence for a step.",
+      "Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification.",
     parameters: Type.Object({
       verifications: Type.Array(
         Type.Object({
-          title: Type.String({ description: 'One line: what was checked, e.g. "npm test"' }),
+          title: Type.String({ description: 'What was checked, e.g. "npm test"' }),
           result: stringEnum(["pass", "fail", "blocked"] as const),
           body: Type.Optional(Type.String({ description: "Commands and short output" })),
           step: Type.Optional(Type.Integer()),

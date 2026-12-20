@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { deriveCached, latestMeta } from "../derive.ts";
+import { currentPr, deriveCached, latestMeta } from "../derive.ts";
 import type { Derived } from "../derive.ts";
 import { currentDoc, readPlan, rangeText, statusLabel } from "../plan.ts";
 import { normalizeTitle } from "../plan-doc.ts";
@@ -35,7 +35,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   if (!current) lines.push("No plan.");
   else {
     const done = steps.filter((s) => s.status === "done").length;
-    lines.push(`Plan: ${clip(metaText(d, "title") ?? planTitle(current.markdown))} · revision ${current.revision} · ${steps.length === 0 ? "no steps" : `${done}/${steps.length} steps done`}`);
+    lines.push(`Plan: ${clip(planTitle(current.markdown))} · revision ${current.revision} · ${steps.length === 0 ? "no steps" : `${done}/${steps.length} steps done`}`);
     const open = (s: (typeof steps)[number]) => s.status === "pending" || s.status === "in_progress" || s.status === "blocked";
     const shown = steps.length <= MAX_STEP_LINES ? steps : steps.filter(open);
     if (steps.length > MAX_STEP_LINES) lines.push(`(${steps.length} steps; only the ${shown.length} open ones are listed)`);
@@ -75,7 +75,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   list("Decisions", active("decision").map((r) => itemLine(r.id, titleOf(r.event))), MAX_REQUIREMENTS);
 
   const branch = metaText(d, "branch");
-  const pr = metaText(d, "pr");
+  const pr = currentPr(d)?.url;
   if (branch || pr) lines.push([branch ? `Branch: ${branch}` : undefined, pr ? `PR: ${pr}` : undefined].filter(Boolean).join(" · "));
 
   const data = {
@@ -132,25 +132,18 @@ export const readTools = (env: ToolEnv) => [
 
   binderTool(env, {
     name: "binder_get",
-    label: "Binder: get item",
-    description: "Read one binder item in full: text, state, updates, artifacts.",
-    parameters: Type.Object({ id: Type.String() }),
-    outputSchema: anyObject("The event, its state, updates and artifacts"),
+    label: "Binder: get",
+    description:
+      'Read one binder item in full: text, state, updates, artifacts. With id "report": the whole binder as one Markdown report, without the plan text. Not capped: it can be 20–50 KB.',
+    parameters: Type.Object({ id: Type.String({ description: 'An item id, or "report"' }) }),
+    outputSchema: anyObject("The event, its state, updates and artifacts; or the report as data"),
     run(call, p) {
       const id = typeof p.id === "string" ? p.id.trim() : "";
-      if (idKind(id) === undefined) throw new BinderError(`"${id}" is not a binder id: ids start with pln_, fnd_, ver_, rec_, upd_ or met_`);
+      if (id === "report") return buildReport(call.binder);
+      if (idKind(id) === undefined) throw new BinderError(`"${id}" is not a binder id: ids start with pln_, fnd_, ver_, rec_, upd_ or met_; or use "report"`);
       const found = getItem(call.binder, id);
       if (!found) throw new BinderError(`${id} is not in this binder`);
       return found;
     },
-  }),
-
-  binderTool(env, {
-    name: "binder_get_report",
-    label: "Binder: get report",
-    description: "The full binder report as Markdown, without the plan text. Not capped: it can be 20–50 KB.",
-    parameters: Type.Object({}),
-    outputSchema: anyObject("The report as data"),
-    run: (call) => buildReport(call.binder),
   }),
 ];

@@ -816,7 +816,6 @@ describe("links between binders", () => {
     const fixture = writeTabBinder(dir, "tabs");
     const copy = [
       ev("plan", { ...at("12:00"), markdown: "# Copy", steps: [{ n: 1, title: "A" }], reset: [], copied_from: { root_session: "tabs", id: fixture.ids.plan2 } }),
-      ev("meta", { ...at("12:00"), key: "copied_from", value: "tabs" }),
     ];
     writeBinder(dir, "copy-1", copy);
     const v = open("copy-1", 40);
@@ -834,9 +833,9 @@ describe("links between binders", () => {
     expect(v.done).not.toHaveBeenCalled();
   });
 
-  it("related and forked_from go to the other binder; ← comes back; a binder that does not exist shows an error", () => {
+  it("forked_from goes to the other binder; ← comes back; a binder that does not exist shows an error", () => {
     writeTabBinder(dir, "tabs");
-    writeBinder(dir, "child", [ev("meta", { ...at("12:00"), key: "related", value: "tabs" }), ev("meta", { ...at("12:01"), key: "related", value: "nowhere" })], { forked_from: "tabs" });
+    writeBinder(dir, "child", [ev("note", { ...at("12:00"), title: "n" })], { forked_from: "tabs" });
     const v = open("child", 40);
     expect(v.text()).toContain("Forked from binder tabs");
     goTo(v, "Forked from binder");
@@ -846,17 +845,13 @@ describe("links between binders", () => {
     v.press(KEYS.left);
     expect(v.selected()).toContain("→ binder tabs");
 
-    goTo(v, "Related binder tabs");
-    v.press(KEYS.enter, KEYS.down, KEYS.enter);
-    expect(v.render(100)[0]).toContain("feat/binder-viewer");
-    v.press(KEYS.left);
-    expect(v.render(100)[0]).not.toContain("feat/binder-viewer");
-
-    goTo(v, "Related binder nowhere");
-    v.press(KEYS.enter, KEYS.down, KEYS.enter);
-    expect(status(v)).toBe("That binder was not found.");
-    expect(footer(v)).not.toContain("← back"); // no jump happened
-    expect(v.done).not.toHaveBeenCalled();
+    writeBinder(dir, "orphan", [ev("note", { ...at("12:00"), title: "n" })], { forked_from: "nowhere" });
+    const orphan = open("orphan", 40);
+    goTo(orphan, "Forked from binder nowhere");
+    orphan.press(KEYS.enter, KEYS.down, KEYS.enter);
+    expect(status(orphan)).toBe("That binder was not found.");
+    expect(footer(orphan)).not.toContain("← back"); // no jump happened
+    expect(orphan.done).not.toHaveBeenCalled();
   });
 
   it("a jump into another binder whose Timeline has a search that hides the target clears it: `Filter cleared`", () => {
@@ -927,20 +922,19 @@ describe("links in both directions", () => {
     expect(bar(v)).toContain("[Steps (1/5)]");
   });
 
-  it("a binder shows `Linked from binder X` for forks, plan copies and related binders, and follows them", () => {
+  it("a binder shows `Linked from binder X` for forks and plan copies, and follows them", () => {
     writeTabBinder(dir, "tabs");
     writeBinder(dir, "fork", [ev("meta", { ...at("12:00"), key: "branch", value: "feat/fork" })], { forked_from: "tabs", started_at: "2025-12-17T09:00:00.000Z" });
-    writeBinder(dir, "copy-4", [ev("meta", { ...at("12:00"), key: "copied_from", value: "tabs" }), ev("meta", { ...at("12:01"), key: "copied_from", value: "tabs" })], { started_at: "2025-12-18T09:00:00.000Z" });
-    writeBinder(dir, "rel", [ev("meta", { ...at("12:00"), key: "related", value: "tabs" })], { started_at: "2025-12-19T09:00:00.000Z" });
+    const copied = (time: string, n: number) => ev("plan", { ...at(time), markdown: "# Copy", steps: [{ n, title: "A" }], reset: [], copied_from: { root_session: "tabs", id: "pln_X" } });
+    writeBinder(dir, "copy-4", [copied("12:00", 1), copied("12:01", 2)], { started_at: "2025-12-18T09:00:00.000Z" });
     writeBinder(dir, "unrelated", [ev("note", { title: "x" })]);
     const v = open("tabs", 60);
     const text = v.text();
-    expect(text).toContain("Linked from binder rel · related");
     expect(text).toContain("Linked from binder copy-4 · copied this plan"); // once, although the plan was copied twice
     expect(text.match(/Linked from binder copy-4/g)).toHaveLength(1);
     expect(text).toContain("Linked from binder fork · forked from this one · feat/fork");
     expect(text).not.toContain("unrelated");
-    expect(text.indexOf("Linked from binder rel")).toBeLessThan(text.indexOf("Branch: feat/binder-viewer"));
+    expect(text.indexOf("Linked from binder fork")).toBeLessThan(text.indexOf("Branch: feat/binder-viewer"));
     goTo(v, "Linked from binder fork");
     v.press(KEYS.enter);
     expect(footer(v)).toContain("Space collapse");

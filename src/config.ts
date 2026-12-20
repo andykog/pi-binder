@@ -37,7 +37,7 @@ export function expandHome(path: string, home: string = homedir()): string {
 function defaults(home: string): BinderConfig {
   return {
     editor: undefined,
-    enable: "auto",
+    enable: "always",
     openItemsNudge: true,
     storageDir: join(home, ".pi", "binder"),
     artifacts: "move",

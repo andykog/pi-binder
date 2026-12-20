@@ -53,6 +53,7 @@ const TYPE_KIND: Record<string, IdKind> = {
   note: "record",
   report: "record",
   deviation: "record",
+  pr: "record",
   update: "update",
   meta: "meta",
 };

@@ -13,28 +13,22 @@ import type { Call, ToolEnv } from "./context.ts";
 export const stringEnum = <T extends readonly string[]>(values: T, description?: string) =>
   Type.Unsafe<T[number]>({ type: "string", enum: [...values], ...(description ? { description } : {}) });
 
-export const authorSchema = (description: string) =>
-  Type.Object(
-    {
-      kind: stringEnum(["human", "agent", "bot"] as const),
-      name: Type.Optional(Type.String({ description: "Omit only for the user ({kind: \"human\"})" })),
-    },
-    { description },
-  );
+/** An author as `kind:name`; `checkAuthor` parses it. */
+export const authorField = (description: string) =>
+  Type.Optional(Type.String({ description: `${description}. "agent:reviewer", "bot:ci", "human:alice", or "human" (the user)` }));
 
-export const AuthorField = Type.Optional(authorSchema("Default: you"));
+export const AuthorField = authorField("Default: you");
 
 export const ArtifactsField = Type.Optional(
   Type.Array(
     Type.Object({
-      path: Type.String({ description: "Untracked file, moved into the binder" }),
+      path: Type.String({ description: "Untracked file; moved into the binder" }),
       caption: Type.Optional(Type.String()),
     }),
-    { description: "Evidence files" },
   ),
 );
 
-export const CommitField = Type.Optional(Type.String({ description: "The commit it is about, if not HEAD" }));
+export const CommitField = Type.Optional(Type.String({ description: "Default: HEAD" }));
 
 /** The `structuredContent` of tools that write artifacts. */
 export const ArtifactMovesSchema = Type.Array(

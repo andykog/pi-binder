@@ -15,7 +15,7 @@ beforeEach(() => {
   dir = makeTempDir();
   writeBinder(dir, "root-1", sampleEvents());
   writeBinder(dir, "root-2", [ev("meta", { key: "branch", value: "two-branch" })], { repo_name: "two", started_at: "2025-12-10T09:00:00.000Z" });
-  writeBinder(dir, "root-3", [ev("meta", { key: "branch", value: "three-branch" }), ev("meta", { key: "related", value: "root-2" })], { repo_name: "three", started_at: "2025-12-05T09:00:00.000Z" });
+  writeBinder(dir, "root-3", [ev("meta", { key: "branch", value: "three-branch" })], { forked_from: "root-2", repo_name: "three", started_at: "2025-12-05T09:00:00.000Z" });
   confirm = vi.fn(async () => true);
   session = { call: () => { throw new Error("no session"); }, send: () => {}, confirm, piEditor: () => undefined };
 });

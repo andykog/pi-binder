@@ -1,4 +1,4 @@
-import { deriveCached, latestMeta } from "../derive.ts";
+import { currentPr, deriveCached, latestMeta } from "../derive.ts";
 import type { Derived, FindingView, ItemView, RecordView, StepRun, Update, VerificationView } from "../derive.ts";
 import { statusLabel } from "../plan.ts";
 import type { Binder, BinderEvent } from "../store.ts";
@@ -6,7 +6,7 @@ import { authorLabel, clip, planTitle, shortTime } from "./format.ts";
 import { compact, titleOf } from "./validate.ts";
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Shared pieces for binder_get and binder_get_report
+// Shared pieces for binder_get (an item, or the report)
 
 export interface ArtifactData {
   /** Absolute path of the stored file. */
@@ -116,7 +116,7 @@ export function getItem(binder: Binder, id: string): { text: string; data: GetDa
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// binder_get_report
+// binder_get with id "report"
 
 interface ReportItem {
   id: string;
@@ -209,8 +209,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
   };
   const links = {
     forked_from: manifest?.forked_from ?? null,
-    copied_from: (d.meta.get("copied_from") ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string"),
-    related: (d.meta.get("related") ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string"),
+    copied_from: d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])),
   };
 
   const steps = d.currentSteps.map(stepData);
@@ -220,7 +219,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
   const records = d.records.map((r) => recordData(binder, r));
   const artifacts = artifactsOf(binder, events);
   const data = {
-    title: metaValue("title") ?? (current ? planTitle(current.markdown) : null),
+    title: current ? planTitle(current.markdown) : null,
     plan_revision: current?.revision ?? null,
     steps,
     deviations,
@@ -230,7 +229,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
     artifacts,
     links,
     branch: metaValue("branch") ?? null,
-    pr: metaValue("pr") ?? null,
+    pr: currentPr(d)?.url ?? null,
   };
 
   const out: string[] = [`# Binder report${data.title ? `: ${data.title}` : ""}`];
@@ -296,7 +295,6 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
     [
       ...(links.forked_from ? [`- forked from ${links.forked_from}`] : []),
       ...links.copied_from.map((id) => `- plan copied from ${id}`),
-      ...links.related.map((id) => `- related ${id}`),
       ...(data.branch ? [`- branch ${data.branch}`] : []),
       ...(data.pr ? [`- PR ${data.pr}`] : []),
     ],
