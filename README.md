@@ -1,6 +1,6 @@
 # pi-binder
 
-![pi-binder](./docs/images/banner.jpg)
+![pi-binder](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/banner.jpg)
 
 A [Pi](https://pi.dev) extension that gives each agent session a **binder**: one place where the plan, review findings, checks, decisions and evidence of the work are kept.
 
@@ -36,15 +36,15 @@ Every item has an author: the agent, a subagent, or you. The Timeline shows all 
 
 ##### Timeline
 
-<img src="./docs/images/timeline.png" alt="Timeline" width="600">
+![Timeline](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/timeline.png)
 
 ##### Plan
 
-<img src="./docs/images/plan.png" alt="Plan" width="600">
+![Plan](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/plan.png)
 
 ##### Steps
 
-<img src="./docs/images/steps.png" alt="Steps" width="600">
+![Steps](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/steps.png)
 
 ## Use
 
@@ -88,6 +88,6 @@ Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing
 
 ## How it works
 
-- [What the agent sees](docs/agent-api.md)
-- [How the binder works](docs/architecture.md)
-- [The /binder viewer](docs/viewer.md)
+- [What the agent sees](https://github.com/andykog/pi-binder/blob/main/docs/agent-api.md)
+- [How the binder works](https://github.com/andykog/pi-binder/blob/main/docs/architecture.md)
+- [The /binder viewer](https://github.com/andykog/pi-binder/blob/main/docs/viewer.md)
