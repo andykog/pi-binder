@@ -286,7 +286,9 @@ It stays bounded: over 30 steps only the open ones are listed, then up to 20 fin
 
 ### `binder_get`
 
-> Read one binder item in full: text, state, updates, artifacts.
+> Read one binder item in full: text, state, updates, artifacts. With id "report": the whole binder as one Markdown report, without the plan text. Not capped: it can be 20–50 KB.
+
+Input: `{ id: string }`: an item id, or `report`. An item:
 
 ```
 fnd_01MA7J7SNY4J3B8QGKK70MZ9HX finding · open
@@ -300,11 +302,7 @@ Updates:
 - 2026-12-19 16:30 reply · main: Looking at it
 ```
 
-### `binder_get_report`
-
-> The full binder report as Markdown, without the plan text. Not capped: it can be 20–50 KB.
-
-The text starts with `# Binder report: <title>`, then `## Steps (plan revision N)`, `## Deviations from the plan`, `## Findings`, `## Verifications`, the records, `## Artifacts` and `## Links`.
+The report starts with `# Binder report: <title>`, then `## Steps (plan revision N)`, `## Deviations from the plan`, `## Findings`, `## Verifications`, the records, `## Artifacts` and `## Links`.
 
 ## Messages without a call
 

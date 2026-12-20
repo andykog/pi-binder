@@ -12,10 +12,10 @@ afterEach(() => rig && rmSync(rig.tmp, { recursive: true, force: true }));
 const steps = (count: number) => Array.from({ length: count }, (_, i) => ({ n: i + 1, title: `Step number ${i + 1}` }));
 
 describe("registration", () => {
-  it("has fourteen tools; only binder_enable is active by default and has a snippet; flat schemas", () => {
+  it("has thirteen tools; only binder_enable is active by default and has a snippet; flat schemas", () => {
     rig = makeRig();
     const tools = binderTools(rig.env);
-    expect(tools).toHaveLength(14);
+    expect(tools).toHaveLength(13);
     expect(tools.filter((t) => t.defaultActive).map((t) => t.name)).toEqual(["binder_enable"]);
     expect(tools.map((t) => t.name).filter((n) => n !== "binder_enable").sort()).toEqual([...BINDER_TOOL_NAMES].sort());
     // a snippet would repeat the description in the system prompt
@@ -53,7 +53,7 @@ describe("registration", () => {
       } as never,
       rig.env,
     );
-    expect(registered.map((t) => t.name)).toHaveLength(14);
+    expect(registered.map((t) => t.name)).toHaveLength(13);
 
     // the real handler: the child has seen the plan when it starts, so a step another session adds later is stale for it
     await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }]) });
@@ -189,7 +189,7 @@ describe("binder_status", () => {
   });
 });
 
-describe("binder_read_plan, binder_get, binder_get_report", () => {
+describe("binder_read_plan, binder_get", () => {
   it("binder_read_plan returns the document the agent wrote, with the steps as data; an error without a plan", async () => {
     rig = makeRig();
     await expect(rig.call("binder_read_plan")).rejects.toThrow("no plan yet: call binder_write_plan first");
@@ -258,13 +258,13 @@ describe("binder_read_plan, binder_get, binder_get_report", () => {
     });
     expect(result.structuredContent.artifacts[0].path).toMatch(/artifacts\/[0-9a-f]{12}-shot\.png$/);
     await expect(rig.call("binder_get", { id: "fnd_01JNOPE" })).rejects.toThrow("fnd_01JNOPE is not in this binder");
-    await expect(rig.call("binder_get", { id: "hello" })).rejects.toThrow(/not a binder id/);
+    await expect(rig.call("binder_get", { id: "hello" })).rejects.toThrow(/not a binder id.*or use "report"/);
     // verifications and plan revisions can be read too
     const ver = text(await rig.call("binder_add_verifications", { verifications: [{ title: "npm test", result: "pass", body: "ok" }] }));
     expect(text(await rig.call("binder_get", { id: ver }))).toContain(`${ver} verification · pass`);
   });
 
-  it("binder_get_report has all sections", async () => {
+  it("binder_get report has all sections", async () => {
     rig = makeRig({ git: fakeGit({ headAndBranch: () => ({ head: "b".repeat(40), branch: "feat/r" }) }) });
     const shot = rig.file("evidence.png", "png");
     await rig.call("binder_write_plan", { markdown: planDoc("# Plan text", [{ n: 1, title: "Store", description: "The store" }, { n: 2, title: "Tools" }, { n: 3, title: "Dropped" }]) });
@@ -283,7 +283,7 @@ describe("binder_read_plan, binder_get, binder_get_report", () => {
     await rig.call("binder_cancel", { id: recs[2], note: "stale" });
     await rig.call("binder_set_meta", { key: "pr", value: "https://github.com/a/b/pull/9" });
 
-    const result = await rig.call("binder_get_report");
+    const result = await rig.call("binder_get", { id: " report " });
     const out = text(result);
     expect(out).toMatch(/^# Binder report: Plan text/);
     expect(out).toContain("## Steps (plan revision 1)");
@@ -314,9 +314,9 @@ describe("binder_read_plan, binder_get, binder_get_report", () => {
     expect(result.structuredContent.artifacts).toHaveLength(1);
   });
 
-  it("binder_get_report works on an empty binder", async () => {
+  it("binder_get report works on an empty binder", async () => {
     rig = makeRig();
-    const out = text(await rig.call("binder_get_report"));
+    const out = text(await rig.call("binder_get", { id: "report" }));
     expect(out).toContain("No plan.");
   });
 });

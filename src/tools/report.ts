@@ -6,7 +6,7 @@ import { authorLabel, clip, planTitle, shortTime } from "./format.ts";
 import { compact, titleOf } from "./validate.ts";
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Shared pieces for binder_get and binder_get_report
+// Shared pieces for binder_get (an item, or the report)
 
 export interface ArtifactData {
   /** Absolute path of the stored file. */
@@ -116,7 +116,7 @@ export function getItem(binder: Binder, id: string): { text: string; data: GetDa
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// binder_get_report
+// binder_get with id "report"
 
 interface ReportItem {
   id: string;

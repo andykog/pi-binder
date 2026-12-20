@@ -132,25 +132,18 @@ export const readTools = (env: ToolEnv) => [
 
   binderTool(env, {
     name: "binder_get",
-    label: "Binder: get item",
-    description: "Read one binder item in full: text, state, updates, artifacts.",
-    parameters: Type.Object({ id: Type.String() }),
-    outputSchema: anyObject("The event, its state, updates and artifacts"),
+    label: "Binder: get",
+    description:
+      'Read one binder item in full: text, state, updates, artifacts. With id "report": the whole binder as one Markdown report, without the plan text. Not capped: it can be 20–50 KB.',
+    parameters: Type.Object({ id: Type.String({ description: 'An item id, or "report"' }) }),
+    outputSchema: anyObject("The event, its state, updates and artifacts; or the report as data"),
     run(call, p) {
       const id = typeof p.id === "string" ? p.id.trim() : "";
-      if (idKind(id) === undefined) throw new BinderError(`"${id}" is not a binder id: ids start with pln_, fnd_, ver_, rec_, upd_ or met_`);
+      if (id === "report") return buildReport(call.binder);
+      if (idKind(id) === undefined) throw new BinderError(`"${id}" is not a binder id: ids start with pln_, fnd_, ver_, rec_, upd_ or met_; or use "report"`);
       const found = getItem(call.binder, id);
       if (!found) throw new BinderError(`${id} is not in this binder`);
       return found;
     },
-  }),
-
-  binderTool(env, {
-    name: "binder_get_report",
-    label: "Binder: get report",
-    description: "The full binder report as Markdown, without the plan text. Not capped: it can be 20–50 KB.",
-    parameters: Type.Object({}),
-    outputSchema: anyObject("The report as data"),
-    run: (call) => buildReport(call.binder),
   }),
 ];

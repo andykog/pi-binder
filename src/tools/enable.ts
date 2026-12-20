@@ -18,7 +18,6 @@ export const BINDER_TOOL_NAMES = [
   "binder_status",
   "binder_read_plan",
   "binder_get",
-  "binder_get_report",
 ] as const;
 
 /** Adds the binder tools to the active set. Returns true when they were all on already. */
