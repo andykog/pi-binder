@@ -211,7 +211,7 @@ Input: `{ step: number; action: "start" | "resolve" | "block" | "cancel" | "reop
 > Record review findings and outside feedback (PR comments, ...), in a batch.
 
 Guidelines:
-- Record review findings with binder_add_findings as soon as they exist, with the reviewer as `author`. For outside feedback set `source`, `external_id` and the commenter as `author`.
+- Record review findings with binder_add_findings as soon as they exist.
 
 Input: `{ findings: Finding[]; author? }`, where a finding has `title?`, `body?` (at least one), `severity?` (any convention, kept as given), `file?`, `line?`, `step?`, `author?`, `source?`, `external_id?`, `url?`, `thread?`, `artifacts?`.
 
@@ -224,16 +224,16 @@ A finding with `source` needs an author with a name: `a finding with source "git
 
 ### `binder_update_finding`
 
-> Change a finding: block, reply (adds to its thread), resolve (fixed), cancel (won't fix, invalid, duplicate) or reopen.
+> Change a finding. reply: adds to its thread; resolve: fixed; cancel: won't fix, invalid or duplicate.
 
 Guidelines:
-- Close every finding, PR comments too, with binder_update_finding: `resolve` when fixed, else `cancel` with a `note` saying why.
+- Close every finding with binder_update_finding: resolve, or cancel with a note saying why.
 
 Input: `{ id; action: "block" | "reply" | "resolve" | "cancel" | "reopen"; note?; commit?; author?; artifacts? }`. Result: `Saved.`; `structuredContent`: `{ id, artifacts }`.
 
 ### `binder_add_verifications`
 
-> Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification. Use `step` and `artifacts` to attach evidence for a step.
+> Record checks run (tests, lint, manual) and their results, in a batch. A re-run is a new verification.
 
 A step shows its latest verification.
 
@@ -241,7 +241,7 @@ Input: `{ verifications: { title; result: "pass" | "fail" | "blocked"; body?; st
 
 ### `binder_add_records`
 
-> Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.
+> Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.
 
 Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "deviation" | "pr"; title?; body?; url? (pr only, and required there: an http(s) URL); step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. A `pr` needs no title or body. The binder's PR is its latest active `pr` record, on any platform; the number comes from `/pull/N`, `/merge_requests/N` or `/pull-requests/N`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
 

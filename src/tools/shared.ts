@@ -17,7 +17,7 @@ export const authorSchema = (description: string) =>
   Type.Object(
     {
       kind: stringEnum(["human", "agent", "bot"] as const),
-      name: Type.Optional(Type.String({ description: "Omit only for the user ({kind: \"human\"})" })),
+      name: Type.Optional(Type.String({ description: "Omit for the user" })),
     },
     { description },
   );
@@ -27,14 +27,13 @@ export const AuthorField = Type.Optional(authorSchema("Default: you"));
 export const ArtifactsField = Type.Optional(
   Type.Array(
     Type.Object({
-      path: Type.String({ description: "Untracked file, moved into the binder" }),
+      path: Type.String({ description: "Untracked file; moved into the binder" }),
       caption: Type.Optional(Type.String()),
     }),
-    { description: "Evidence files" },
   ),
 );
 
-export const CommitField = Type.Optional(Type.String({ description: "The commit it is about, if not HEAD" }));
+export const CommitField = Type.Optional(Type.String({ description: "Default: HEAD" }));
 
 /** The `structuredContent` of tools that write artifacts. */
 export const ArtifactMovesSchema = Type.Array(

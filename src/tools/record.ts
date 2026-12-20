@@ -22,13 +22,13 @@ export const recordTools = (env: ToolEnv) => [
     name: "binder_add_records",
     label: "Binder: add records",
     description:
-      "Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.",
+      "Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation: a step done differently, or work no step covers; say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.",
     parameters: Type.Object({
       records: Type.Array(
         Type.Object({
           type: stringEnum(RECORD_TYPES),
           step: Type.Optional(Type.Integer({ description: "Deviation only: the step it differs from" })),
-          title: Type.Optional(Type.String({ description: "Title or body required" })),
+          title: Type.Optional(Type.String({ description: "Or body" })),
           url: Type.Optional(Type.String({ description: "pr only: the PR's URL" })),
           body: Type.Optional(Type.String()),
           replaces: Type.Optional(Type.String({ description: "rec_… it corrects" })),
