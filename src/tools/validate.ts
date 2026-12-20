@@ -88,7 +88,7 @@ const KIND_NAME: Record<IdKind, string> = {
   plan: "a plan revision",
   finding: "a finding",
   verification: "a verification",
-  record: "a record (requirement, decision, note, report or deviation)",
+  record: "a record (requirement, decision, note, report, deviation or pr)",
   update: "an update",
   meta: "a meta event",
 };
@@ -110,9 +110,11 @@ export function requireItem(d: Derived, id: string, expected: "finding" | "verif
   return item;
 }
 
-/** One line for an item or event: its title, else the first line of its body. */
+/** One line for an item or event: its title, else the first line of its body, else its url (a `pr` record needs only that). */
 export function titleOf(event: Readonly<Record<string, unknown>>): string {
   const title = typeof event.title === "string" ? event.title.trim() : "";
   if (title !== "") return title;
-  return typeof event.body === "string" ? (firstLine(event.body) ?? "") : "";
+  const body = typeof event.body === "string" ? (firstLine(event.body) ?? "") : "";
+  if (body !== "") return body;
+  return typeof event.url === "string" ? event.url.trim() : "";
 }

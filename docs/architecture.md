@@ -32,7 +32,7 @@ Every event has:
 | Field | Value |
 |---|---|
 | `id` | a ULID with a type prefix: `pln_` plan, `fnd_` finding, `ver_` verification, `rec_` record, `upd_` update, `met_` meta |
-| `type` | `plan`, `finding`, `verification`, `requirement`, `decision`, `note`, `report`, `deviation`, `update` or `meta` |
+| `type` | `plan`, `finding`, `verification`, `requirement`, `decision`, `note`, `report`, `deviation`, `pr`, `update` or `meta` |
 | `ts` | ISO time, for display |
 | `session`, `entry` | the writing session and its leaf entry at write time (used to place telemetry and to spot events on an abandoned `/tree` branch) |
 | `head`, `dirty` | git HEAD at write time; `dirty: true` when the tree has changes (left out when clean or when `git status` takes over 300 ms) |
@@ -43,7 +43,8 @@ The rest is the tool input. Special cases:
 
 - `plan`: `markdown` (the plan text) and `steps: [{ n, title, description? }]`, both stored in full in every revision, plus `reset: number[]` (the steps this revision reset) and, for a copy, `copied_from`. Revision numbers are not stored: plan events in file order are revisions 1, 2, 3…
 - `update`: a change to another item: `about` (an event id) or `step`, `action`, optional `note` and `commit`.
-- `meta`: `key` and `value`; the latest per key wins. Keys: `branch` (written by the extension when the branch changes), `pr`, `title`, `related`, `session`.
+- `pr`: a record with `url`. The binder's PR is the latest active one (`currentPr` in `src/derive.ts`).
+- `meta`: `key` and `value`; the latest per key wins. Keys: `branch` (written by the extension when the branch changes), `pr` (read when no `pr` record is active), `title`, `related`, `session`.
 
 ## Derived state
 

@@ -1,13 +1,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { derive, deriveCached, latestMeta } from "../derive.ts";
+import { currentPr, derive, deriveCached, latestMeta } from "../derive.ts";
 import { buildSessionIndex } from "../session-read.ts";
 import type { SessionIndex } from "../session-read.ts";
 import type { Derived, FindingView, StepRun } from "../derive.ts";
 import { TRASH_DIR, binderDir, parseEvents, readEvents, readManifest } from "../store.ts";
 import type { BinderEvent, Manifest } from "../store.ts";
 import { planTitle } from "../tools/format.ts";
-import { prNumber } from "../tools/meta.ts";
 
 /** The facts of a binder that the list shows and searches. */
 export interface BinderFacts {
@@ -27,14 +26,12 @@ export function factsOf(d: Derived): BinderFacts {
     const value = latestMeta(d, key)?.value;
     return typeof value === "string" && value !== "" ? value : undefined;
   };
-  const pr = latestMeta(d, "pr");
-  const prUrl = typeof pr?.value === "string" ? pr.value : undefined;
-  const number = typeof pr?.number === "number" ? pr.number : prUrl !== undefined ? prNumber(prUrl) : undefined;
+  const pr = currentPr(d);
   const plan = d.revisions.at(-1);
   return {
     branch: text("branch"),
-    prNumber: number,
-    prUrl,
+    prNumber: pr?.number,
+    prUrl: pr?.url,
     title: text("title") ?? (plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined),
     openFindings: d.findings.filter(needsAction).length,
   };

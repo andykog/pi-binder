@@ -22,13 +22,14 @@ export const recordTools = (env: ToolEnv) => [
     name: "binder_add_records",
     label: "Binder: add records",
     description:
-      "Record requirements, decisions, notes, reports and deviations, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why.",
+      "Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.",
     parameters: Type.Object({
       records: Type.Array(
         Type.Object({
           type: stringEnum(RECORD_TYPES),
           step: Type.Optional(Type.Integer({ description: "Deviation only: the step it differs from" })),
           title: Type.Optional(Type.String({ description: "Title or body required" })),
+          url: Type.Optional(Type.String({ description: "pr only: the PR's URL" })),
           body: Type.Optional(Type.String()),
           replaces: Type.Optional(Type.String({ description: "rec_… it corrects" })),
           cites: Type.Optional(Type.Array(Type.String(), { description: "Event ids or session:<session-id>#<entry-id>" })),
@@ -46,7 +47,13 @@ export const recordTools = (env: ToolEnv) => [
         forItem("record", i, items.length, (): NewEvent => {
           const title = checkTitle(item.title);
           const body = isBlank(item.body) ? undefined : item.body;
-          if (title === undefined && firstLine(body) === undefined) throw new BinderError(`a ${item.type} needs a title or a body`);
+          const url = isBlank(item.url) ? undefined : item.url!.trim();
+          if (item.type === "pr") {
+            if (url === undefined || !/^https?:\/\/\S+$/.test(url)) throw new BinderError("a pr needs url: the http(s) URL of the pull or merge request");
+          } else {
+            if (url !== undefined) throw new BinderError("url is for type pr only");
+            if (title === undefined && firstLine(body) === undefined) throw new BinderError(`a ${item.type} needs a title or a body`);
+          }
           if (item.step !== undefined) {
             if (item.type !== "deviation") throw new BinderError("step is for type deviation only: the step it differs from");
             requireStep(call.plan, item.step, d);
@@ -56,7 +63,7 @@ export const recordTools = (env: ToolEnv) => [
           const artifacts = checkArtifacts(item.artifacts);
           return {
             type: item.type,
-            ...compact({ step: item.step, title, body, replaces }),
+            ...compact({ step: item.step, title, body, url, replaces }),
             ...(cites ? { cites } : {}),
             ...(artifacts ? { artifacts } : {}),
             ...(author ? { author } : {}),

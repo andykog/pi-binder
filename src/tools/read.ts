@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { deriveCached, latestMeta } from "../derive.ts";
+import { currentPr, deriveCached, latestMeta } from "../derive.ts";
 import type { Derived } from "../derive.ts";
 import { currentDoc, readPlan, rangeText, statusLabel } from "../plan.ts";
 import { normalizeTitle } from "../plan-doc.ts";
@@ -75,7 +75,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   list("Decisions", active("decision").map((r) => itemLine(r.id, titleOf(r.event))), MAX_REQUIREMENTS);
 
   const branch = metaText(d, "branch");
-  const pr = metaText(d, "pr");
+  const pr = currentPr(d)?.url;
   if (branch || pr) lines.push([branch ? `Branch: ${branch}` : undefined, pr ? `PR: ${pr}` : undefined].filter(Boolean).join(" · "));
 
   const data = {

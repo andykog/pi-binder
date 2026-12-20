@@ -41,6 +41,7 @@ const RECORDS: Record<string, { icon: string; color: ThemeColor; label: string }
   note: { icon: "·", color: "muted", label: "Note" },
   report: { icon: "▣", color: "muted", label: "Report" },
   deviation: { icon: "⇄", color: "warning", label: "Deviation" },
+  pr: { icon: "↗", color: "accent", label: "PR" },
 };
 
 export const ACTIONS: Record<string, { verb: string; step: string; icon: string; color: ThemeColor }> = {
@@ -312,6 +313,8 @@ export function createEntries({ model, palette: p, clock }: TimelineEnv) {
     const links: Node[] = [];
     const n = int(event.step);
     if (n !== undefined) links.push(stepLink(event, n));
+    const url = event.type === "pr" ? str(event.url) : undefined;
+    if (url) links.push(link(`${event.id}:url`, url, { type: "url", url }, "link"));
     const replaces = str(event.replaces);
     const replaced = replaces !== undefined ? d.byId.get(replaces) : undefined;
     if (replaced) links.push(link(`${event.id}:replaces`, `replaces ${wordOf(replaced)}: ${titleOfItem(replaced)}`, { type: "event", id: replaced.id }, wordOf(replaced)));

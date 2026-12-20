@@ -121,7 +121,7 @@ describe("binder_status", () => {
         records: [{ type: "requirement", title: "Works offline" }, { type: "decision", title: "Use JSONL" }, { type: "deviation", title: "Did Y", step: 2 }, { type: "note", title: "side note" }],
       }),
     ).split("\n");
-    await rig.call("binder_set_meta", { key: "pr", value: "https://github.com/a/b/pull/7" });
+    await rig.call("binder_add_records", { records: [{ type: "pr", url: "https://github.com/a/b/pull/7" }] });
 
     const result = await rig.call("binder_status");
     const out = text(result);
@@ -281,7 +281,7 @@ describe("binder_read_plan, binder_get", () => {
       await rig.call("binder_add_records", { records: [{ type: "requirement", title: "Offline", body: "Must work offline" }, { type: "deviation", step: 2, title: "Did Y", body: "Planned X, did Y" }, { type: "note", title: "Old note" }] }),
     ).split("\n");
     await rig.call("binder_cancel", { id: recs[2], note: "stale" });
-    await rig.call("binder_set_meta", { key: "pr", value: "https://github.com/a/b/pull/9" });
+    await rig.call("binder_add_records", { records: [{ type: "pr", url: "https://github.com/a/b/pull/9" }] });
 
     const result = await rig.call("binder_get", { id: " report " });
     const out = text(result);

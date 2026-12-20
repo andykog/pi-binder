@@ -1,15 +1,10 @@
 import { Type } from "typebox";
 import { findSourceBinder } from "../plan.ts";
+import { prNumber } from "../pr.ts";
 import { BinderError } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { binderTool, stringEnum } from "./shared.ts";
 import { checkTitle, isBlank } from "./validate.ts";
-
-/** The pull request number in a URL like `.../pull/42`, when there is one. */
-export function prNumber(url: string): number | undefined {
-  const match = /\/(?:pulls?|merge_requests|pull-requests)\/(\d+)/.exec(url);
-  return match ? Number(match[1]) : undefined;
-}
 
 export const metaTools = (env: ToolEnv) => [
   binderTool(env, {

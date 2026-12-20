@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { derive } from "../src/derive.ts";
+import { currentPr, derive } from "../src/derive.ts";
 import { BinderError, readEvents } from "../src/store.ts";
 import { writeSession } from "./helpers.ts";
 import { fakeGit } from "./store-helpers.ts";
@@ -282,6 +282,24 @@ describe("verifications and records", () => {
     expect(rig.state().verifications[0]!.state).toBe("cancelled");
     const fnd = text(await rig.call("binder_add_findings", { findings: [{ title: "F" }] }));
     await expect(rig.call("binder_cancel", { id: fnd, note: "x" })).rejects.toThrow(`${fnd} is a finding: use binder_update_finding`);
+  });
+
+  it("binder_add_records type pr: needs an http(s) url; the latest active one is the binder's PR, any platform", async () => {
+    rig = makeRig();
+    await expect(rig.call("binder_add_records", { records: [{ type: "pr", title: "x" }] })).rejects.toThrow("a pr needs url");
+    await expect(rig.call("binder_add_records", { records: [{ type: "pr", url: "github.com/a/b/pull/1" }] })).rejects.toThrow("a pr needs url");
+    await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "n", url: "https://x" }] })).rejects.toThrow("url is for type pr only");
+
+    const first = text(await rig.call("binder_add_records", { records: [{ type: "pr", url: " https://github.com/a/b/pull/12 " }] }));
+    expect(rig.events().find((e) => e.id === first)).toMatchObject({ type: "pr", url: "https://github.com/a/b/pull/12" });
+    expect(currentPr(rig.state())).toEqual({ url: "https://github.com/a/b/pull/12", number: 12 });
+    // without a title, the url is its title
+    expect(text(await rig.call("binder_get", { id: first }))).toContain("Title: https://github.com/a/b/pull/12");
+
+    const second = text(await rig.call("binder_add_records", { records: [{ type: "pr", title: "Fix", url: "https://gitlab.com/a/b/-/merge_requests/3" }] }));
+    expect(currentPr(rig.state())).toEqual({ url: "https://gitlab.com/a/b/-/merge_requests/3", number: 3 });
+    await rig.call("binder_cancel", { id: second, note: "wrong repo" });
+    expect(currentPr(rig.state())?.number).toBe(12);
   });
 
   it("binder_add_records: types, deviation step, replaces, cites, title or body", async () => {

@@ -241,9 +241,9 @@ Input: `{ verifications: { title; result: "pass" | "fail" | "blocked"; body?; st
 
 ### `binder_add_records`
 
-> Record requirements, decisions, notes, reports and deviations, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why.
+> Record requirements, decisions, notes, reports, deviations and PRs, in a batch. A deviation is a step done differently, or work no step covers, while the rest of the plan holds: say planned, done, why. A pr: the pull or merge request you opened, with url; record it right after you open it.
 
-Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "deviation"; title?; body?; step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
+Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "deviation" | "pr"; title?; body?; url? (pr only, and required there: an http(s) URL); step? (deviation only); replaces?; cites?; artifacts? }[]; author? }`. A `pr` needs no title or body. The binder's PR is its latest active `pr` record, on any platform; the number comes from `/pull/N`, `/merge_requests/N` or `/pull-requests/N`. `replaces` marks the record it corrects as replaced; `cites` holds event ids or `session:<session-id>#<entry-id>`. Result: one `rec_…` id per line.
 
 ### `binder_cancel`
 

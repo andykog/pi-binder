@@ -1,4 +1,4 @@
-import { deriveCached, latestMeta } from "../derive.ts";
+import { currentPr, deriveCached, latestMeta } from "../derive.ts";
 import type { Derived, FindingView, ItemView, RecordView, StepRun, Update, VerificationView } from "../derive.ts";
 import { statusLabel } from "../plan.ts";
 import type { Binder, BinderEvent } from "../store.ts";
@@ -230,7 +230,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
     artifacts,
     links,
     branch: metaValue("branch") ?? null,
-    pr: metaValue("pr") ?? null,
+    pr: currentPr(d)?.url ?? null,
   };
 
   const out: string[] = [`# Binder report${data.title ? `: ${data.title}` : ""}`];
