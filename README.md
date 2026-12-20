@@ -9,18 +9,6 @@ It does two things:
 - **Shared memory for the agent.** The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
 - **An audit trail you can read.** Open `/binder` to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
 
-### Timeline
-
-![Timeline](./docs/images/timeline.png)
-
-### Plan
-
-![Plan](./docs/images/plan.png)
-
-### Steps
-
-![Steps](./docs/images/steps.png)
-
 ## Install
 
 ```
@@ -40,13 +28,25 @@ pi install npm:pi-binder
 
 Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and the deviations from the plan.
 
+##### Timeline
+
+<img src="./docs/images/timeline.png" alt="Timeline" width="600">
+
+##### Plan
+
+<img src="./docs/images/plan.png" alt="Plan" width="600">
+
+##### Steps
+
+<img src="./docs/images/steps.png" alt="Steps" width="600">
+
 ## Use
 
 - Ask the agent to plan or record its work in the binder. It turns the tools on with `binder_enable` (the only tool active by default, so an unused binder costs no prompt text).
 - `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`. In its revision history (`d`), `r` resets the plan to an earlier revision. Press `e` to edit the plan and its steps yourself, as one Markdown file: the plan text, then the steps, each one starting at a hidden `<!--[ step N ]-->` marker (give a new step an unused number). The agent sees your changes with the next prompt.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 
-### Subagents
+### Use with subagents
 
 A subagent writes into its root session's binder when it has the binder tools. With [pi-subagents](https://github.com/nicobailon/pi-subagents), list the tools and load the extension in the agent file:
 
