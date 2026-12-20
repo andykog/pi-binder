@@ -4,7 +4,7 @@ name: Release
 # CHANGELOG.md from the Conventional Commit titles. Merging that PR makes release-please tag it and
 # create the GitHub release, and then the publish job publishes the version to npm.
 # Both jobs live in this file because npm trusted publishing (OIDC, no NPM_TOKEN) is bound to the
-# workflow filename publish.yml. A separate workflow can't run on the release: events made with
+# workflow filename release.yml (set on npmjs.com). A separate workflow can't run on the release: events made with
 # GITHUB_TOKEN don't trigger other workflows.
 on:
   push:
