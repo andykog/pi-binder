@@ -251,14 +251,6 @@ Input: `{ records: { type: "requirement" | "decision" | "note" | "report" | "dev
 
 Input: `{ id: string; note: string }` (a `ver_…` or `rec_…` id). Result: `Saved.`; `structuredContent`: `{ id }`. Other ids get an error that names the right tool.
 
-### `binder_set_meta`
-
-> Set the binder's `pr` (URL), `title` (one line) or a `related` binder (any of its session ids). The latest value wins.
-
-`related` is stored as the root session id it resolves to.
-
-Input: `{ key: "pr" | "title" | "related"; value }`. Result: `Saved.`, or `Saved. Related binder: <root id>`.
-
 ## Read tools
 
 ### `binder_status`

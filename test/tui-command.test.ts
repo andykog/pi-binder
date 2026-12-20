@@ -20,7 +20,7 @@ describe("binder list data", () => {
     dir = makeTempDir();
     writeBinder(dir, "root-1", sampleEvents());
     writeBinder(dir, "root-2", [ev("meta", { key: "branch", value: "main" }), ev("finding", { title: "A" })], { repo_name: "other", started_at: "2025-12-10T09:00:00.000Z" });
-    writeBinder(dir, "root-3", [ev("meta", { key: "title", value: "Fix flaky test" })], { repo_name: "third", started_at: "2025-12-20T09:00:00.000Z" });
+    writeBinder(dir, "root-3", [ev("plan", { markdown: "# Fix flaky test", steps: [], reset: [] })], { repo_name: "third", started_at: "2025-12-20T09:00:00.000Z" });
   });
 
   it("lists the current binder first, then newest first, with the facts the columns show", () => {

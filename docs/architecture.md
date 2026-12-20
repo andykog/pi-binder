@@ -44,7 +44,7 @@ The rest is the tool input. Special cases:
 - `plan`: `markdown` (the plan text) and `steps: [{ n, title, description? }]`, both stored in full in every revision, plus `reset: number[]` (the steps this revision reset) and, for a copy, `copied_from`. Revision numbers are not stored: plan events in file order are revisions 1, 2, 3…
 - `update`: a change to another item: `about` (an event id) or `step`, `action`, optional `note` and `commit`.
 - `pr`: a record with `url`. The binder's PR is the latest active one (`currentPr` in `src/derive.ts`).
-- `meta`: `key` and `value`; the latest per key wins. Keys: `branch` (written by the extension when the branch changes), `pr` (read when no `pr` record is active), `title`, `related`, `session`.
+- `meta`: `key` and `value`; the latest per key wins. Keys: `branch` (written by the extension when the branch changes), `session`. Older versions also wrote `pr`, `title`, `related` and `copied_from`; `pr` is still read when no `pr` record is active. The binder's title is the plan's first heading.
 
 ## Derived state
 

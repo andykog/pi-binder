@@ -335,9 +335,9 @@ describe("the blink of ← back", () => {
 
   it("does not blink for a jump that did not happen", () => {
     vi.useFakeTimers();
-    writeBinder(dir, "child", [ev("meta", { ...at("12:01"), key: "related", value: "nowhere" })]);
+    writeBinder(dir, "child", [ev("note", { ...at("12:01"), title: "n" })], { forked_from: "nowhere" });
     const v = open("child", 40);
-    goTo(v, "Related binder nowhere");
+    goTo(v, "Forked from binder nowhere");
     v.press(KEYS.enter, KEYS.down, KEYS.enter);
     expect(v.viewer.blinking).toBe(false);
     expect(vi.getTimerCount()).toBe(0);

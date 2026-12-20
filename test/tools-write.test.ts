@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { currentPr, derive } from "../src/derive.ts";
+import { currentPr } from "../src/derive.ts";
 import { BinderError, readEvents } from "../src/store.ts";
 import { writeSession } from "./helpers.ts";
 import { fakeGit } from "./store-helpers.ts";
@@ -384,32 +384,6 @@ describe("artifacts through the tools", () => {
     const second = await rig.call("binder_add_findings", { author: alice, findings: [{ title: "c", source: "gh", external_id: "1", artifacts: [{ path: again }] }] });
     expect(text(second)).toMatch(/already recorded\n.*again\.png not stored/);
     expect(existsSync(again)).toBe(true);
-  });
-});
-
-describe("binder_set_meta", () => {
-  it("sets pr, title and related; related resolves to the root session id", async () => {
-    rig = makeRig();
-    expect(text(await rig.call("binder_set_meta", { key: "pr", value: "https://github.com/ak/pi-binder/pull/42" }))).toBe("Saved.");
-    expect(text(await rig.call("binder_set_meta", { key: "title", value: " My binder " }))).toBe("Saved.");
-    expect(rig.events().find((e) => e.key === "pr")).toMatchObject({ value: "https://github.com/ak/pi-binder/pull/42", number: 42 });
-    expect(rig.events().find((e) => e.key === "title")!.value).toBe("My binder");
-
-    // another binder with a child session: the child id resolves to its root
-    const other = writeSession(join(rig.tmp, "sessions", "--proj--"), "other-root-9", { cwd: rig.work });
-    writeSession(other.file.replace(/\.jsonl$/, "/run-1/run-0"), "other-child-9", { parentSession: other.file, fileName: "session.jsonl" });
-    const result = await rig.call("binder_set_meta", { key: "related", value: "other-child" });
-    expect(text(result)).toBe("Saved. Related binder: other-root-9");
-    expect(result.structuredContent).toEqual({ key: "related", value: "other-root-9" });
-    expect(rig.events().find((e) => e.key === "related")!.value).toBe("other-root-9");
-
-    await expect(rig.call("binder_set_meta", { key: "related", value: "root-session-1" })).rejects.toThrow(/own binder/);
-    await expect(rig.call("binder_set_meta", { key: "related", value: "zzz" })).rejects.toThrow(/unknown session/);
-    const longTitle = rig.call("binder_set_meta", { key: "title", value: "a\nb" });
-    await expect(longTitle).rejects.toThrow("title must be one line");
-    await expect(longTitle).rejects.not.toThrow(/body/);
-    await expect(rig.call("binder_set_meta", { key: "pr", value: " " })).rejects.toThrow(/pull request URL/);
-    expect(derive(rig.events()).meta.get("title")).toHaveLength(1);
   });
 });
 

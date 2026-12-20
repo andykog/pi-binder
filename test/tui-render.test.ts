@@ -14,7 +14,7 @@ describe("binder list", () => {
   beforeEach(() => {
     writeBinder(dir, "root-1", sampleEvents());
     writeBinder(dir, "root-2", [ev("meta", { key: "branch", value: "main" }), ev("finding", { title: "A" }), ev("finding", { title: "B" })], { repo_name: "other-repo", started_at: "2025-12-10T09:00:00.000Z" });
-    writeBinder(dir, "root-3", [ev("meta", { key: "title", value: "Fix the flaky copy test" }), ev("meta", { key: "branch", value: "fix/flaky-copy-test" })], { repo_name: "pi-subagents", started_at: "2025-12-20T09:00:00.000Z" });
+    writeBinder(dir, "root-3", [ev("plan", { markdown: "# Fix the flaky copy test", steps: [], reset: [] }), ev("meta", { key: "branch", value: "fix/flaky-copy-test" })], { repo_name: "pi-subagents", started_at: "2025-12-20T09:00:00.000Z" });
   });
 
   for (const width of [80, 120]) {
@@ -109,7 +109,7 @@ describe("Timeline", () => {
 describe("wide characters", () => {
   const wide = () => [
     ev("meta", { key: "branch", value: "機能/ブランチ" }),
-    ev("meta", { key: "title", value: "日本語のタイトル 🎉" }),
+    ev("plan", { markdown: "# 日本語のタイトル 🎉", steps: [], reset: [] }),
     ev("finding", {
       ts: "2025-12-16T10:05:00.000Z",
       title: "競合状態：二つのセッションが同時にマニフェストを作成する 🔥 and then a long English tail to make it wrap",

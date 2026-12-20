@@ -35,7 +35,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   if (!current) lines.push("No plan.");
   else {
     const done = steps.filter((s) => s.status === "done").length;
-    lines.push(`Plan: ${clip(metaText(d, "title") ?? planTitle(current.markdown))} · revision ${current.revision} · ${steps.length === 0 ? "no steps" : `${done}/${steps.length} steps done`}`);
+    lines.push(`Plan: ${clip(planTitle(current.markdown))} · revision ${current.revision} · ${steps.length === 0 ? "no steps" : `${done}/${steps.length} steps done`}`);
     const open = (s: (typeof steps)[number]) => s.status === "pending" || s.status === "in_progress" || s.status === "blocked";
     const shown = steps.length <= MAX_STEP_LINES ? steps : steps.filter(open);
     if (steps.length > MAX_STEP_LINES) lines.push(`(${steps.length} steps; only the ${shown.length} open ones are listed)`);

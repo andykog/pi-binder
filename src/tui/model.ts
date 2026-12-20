@@ -32,7 +32,7 @@ export function factsOf(d: Derived): BinderFacts {
     branch: text("branch"),
     prNumber: pr?.number,
     prUrl: pr?.url,
-    title: text("title") ?? (plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined),
+    title: plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined,
     openFindings: d.findings.filter(needsAction).length,
   };
 }
@@ -40,11 +40,10 @@ export function factsOf(d: Derived): BinderFacts {
 // ---------------------------------------------------------------------------------------------------------------------
 // The list
 
-/** The links a binder points to: the binder it was forked from, the ones whose plan it copied, related ones. */
+/** The links a binder points to: the binder it was forked from, the ones whose plan it copied. */
 export interface OutLinks {
   forkedFrom: string | undefined;
   copiedFrom: string[];
-  related: string[];
 }
 
 export interface BinderSummary extends BinderFacts {
@@ -80,8 +79,7 @@ function readEventsOnce(dir: string): BinderEvent[] {
 function summarize(rootId: string, dir: string, events: readonly BinderEvent[], manifest: Manifest | undefined): BinderSummary {
   const d = derive(events);
   const facts = factsOf(d);
-  const metaIds = (key: string): string[] => [...new Set((d.meta.get(key) ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string" && v !== ""))];
-  const links: OutLinks = { forkedFrom: manifest?.forked_from ?? undefined, copiedFrom: [...new Set(d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])))], related: metaIds("related") };
+  const links: OutLinks = { forkedFrom: manifest?.forked_from ?? undefined, copiedFrom: [...new Set(d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])))] };
   const sessions = new Set(events.map((e) => e.session));
   const repo = manifest?.repo_name ?? "";
   const haystack = [
@@ -134,20 +132,19 @@ export function listBinders(storageDir: string, currentRootId?: string): BinderS
 }
 
 export interface IncomingLink {
-  kind: "forked" | "copied" | "related";
+  kind: "forked" | "copied";
   /** The binder that has the link. */
   rootId: string;
   branch: string | undefined;
 }
 
-/** The links that other binders have to `rootId` (forks, plan copies, `related`), in the order of `list`. */
+/** The links that other binders have to `rootId` (forks, plan copies), in the order of `list`. */
 export function incomingLinks(list: readonly BinderSummary[], rootId: string): IncomingLink[] {
   const found: IncomingLink[] = [];
   for (const b of list) {
     if (b.rootId === rootId) continue;
     if (b.links.forkedFrom === rootId) found.push({ kind: "forked", rootId: b.rootId, branch: b.branch });
     if (b.links.copiedFrom.includes(rootId)) found.push({ kind: "copied", rootId: b.rootId, branch: b.branch });
-    if (b.links.related.includes(rootId)) found.push({ kind: "related", rootId: b.rootId, branch: b.branch });
   }
   return found;
 }

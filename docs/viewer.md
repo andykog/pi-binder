@@ -33,7 +33,7 @@ Every list has one selected row (`▌`). The footer shows only the keys that wor
 
 - A row with more to show (body, links, artifacts, thread, history) starts collapsed (`▸`); `Space` or `Enter` opens it in place (`▾`).
 - An open entry shows its Markdown body (about 12 lines, then a `▸ N more lines` row), a meta line (time, author, badges, short `head`, `+` when the tree was dirty), its links, its updates and its artifacts.
-- Links are `→` rows: `→ src/store.ts:42` opens the editor, `→ step 2` goes to the step, `→ finding: …` to the entry, `→ prompted by User: "…"` to the user message before the event, `→ plan edits, revision 3` to that diff, and `copied_from` / `forked_from` / `related` to the other binder. `Enter` follows a link; `←` goes back and `→` forward again.
+- Links are `→` rows: `→ src/store.ts:42` opens the editor, `→ step 2` goes to the step, `→ finding: …` to the entry, `→ prompted by User: "…"` to the user message before the event, `→ plan edits, revision 3` to that diff, and `copied_from` / `forked_from` to the other binder. `Enter` follows a link; `←` goes back and `→` forward again.
 - The author is left out for the root agent. Severity is shown as written, colored when it is a known level (`P0`–`P4`, `critical`, `major`, `nit`, …).
 - An event made on an abandoned `/tree` branch is dimmed and marked `off-branch`; it still counts.
 

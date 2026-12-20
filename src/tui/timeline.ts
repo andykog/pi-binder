@@ -401,18 +401,10 @@ export function createEntries({ model, palette: p, clock }: TimelineEnv) {
     switch (key) {
       case "branch":
         return make(event, { ...base, title: `Branch: ${value}` });
-      case "title":
-        return make(event, { ...base, title: `Title: ${value}` });
       case "pr": {
         const number = typeof event.number === "number" ? event.number : undefined;
         return make(event, { ...base, title: number !== undefined ? `PR #${number}` : `PR: ${value}`, links: [link(`${event.id}:url`, value, { type: "url", url: value }, "link")] });
       }
-      case "related":
-        return make(event, {
-          ...base,
-          title: `Related binder ${value.slice(0, 8)}`,
-          links: [link(`${event.id}:binder`, `binder ${value}`, { type: "binder", rootId: value }, "binder")],
-        });
       default:
         return make(event, { ...base, title: `${key}: ${value}` });
     }
@@ -462,7 +454,7 @@ export function createEntries({ model, palette: p, clock }: TimelineEnv) {
   return { entry, tabEntry, link, messageNode, telemetryRows };
 }
 
-const LINKED_FROM = { forked: "forked from this one", copied: "copied this plan", related: "related" } as const;
+const LINKED_FROM = { forked: "forked from this one", copied: "copied this plan" } as const;
 
 export function buildTimeline(env: TimelineEnv): Node[] {
   const { model, palette: p, clock } = env;
@@ -478,7 +470,7 @@ export function buildTimeline(env: TimelineEnv): Node[] {
       children: [link("forked_from:binder", `binder ${forked}`, { type: "binder", rootId: forked }, "binder")],
     });
   }
-  // The other direction: the binders that were forked from this one, copied its plan, or name it as related.
+  // The other direction: the binders that were forked from this one or copied its plan.
   for (const from of model.linkedFrom) {
     nodes.push({
       key: `linked:${from.kind}:${from.rootId}`,

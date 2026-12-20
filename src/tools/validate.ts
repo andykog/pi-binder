@@ -81,7 +81,7 @@ const WRONG_KIND: Record<IdKind, string> = {
   verification: "a verification: use binder_cancel",
   record: "a record: use binder_cancel",
   update: "an update, and updates can't be changed: change the item it is about",
-  meta: "a meta event: use binder_set_meta",
+  meta: "a meta event, which the extension writes",
 };
 
 const KIND_NAME: Record<IdKind, string> = {

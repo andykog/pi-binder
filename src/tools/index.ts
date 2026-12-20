@@ -3,7 +3,6 @@ import { cancelTools } from "./cancel.ts";
 import type { ToolEnv } from "./context.ts";
 import { enableTools } from "./enable.ts";
 import { findingTools } from "./finding.ts";
-import { metaTools } from "./meta.ts";
 import { planTools } from "./plan.ts";
 import { readTools } from "./read.ts";
 import { recordTools } from "./record.ts";
@@ -24,7 +23,6 @@ export function binderTools(env: ToolEnv): ToolDefinition<any, any>[] {
     ...verificationTools(env),
     ...recordTools(env),
     ...cancelTools(env),
-    ...metaTools(env),
     ...readTools(env),
   ];
 }

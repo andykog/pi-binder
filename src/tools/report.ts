@@ -210,7 +210,6 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
   const links = {
     forked_from: manifest?.forked_from ?? null,
     copied_from: d.revisions.flatMap((r) => (r.copiedFrom ? [r.copiedFrom.root_session] : [])),
-    related: (d.meta.get("related") ?? []).map((e) => e.value).filter((v): v is string => typeof v === "string"),
   };
 
   const steps = d.currentSteps.map(stepData);
@@ -220,7 +219,7 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
   const records = d.records.map((r) => recordData(binder, r));
   const artifacts = artifactsOf(binder, events);
   const data = {
-    title: metaValue("title") ?? (current ? planTitle(current.markdown) : null),
+    title: current ? planTitle(current.markdown) : null,
     plan_revision: current?.revision ?? null,
     steps,
     deviations,
@@ -296,7 +295,6 @@ export function buildReport(binder: Binder): { text: string; data: Record<string
     [
       ...(links.forked_from ? [`- forked from ${links.forked_from}`] : []),
       ...links.copied_from.map((id) => `- plan copied from ${id}`),
-      ...links.related.map((id) => `- related ${id}`),
       ...(data.branch ? [`- branch ${data.branch}`] : []),
       ...(data.pr ? [`- PR ${data.pr}`] : []),
     ],

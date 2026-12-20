@@ -14,7 +14,6 @@ export const BINDER_TOOL_NAMES = [
   "binder_add_verifications",
   "binder_add_records",
   "binder_cancel",
-  "binder_set_meta",
   "binder_status",
   "binder_read_plan",
   "binder_get",
