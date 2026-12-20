@@ -4,7 +4,7 @@
 
 What opens:
 
-- `/binder`: the current session's binder, on the Timeline tab. When the session has no binder yet, the binder list, with a line that says so.
+- `/binder`, or the `shortcut` key from the config (`ctrl+alt+b` by default): the current session's binder, on the Timeline tab. When the session has no binder yet, the binder list, with a line that says so.
 - `/binder <search>`: the binder whose session id, repo, branch, PR or title matches, or the list filtered by the search when more than one does.
 
 ## Screens

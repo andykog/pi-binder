@@ -80,7 +80,9 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
   // Where binders are stored, as <storageDir>/<root-session-id>/: "~/.pi/binder" (default).
   "storageDir": "~/.pi/binder",
   // Attached files are moved into the binder ("move", default) or copied ("copy").
-  "artifacts": "move"
+  "artifacts": "move",
+  // Key that opens /binder: "ctrl+alt+b" (default), another key, or false for none. Takes effect after /reload.
+  "shortcut": "ctrl+alt+b"
 }
 ```
 
