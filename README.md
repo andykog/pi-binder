@@ -69,8 +69,8 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
   "editor": "code -g {file}:{line}",
   // "always" (default), "auto": on when the session has a binder, or "manual" (binder_enable).
   "enable": "always",
-  // (default) After a run, remind the agent of steps in progress and open findings.
-  "openItemsNudge": true,
+  // After a run, remind the agent of steps in progress and open findings (default false).
+  "openItemsNudge": false,
   // Where binders are stored, as <storageDir>/<root-session-id>/: "~/.pi/binder" (default).
   "storageDir": "~/.pi/binder",
   // Attached files are moved into the binder ("move", default) or copied ("copy").

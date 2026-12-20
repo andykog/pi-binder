@@ -314,7 +314,7 @@ The extension sends these as custom messages (`display: true`). `nextTurn` messa
 | `binder-status` | after compaction, when the binder exists | `steer` when the turn is retried, else `nextTurn` |
 | `binder-status` | on resume (`/resume`, `pi -c`, `pi --session`) of a session with messages and a binder | `nextTurn` |
 | `binder-plan-edited` | the user saved a plan edit in `/binder`, or reset the plan to an earlier revision (then the first line is `The user reset the plan to revision N.`) | `nextTurn` |
-| `binder-open-items` | a run wrote to the binder and left steps in progress or findings open (`openItemsNudge: false` turns it off) | `nextTurn` |
+| `binder-open-items` | a run wrote to the binder and left steps in progress or findings open (only with `openItemsNudge: true`; off by default) | `nextTurn` |
 
 `binder-status` is the `binder_status` text, built when it is sent. Several compactions and resumes before the next prompt send one message.
 
