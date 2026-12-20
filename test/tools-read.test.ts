@@ -12,10 +12,10 @@ afterEach(() => rig && rmSync(rig.tmp, { recursive: true, force: true }));
 const steps = (count: number) => Array.from({ length: count }, (_, i) => ({ n: i + 1, title: `Step number ${i + 1}` }));
 
 describe("registration", () => {
-  it("has fifteen tools; only binder_enable is active by default and has a snippet; flat schemas", () => {
+  it("has fourteen tools; only binder_enable is active by default and has a snippet; flat schemas", () => {
     rig = makeRig();
     const tools = binderTools(rig.env);
-    expect(tools).toHaveLength(15);
+    expect(tools).toHaveLength(14);
     expect(tools.filter((t) => t.defaultActive).map((t) => t.name)).toEqual(["binder_enable"]);
     expect(tools.map((t) => t.name).filter((n) => n !== "binder_enable").sort()).toEqual([...BINDER_TOOL_NAMES].sort());
     // a snippet would repeat the description in the system prompt
@@ -53,7 +53,7 @@ describe("registration", () => {
       } as never,
       rig.env,
     );
-    expect(registered.map((t) => t.name)).toHaveLength(15);
+    expect(registered.map((t) => t.name)).toHaveLength(14);
 
     // the real handler: the child has seen the plan when it starts, so a step another session adds later is stale for it
     await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "A" }]) });

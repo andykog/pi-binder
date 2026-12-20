@@ -14,7 +14,7 @@ export { BINDER_TOOL_NAMES, enableBinderTools } from "./enable.ts";
 export { createToolEnv, openCall, tryCall } from "./context.ts";
 export type { Call, ToolEnv, ToolHost } from "./context.ts";
 
-/** All fifteen tools: `binder_enable` is active by default, the other fourteen are registered inactive. */
+/** All binder tools: `binder_enable` is active by default, the others are registered inactive. */
 export function binderTools(env: ToolEnv): ToolDefinition<any, any>[] {
   return [
     ...enableTools(env),

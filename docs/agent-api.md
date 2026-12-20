@@ -8,7 +8,7 @@ Everything the agent sees of pi-binder:
 
 ## Turning the tools on
 
-Only `binder_enable` is active by default. It adds the other fourteen tools to the active set; they appear on the next model request. The `enable` config can also turn them on by themselves (see the README).
+Only `binder_enable` is active by default. It adds the other binder tools to the active set; they appear on the next model request. The `enable` config can also turn them on by themselves (see the README).
 
 ### `binder_enable`
 
@@ -108,9 +108,10 @@ What it covers, when it is done
 ## Step 2: Implement B
 ```
 Keep existing step numbers; give new steps unused ones. Statuses are not in the document.
+To continue another session's work, pass copy_from_session_id instead of markdown: it copies that binder's plan and step statuses.
 ~~~~
 
-Input: `{ markdown: string }`.
+Input: `{ markdown?: string; copy_from_session_id?: string }`, exactly one of them (else `pass exactly one of markdown (the plan document) and copy_from_session_id (to copy another session's plan)`). `copy_from_session_id` is any session of the other binder: a full id or a unique prefix.
 
 ```
 Plan saved.
@@ -127,6 +128,15 @@ Not saved: line 3: this code fence is never closed, so the step markers below it
 ```
 
 `structuredContent`: `{ reset: number[], cleared: number[], renumbered: [{ from, to, title }] }` (`cleared`: steps that lost their description).
+
+A copy is stored like a plan write, so a step that keeps its number and title continues and one whose title changed is reset. Then each step gets the source binder's status. The result lists the copied steps with their statuses:
+
+```
+1 Step 1: Store and tools · done
+2 Step 2: Copy plan · pending
+```
+
+`Plan copied. It has no steps.` for a plan without steps. `structuredContent`: `{ steps: [{ n, title, status }] }`.
 
 ### `binder_edit_plan`
 
@@ -184,21 +194,6 @@ Done when tests pass.
   ```
 
 `structuredContent`: `{ document, revision, range: { start, end }, total_lines, steps: [{ n, title, status, start, end }] }` (`document`: the lines of this page).
-
-### `binder_copy_plan`
-
-> Copy the current plan of another session's binder into this one, to continue its work.
-
-Returns the copied steps with their statuses.
-
-Input: `{ session_id: string }` (any session of the source binder: a full id or a unique prefix).
-
-```
-1 Step 1: Store and tools · done
-2 Step 2: Copy plan · pending
-```
-
-`Plan copied. It has no steps.` for a plan without steps. `structuredContent`: `{ steps: [{ n, title, status }] }`.
 
 ### `binder_update_step`
 

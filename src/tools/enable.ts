@@ -4,11 +4,10 @@ import type { Binder } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { binderTool } from "./shared.ts";
 
-/** The fourteen tools that `binder_enable` turns on. */
+/** The tools that `binder_enable` turns on: all binder tools but itself. */
 export const BINDER_TOOL_NAMES = [
   "binder_write_plan",
   "binder_edit_plan",
-  "binder_copy_plan",
   "binder_update_step",
   "binder_add_findings",
   "binder_update_finding",

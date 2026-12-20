@@ -26,7 +26,7 @@ export class PlanChangedError extends BinderError {
 // The last plan revision each session has seen
 
 /**
- * In memory, per session id. A session starts at the current revision (`markCurrent`), and moves on write_plan, edit_plan, copy_plan,
+ * In memory, per session id. A session starts at the current revision (`markCurrent`), and moves on write_plan (also a copy), edit_plan,
  * read_plan, status, the status and plan-edited messages, and the rejection (`markCurrent`).
  * A session that was never started is not checked.
  */
@@ -120,7 +120,7 @@ export interface SetPlanInput {
   steps?: { n: number; title: string; description?: string | undefined }[] | undefined;
   markdown?: string | undefined;
   author?: Author | undefined;
-  /** The source of a copy (`binder_copy_plan`): the revision is written even when nothing changed, so the link is kept. */
+  /** The source of a copy (`binder_write_plan` with `copy_from_session_id`): the revision is written even when nothing changed, so the link is kept. */
   copiedFrom?: { root_session: string; id: string } | undefined;
 }
 
@@ -413,7 +413,7 @@ export function readPlan(ctx: PlanContext, input: { offset?: number | undefined;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// binder_copy_plan
+// binder_write_plan with copy_from_session_id
 
 export interface CopyPlanLookup {
   storageDir: string;

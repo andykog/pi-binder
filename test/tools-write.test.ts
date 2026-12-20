@@ -31,7 +31,7 @@ describe("plan tools", () => {
 
   it("binder_write_plan errors name what to do; the same plan writes nothing", async () => {
     rig = makeRig();
-    await expect(rig.call("binder_write_plan", {})).rejects.toThrow("markdown must be text: the full plan document");
+    await expect(rig.call("binder_write_plan", {})).rejects.toThrow(/exactly one of markdown/);
     await expect(rig.call("binder_write_plan", { markdown: " \n" })).rejects.toThrow(/first plan needs/);
     await expect(rig.call("binder_write_plan", { markdown: "# P\n\n<!--[ step 1 ]-->\n" })).rejects.toThrow(
       "Not saved: line 3: the step has no title; write it on the line after the marker",
@@ -49,14 +49,14 @@ describe("plan tools", () => {
     await expect(rig.call("binder_add_records", { records: [{ type: "note", title: "N" }], author: { kind: "agent" } })).rejects.toThrow(/author.name is needed/);
   });
 
-  it("binder_copy_plan copies the steps with their statuses", async () => {
+  it("binder_write_plan with copy_from_session_id copies the steps with their statuses", async () => {
     rig = makeRig();
     await rig.call("binder_write_plan", { markdown: planDoc("# Source", steps("Store", "Tools")) });
     await rig.call("binder_update_step", { step: 1, action: "resolve" });
     // a second, separate root session
     const other = writeSession(join(rig.tmp, "sessions", "--proj--"), "other-root-1", { cwd: rig.work });
     const host = rig.host({ sessionId: "other-root-1", sessionFile: other.file });
-    const result = await rig.call("binder_copy_plan", { session_id: "root-session" }, host);
+    const result = await rig.call("binder_write_plan", { copy_from_session_id: "root-session" }, host);
     expect(text(result)).toBe("1 Store · done\n2 Tools · pending");
     expect(result.structuredContent).toEqual({
       steps: [
@@ -64,8 +64,11 @@ describe("plan tools", () => {
         { n: 2, title: "Tools", status: "pending" },
       ],
     });
-    await expect(rig.call("binder_copy_plan", { session_id: "nope" }, host)).rejects.toThrow(/unknown session/);
-    await expect(rig.call("binder_copy_plan", { session_id: "root-session" })).rejects.toThrow(/own binder/);
+    await expect(rig.call("binder_write_plan", { copy_from_session_id: "nope" }, host)).rejects.toThrow(/unknown session/);
+    await expect(rig.call("binder_write_plan", { copy_from_session_id: "root-session" })).rejects.toThrow(/own binder/);
+    // exactly one of markdown and copy_from_session_id
+    await expect(rig.call("binder_write_plan", { copy_from_session_id: "  " }, host)).rejects.toThrow(/exactly one of markdown/);
+    await expect(rig.call("binder_write_plan", { markdown: "# x", copy_from_session_id: "root-session" }, host)).rejects.toThrow(/exactly one of markdown/);
   });
 });
 
