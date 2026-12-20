@@ -6,7 +6,7 @@ import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
 import { clip } from "./format.ts";
 import { authorText, count, detail, metaLine, rows } from "./render.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, binderTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, forItem, isBlank } from "./validate.ts";
 
 export const verificationTools = (env: ToolEnv) => [
@@ -21,7 +21,7 @@ export const verificationTools = (env: ToolEnv) => [
         Type.Object({
           title: Type.String({ description: 'What was checked, e.g. "npm test"' }),
           result: stringEnum(["pass", "fail", "blocked"] as const),
-          body: Type.Optional(Type.String({ description: "Commands and short output" })),
+          body: bodyField("Commands and short output"),
           step: Type.Optional(Type.Integer()),
           commit: CommitField,
           artifacts: ArtifactsField,

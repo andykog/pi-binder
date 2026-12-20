@@ -30,6 +30,9 @@ export const ArtifactsField = Type.Optional(
   ),
 );
 
+/** A `body`: the viewer renders it as Markdown, and the one word tells the agent so. */
+export const bodyField = (description?: string) => Type.Optional(Type.String({ description: description ? `Markdown. ${description}` : "Markdown" }));
+
 export const CommitField = Type.Optional(Type.String({ description: "Default: HEAD" }));
 
 /** The `structuredContent` of tools that write artifacts. */

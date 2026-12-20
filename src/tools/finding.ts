@@ -9,14 +9,14 @@ import type { ToolEnv } from "./context.ts";
 import { clip } from "./format.ts";
 import { authorText, count, detail, itemTitle, metaLine, rows, updateCall, updateResult } from "./render.ts";
 import type { Item, ResultView } from "./render.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 const FINDING_ACTIONS = ["block", "reply", "resolve", "cancel", "reopen"] as const;
 
 const findingItem = Type.Object({
   title: Type.Optional(Type.String({ description: "Default: body's first line" })),
-  body: Type.Optional(Type.String()),
+  body: bodyField(),
   severity: Type.Optional(Type.String({ description: "As given: P1, nit, ..." })),
   file: Type.Optional(Type.String()),
   line: Type.Optional(Type.Integer()),

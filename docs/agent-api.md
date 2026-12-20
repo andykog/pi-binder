@@ -35,6 +35,7 @@ Binder tools enabled. Plan revision 2, steps 1/3 done, 2 findings open. Read bin
   ```
   ai-evidence/tui.png moved to ~/.pi/binder/<root>/artifacts/3f2a91c04b1e-tui.png (binder record: read it, keep it unchanged)
   ```
+- **`body`** (findings, checks, records) is Markdown: its schema says so in one word, and the viewer renders it.
 - **`note`** is needed to `block` or `cancel` (and to `reply` to a finding).
 - **`commit`** is the commit the item is about, not the current HEAD (the extension records HEAD by itself).
 - **Errors** say what to do next. Examples:
