@@ -47,6 +47,7 @@ describe("registration", () => {
       {
         registerTool: (t: any) => registered.push(t),
         registerCommand: () => {},
+        registerShortcut: () => {},
         on: (name: string, h: any) => handlers.set(name, h),
         getActiveTools: () => [],
         setActiveTools: () => {},

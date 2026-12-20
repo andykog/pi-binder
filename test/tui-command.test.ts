@@ -113,10 +113,24 @@ describe("/binder", () => {
 
   const ctx = (mode: "tui" | "print" | "json" | "rpc", extra: object = {}) => ({ ...rig.host(), mode, hasUI: mode === "tui" || mode === "rpc", ...extra });
 
-  it("is registered by the extension", () => {
+  it("is registered by the extension, with ctrl+alt+b as a shortcut", async () => {
     const commands: Record<string, any> = {};
-    piBinder({ registerTool: () => {}, registerCommand: (name: string, options: any) => (commands[name] = options), on: () => {}, getActiveTools: () => [], setActiveTools: () => {} } as never, rig.env);
+    const shortcuts: Record<string, any> = {};
+    piBinder(
+      {
+        registerTool: () => {},
+        registerCommand: (name: string, options: any) => (commands[name] = options),
+        registerShortcut: (key: string, options: any) => (shortcuts[key] = options),
+        on: () => {},
+        getActiveTools: () => [],
+        setActiveTools: () => {},
+      } as never,
+      rig.env,
+    );
     expect(commands.binder.description).toContain("/binder");
+
+    await shortcuts["ctrl+alt+b"].handler(ctx("print"));
+    expect(written.join("")).toBe("This session has no binder yet.\n");
   });
 
   it("prints binder_status without a UI, and says so when there is no binder", async () => {
