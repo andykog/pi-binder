@@ -5,6 +5,8 @@ import { describeArtifactMove } from "../store.ts";
 import type { ArtifactMove } from "../store.ts";
 import { openCall } from "./context.ts";
 import type { Call, ToolEnv } from "./context.ts";
+import { toolRenderers } from "./render.ts";
+import type { ToolDisplay } from "./render.ts";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Schema pieces shared by the tools
@@ -44,6 +46,8 @@ export interface ToolOutput {
   text: string;
   /** The full data: `details` and `structuredContent`. */
   data: unknown;
+  /** For the chat only (`details.view`), not sent to the agent: a diff, a title. */
+  view?: Record<string, unknown>;
 }
 
 /** Artifact lines go after the text of a write tool. */
@@ -75,6 +79,8 @@ export interface ToolSpec<P extends TSchema> {
   parameters: P;
   /** Schema of `data`. */
   outputSchema: TSchema;
+  /** How the chat shows the call and its result. */
+  display?: ToolDisplay<Static<P>>;
   /** Throws `BinderError` (a message for the agent) when the call can't be done. */
   run(call: Call, params: Static<P>): ToolOutput;
 }
@@ -90,11 +96,12 @@ export function binderTool<P extends TSchema>(env: ToolEnv, spec: ToolSpec<P>): 
     parameters: spec.parameters,
     outputSchema: spec.outputSchema,
     defaultActive: spec.name === "binder_enable",
+    ...toolRenderers(spec.label, spec.display),
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
       const out = spec.run(openCall(env, ctx), params as Static<P>);
       return {
         content: [{ type: "text", text: out.text }],
-        details: out.data,
+        details: out.view ? { ...(out.data as object), view: out.view } : out.data,
         structuredContent: plainJson(out.data) as never,
       };
     },

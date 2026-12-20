@@ -4,6 +4,8 @@ import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
+import { clip } from "./format.ts";
+import { count, rows } from "./render.ts";
 import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, forItem, isBlank } from "./validate.ts";
 
@@ -27,6 +29,14 @@ export const verificationTools = (env: ToolEnv) => [
       author: AuthorField,
     }),
     outputSchema: Type.Object({ ids: Type.Array(Type.String(), { description: "One id per item, in input order" }), artifacts: ArtifactMovesSchema }),
+    display: {
+      call: (a, p) => count(a.verifications, "check", p),
+      result(r, p) {
+        const marks = { pass: p.fg("success", "✓"), fail: p.fg("error", "✗"), blocked: p.fg("warning", "!") } as Record<string, string>;
+        const items: Record<string, unknown>[] = Array.isArray(r.args.verifications) ? r.args.verifications : [];
+        return rows(items.map((v) => `${marks[v.result as string] ?? "?"} ${clip(typeof v.title === "string" ? v.title : "", 80)}`), r);
+      },
+    },
     run(call, p) {
       const items = checkList(p.verifications, "verifications");
       const author = checkAuthor(p.author);

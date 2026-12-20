@@ -120,6 +120,12 @@ export const readTools = (env: ToolEnv) => [
       offset: Type.Optional(Type.Integer({ minimum: 1 })),
       limit: Type.Optional(Type.Integer({ minimum: 1 })),
     }),
+    display: {
+      call: (a, p) =>
+        a.offset === undefined && a.limit === undefined
+          ? undefined
+          : p.fg("muted", [a.offset === undefined ? undefined : `from line ${a.offset}`, a.limit === undefined ? undefined : `${a.limit} lines`].filter(Boolean).join(" · ")),
+    },
     outputSchema: Type.Object({
       document: Type.String({ description: "The lines of this page" }),
       revision: Type.Integer(),
@@ -136,6 +142,7 @@ export const readTools = (env: ToolEnv) => [
     description:
       'Read one binder item in full: text, state, updates, artifacts. With id "report": the whole binder as one Markdown report, without the plan text. Not capped: it can be 20–50 KB.',
     parameters: Type.Object({ id: Type.String({ description: 'An item id, or "report"' }) }),
+    display: { call: (a, p) => (typeof a.id === "string" ? p.fg("accent", a.id) : undefined) },
     outputSchema: anyObject("The event, its state, updates and artifacts; or the report as data"),
     run(call, p) {
       const id = typeof p.id === "string" ? p.id.trim() : "";

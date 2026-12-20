@@ -3,9 +3,14 @@ import { deriveCached, findingKey, lookupFinding } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
+import { severityText } from "../tui/style.ts";
+import type { Palette } from "../tui/style.ts";
 import type { ToolEnv } from "./context.ts";
+import { clip } from "./format.ts";
+import { count, rows, updateCall } from "./render.ts";
+import type { ResultView } from "./render.ts";
 import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
-import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem } from "./validate.ts";
+import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 const FINDING_ACTIONS = ["block", "reply", "resolve", "cancel", "reopen"] as const;
 
@@ -24,6 +29,21 @@ const findingItem = Type.Object({
   artifacts: ArtifactsField,
 });
 
+/** One row per finding: severity, title, place; dim when it was already recorded. */
+function findingRows(r: ResultView, p: Palette): string {
+  const items: Record<string, unknown>[] = Array.isArray(r.args.findings) ? r.args.findings : [];
+  const recorded = new Set<string>(r.data.recorded ?? []);
+  const lines = items.map((item, i) => {
+    const title = clip((typeof item.title === "string" && item.title.trim()) || firstLine(item.body as string | undefined) || "", 80);
+    const severity = typeof item.severity === "string" && item.severity.trim() ? `${severityText(p, item.severity.trim())} ` : "";
+    const place = typeof item.file === "string" ? p.fg("dim", ` ${item.file}${typeof item.line === "number" ? `:${item.line}` : ""}`) : "";
+    const id: unknown = r.data.ids?.[i];
+    const known = typeof id === "string" && recorded.has(id) ? p.fg("dim", " · already recorded") : "";
+    return `${severity}${title}${place}${known}`;
+  });
+  return rows(lines, r);
+}
+
 export const findingTools = (env: ToolEnv) => [
   binderTool(env, {
     name: "binder_add_findings",
@@ -40,6 +60,7 @@ export const findingTools = (env: ToolEnv) => [
       edited: Type.Array(Type.String(), { description: "Ids whose body changed (a new version was stored)" }),
       artifacts: ArtifactMovesSchema,
     }),
+    display: { call: (a, p) => count(a.findings, "finding", p), result: findingRows },
     run(call, p) {
       const items = checkList(p.findings, "findings");
       const batchAuthor = checkAuthor(p.author);
@@ -147,6 +168,10 @@ export const findingTools = (env: ToolEnv) => [
       artifacts: ArtifactsField,
     }),
     outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }), artifacts: ArtifactMovesSchema }),
+    display: {
+      call: (a, p) => updateCall(a.id, a.action, a.note, p),
+      result: (r, p) => (typeof r.view?.title === "string" ? p.fg("muted", r.view.title) : undefined),
+    },
     run(call, p) {
       const action = checkAction(p.action, FINDING_ACTIONS, "a finding");
       const d = deriveCached(call.binder.events());
@@ -162,7 +187,7 @@ export const findingTools = (env: ToolEnv) => [
         ...(artifacts ? { artifacts } : {}),
         ...(author ? { author } : {}),
       });
-      return { text: joinLines(["Saved.", ...artifactLines(moves)]), data: { id: event.id, artifacts: moveData(moves) } };
+      return { text: joinLines(["Saved.", ...artifactLines(moves)]), data: { id: event.id, artifacts: moveData(moves) }, view: { title: titleOf("latest" in finding ? finding.latest : finding.event) } };
     },
   }),
 ];

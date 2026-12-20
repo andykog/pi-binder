@@ -4,8 +4,10 @@ import { requireStep } from "../plan.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { NewEvent } from "../store.ts";
 import type { ToolEnv } from "./context.ts";
+import { clip } from "./format.ts";
+import { count, rows } from "./render.ts";
 import { ArtifactMovesSchema, ArtifactsField, AuthorField, artifactLines, binderTool, joinLines, moveData, stringEnum } from "./shared.ts";
-import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, firstLine, forItem, isBlank, requireItem } from "./validate.ts";
+import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 /** `cites` holds event ids or `session:<session-id>#<entry-id>`. */
 function checkCites(cites: string[] | undefined): string[] | undefined {
@@ -39,6 +41,16 @@ export const recordTools = (env: ToolEnv) => [
       author: AuthorField,
     }),
     outputSchema: Type.Object({ ids: Type.Array(Type.String(), { description: "One id per item, in input order" }), artifacts: ArtifactMovesSchema }),
+    display: {
+      call: (a, p) => count(a.records, "record", p),
+      result(r, p) {
+        const items: Record<string, unknown>[] = Array.isArray(r.args.records) ? r.args.records : [];
+        return rows(
+          items.map((x) => `${p.fg("muted", String(x.type ?? ""))} ${clip(titleOf(x), 80)}`),
+          r,
+        );
+      },
+    },
     run(call, p) {
       const items = checkList(p.records, "records");
       const author = checkAuthor(p.author);

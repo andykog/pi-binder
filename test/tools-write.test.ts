@@ -21,7 +21,7 @@ describe("plan tools", () => {
     const first = await rig.call("binder_write_plan", { markdown: planDoc("# Plan", [{ n: 1, title: "Store", description: "d" }, { n: 2, title: "Tools" }]) });
     expect(text(first)).toBe("Plan saved.");
     expect(first.structuredContent).toEqual({ reset: [], cleared: [], renumbered: [] });
-    expect(first.details).toEqual({ reset: [], cleared: [], renumbered: [] });
+    expect(first.details).toMatchObject({ reset: [], cleared: [], renumbered: [], view: { created: true } });
     const second = await rig.call("binder_write_plan", { markdown: planDoc("", [{ n: 1, title: "Store and tools" }, { n: 2, title: "Tools" }]) });
     expect(text(second)).toBe(
       "Plan saved. Step 1 was reset to pending because its title changed. If a step kept its meaning, restore its status with binder_update_step. Description removed from step 1.",

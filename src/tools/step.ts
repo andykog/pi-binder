@@ -1,6 +1,8 @@
 import { Type } from "typebox";
+import { deriveCached } from "../derive.ts";
 import { updateStep } from "../plan.ts";
 import type { ToolEnv } from "./context.ts";
+import { updateCall } from "./render.ts";
 import { CommitField, binderTool, stringEnum } from "./shared.ts";
 
 export const stepTools = (env: ToolEnv) => [
@@ -18,6 +20,14 @@ export const stepTools = (env: ToolEnv) => [
       commit: CommitField,
     }),
     outputSchema: Type.Object({ id: Type.String({ description: "The id of the update" }) }),
-    run: (call, p) => updateStep(call.plan, p),
+    display: {
+      call: (a, p) => updateCall(a.step === undefined ? undefined : `step ${a.step}`, a.action, a.note, p),
+      result: (r, p) => (typeof r.view?.title === "string" ? p.fg("muted", r.view.title) : undefined),
+    },
+    run(call, p) {
+      const out = updateStep(call.plan, p);
+      const title = deriveCached(call.binder.events()).currentSteps.find((s) => s.n === p.step)?.title;
+      return title === undefined ? out : { ...out, view: { title } };
+    },
   }),
 ];
