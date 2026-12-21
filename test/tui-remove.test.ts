@@ -110,13 +110,15 @@ describe("removing binders from the list", () => {
     expect(binders()).toEqual(["root-2", "root-3"]);
   });
 
-  it("a no in the second dialog removes nothing", async () => {
+  it("with other binders selected, the first dialog marks the current one, and a no in the second removes none of them", async () => {
     confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
     const v = list();
     goTo(v, "● ");
-    v.press("x");
+    v.press(KEYS.space, KEYS.down, KEYS.space, "x");
     await v.viewer.settled();
     expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm.mock.calls[0]![1].split("\n").filter((l) => l.endsWith("(current session)"))).toHaveLength(1);
+    expect(confirm.mock.calls[1]![1]).toContain("No keeps all 2 binders.");
     expect(binders()).toEqual(["root-1", "root-2", "root-3"]);
   });
 

@@ -28,7 +28,7 @@ export interface ListOptions {
 /** How many binders the confirm dialog names; the rest are a count. */
 const NAMED_IN_DIALOG = 10;
 const CURRENT_BINDER_WARNING =
-  "This binder belongs to the running session. Its history is lost, and the agent's next write starts over with an empty binder.";
+  "The running session's binder loses its history, and the agent's next write starts over with an empty binder.";
 
 interface Columns {
   date: number;
@@ -283,10 +283,13 @@ export class ListScreen implements Screen {
 
     const storageDir = this.deps.storageDir();
     const removing = this.all.filter((b) => ids.includes(b.rootId));
-    const names = removing.slice(0, NAMED_IN_DIALOG).map((b) => `• ${[this.deps.clock.day(b.startedAt), b.repo, b.branch, b.title ?? "(untitled)"].filter(Boolean).join(" · ")}`);
+    const current = this.options.currentRootId;
+    const names = removing
+      .slice(0, NAMED_IN_DIALOG)
+      .map((b) => `• ${[this.deps.clock.day(b.startedAt), b.repo, b.branch, b.title ?? "(untitled)"].filter(Boolean).join(" · ")}${b.rootId === current ? " (current session)" : ""}`);
     if (removing.length > NAMED_IN_DIALOG) names.push(`… and ${removing.length - NAMED_IN_DIALOG} more`);
     const linkers = new Set(ids.flatMap((id) => incomingLinks(this.all, id).map((l) => l.rootId)).filter((id) => !ids.includes(id)));
-    const removesCurrent = ids.includes(this.options.currentRootId ?? "");
+    const removesCurrent = ids.includes(current ?? "");
     const what = ids.length === 1 ? "this binder" : `these ${ids.length} binders`;
     const message = [
       permanent ? `Delete ${what} for good? This can't be undone.` : `Move ${what} to the trash?`,
@@ -298,7 +301,8 @@ export class ListScreen implements Screen {
     // The current session's binder gets a second, separate question, so its warning is not lost in the first.
     const ask = async (): Promise<boolean> =>
       (await confirm(permanent ? "Delete binders" : "Move binders to the trash", message)) &&
-      (!removesCurrent || (await confirm("Remove the current session's binder", CURRENT_BINDER_WARNING)));
+      (!removesCurrent ||
+        (await confirm("Remove the current session's binder", ids.length > 1 ? `${CURRENT_BINDER_WARNING}\n\nNo keeps all ${ids.length} binders.` : CURRENT_BINDER_WARNING)));
     nav.track(
       ask().then((yes) => {
         if (!yes) return;
