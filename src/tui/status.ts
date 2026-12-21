@@ -8,7 +8,7 @@ import type { BinderFacts } from "./model.ts";
 import { STATUS } from "./steps.ts";
 import type { Palette } from "./style.ts";
 
-export interface Slot {
+interface Slot {
   text: string;
   color: ThemeColor;
 }
@@ -30,7 +30,7 @@ export function statusSlots(b: BinderFacts): Slot[] {
  * The binder's part of Pi's footer: `◐ 3/5 !2 ✗1 #36` (steps, open findings, failed checks, PR), with the glyphs of the
  * list's STATUS column. `undefined` when there is nothing to show (no binder yet, or none of these).
  */
-export function footerStatus(p: Palette, events: readonly BinderEvent[]): string | undefined {
+function footerStatus(p: Palette, events: readonly BinderEvent[]): string | undefined {
   if (events.length === 0) return undefined;
   const facts = factsOf(deriveCached(events));
   // The plan (`▤`) and the records (`≡N`) are left out: the steps show there is a plan, and records need no action.
@@ -41,7 +41,7 @@ export function footerStatus(p: Palette, events: readonly BinderEvent[]): string
 }
 
 /** The key of the binder's part of Pi's footer (`ctx.ui.setStatus`). */
-export const FOOTER_STATUS_KEY = "binder";
+const FOOTER_STATUS_KEY = "binder";
 
 /** What the footer status uses of Pi's context: `setStatus` and the theme, missing in tests and fake hosts. */
 export type StatusHost = ToolHost & {
