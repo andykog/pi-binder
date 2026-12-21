@@ -105,12 +105,13 @@ A write is rejected once when it names a step started by a newer revision (`requ
 - `session_compact`: when the binder exists, sends `binder-status` as a steer if the turn is retried, else queues it for the next prompt.
 - `before_agent_start`: adds the child line to the guidelines of a child without the tools, delivers the queued `binder-status`, and marks the plan seen when a `binder-plan-edited` message goes out.
 - `agent_settled`: when the session wrote to the binder during the run and steps are in progress or findings open, sends `binder-open-items` with the next prompt.
+- The footer status (`src/tui/status.ts`): `session_start`, `agent_settled`, `tool_execution_end` of a binder tool, and closing `/binder` set Pi's footer status `binder` to the binder as it is now (`ctx.ui.setStatus`), or clear it when there is no binder yet or `footerStatus` is false. `agent_settled` picks up what child sessions wrote during the run.
 
 The tools resolve the binder on every call from the calling session (`openCall` in `src/tools/context.ts`), so one Pi process serves the root and its in-process children. Every write marks the session as having written, for `agent_settled`.
 
 ## Config
 
-`~/.pi/agent/pi-binder.json` (under `PI_CODING_AGENT_DIR` when set), read on every use and cached by modification time (`src/config.ts`). Keys: `editor`, `enable`, `openItemsNudge`, `storageDir`, `artifacts`; see the README. A bad file shows a warning once per session, and the defaults are used.
+`~/.pi/agent/pi-binder.json` (under `PI_CODING_AGENT_DIR` when set), read on every use and cached by modification time (`src/config.ts`). Keys: `editor`, `enable`, `openItemsNudge`, `footerStatus`, `storageDir`, `artifacts`, `shortcut`; see the README. A bad file shows a warning once per session, and the defaults are used.
 
 ## Code map
 

@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import type { ThemeColor } from "@earendil-works/pi-coding-agent";
 import { matchesKey, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { TRASH_DIR, binderDir, deleteBinder, trashBinder } from "../store.ts";
 import { incomingLinks, listBinders, matchBinders } from "./model.ts";
@@ -8,7 +7,7 @@ import { RowTree } from "./rows.ts";
 import type { Node } from "./rows.ts";
 import { padLines } from "./screen.ts";
 import type { Hint, Screen, ScreenDeps } from "./screen.ts";
-import { STATUS } from "./steps.ts";
+import { statusSlots } from "./status.ts";
 import { dim, oneLine, printable } from "./style.ts";
 import { Viewport } from "./viewport.ts";
 
@@ -40,24 +39,6 @@ interface Columns {
   status: number;
   title: number;
   pr: number;
-}
-
-interface Slot {
-  text: string;
-  color: ThemeColor;
-}
-
-/** The status slots of a binder: plan, steps, open findings, failed checks, records. An empty text leaves a slot blank. */
-function statusSlots(b: BinderSummary): Slot[] {
-  // `◐` (partly done) instead of the Steps tab's `●`: the icon sums up the plan, not one step.
-  const step = b.stepsState && (b.stepsState === "in_progress" ? { ...STATUS.in_progress, icon: "◐" } : STATUS[b.stepsState]);
-  return [
-    b.hasPlan ? { text: "▤", color: "mdHeading" } : { text: "·", color: "dim" },
-    step ? { text: `${step.icon} ${b.stepsDone}/${b.stepsTotal}`, color: step.color } : { text: "", color: "dim" },
-    { text: b.openFindings > 0 ? `!${b.openFindings}` : "", color: "warning" },
-    { text: b.failedChecks > 0 ? `✗${b.failedChecks}` : "", color: "error" },
-    { text: b.records > 0 ? `≡${b.records}` : "", color: "dim" },
-  ];
 }
 
 const STATUS_HEADER = "STATUS";

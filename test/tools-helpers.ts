@@ -44,7 +44,7 @@ export function makeRig(options: { git?: GitProbe; artifacts?: "move" | "copy"; 
   const root = makeRoot(tmp);
   const active = options.active ?? ["read", "bash", "binder_enable"];
   const config: Rig["config"] = {
-    value: { config: { editor: undefined, enable: "auto", openItemsNudge: true, storageDir, artifacts: options.artifacts ?? "move", shortcut: "ctrl+alt+b" } satisfies BinderConfig },
+    value: { config: { editor: undefined, enable: "auto", openItemsNudge: true, footerStatus: true, storageDir, artifacts: options.artifacts ?? "move", shortcut: "ctrl+alt+b" } satisfies BinderConfig },
   };
   const env = createToolEnv(
     {

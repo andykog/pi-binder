@@ -51,6 +51,7 @@ Every item has an author: the agent, a subagent, or you. The Timeline shows all 
 - Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
 - `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Records and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
+- Pi's footer shows the session's binder at a glance, with the glyphs of the binder list: `◐ 3/5 !2 ✗1 #36` (steps done, open findings, failed checks, PR). `"footerStatus": false` turns it off.
 - In the chat, each binder tool call is one line (`binder update step step 3 → resolve`) with a short result; expanding it (`ctrl+o`) adds bodies, notes, authors and links. `binder_write_plan` and `binder_edit_plan` show the diff of the plan, like `edit`; an edit's diff is never collapsed. With [pi-tidy](https://www.npmjs.com/package/pi-tidy), add `binder_edit_plan` and `binder_write_plan` to `tidy.alwaysShowTools` to keep the diff out of the folded tool group.
 
 ### Use with subagents
@@ -77,6 +78,8 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
   "enable": "always",
   // After a run, remind the agent of steps in progress and open findings (default false).
   "openItemsNudge": false,
+  // Show the binder's steps, open findings, failed checks and PR in Pi's footer (default true).
+  "footerStatus": true,
   // Where binders are stored, as <storageDir>/<root-session-id>/: "~/.pi/binder" (default).
   "storageDir": "~/.pi/binder",
   // Attached files are moved into the binder ("move", default) or copied ("copy").

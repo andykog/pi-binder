@@ -6,6 +6,8 @@ import { openCall } from "../tools/index.ts";
 import type { Call, ToolEnv, ToolHost } from "../tools/index.ts";
 import { buildStatus } from "../tools/read.ts";
 import type { SessionLink } from "./actions.ts";
+import { refreshFooterStatus } from "./status.ts";
+import type { StatusHost } from "./status.ts";
 import { BinderViewer } from "./viewer.ts";
 import type { Start } from "./viewer.ts";
 
@@ -82,6 +84,8 @@ export async function runBinderCommand(env: ToolEnv, args: string, ctx: Extensio
     // About 90% of the terminal, focused; the viewer sizes itself from `tui.terminal.rows`.
     { overlay: true, overlayOptions: { anchor: "center", width: "90%", maxHeight: "90%" }, onHandle: (h) => (handle = h) },
   );
+  // The user may have edited the plan in the viewer.
+  refreshFooterStatus(env, ctx as unknown as StatusHost);
 }
 
 export function registerBinderCommand(pi: CommandPi, env: ToolEnv): void {
