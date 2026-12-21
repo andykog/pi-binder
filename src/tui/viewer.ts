@@ -243,6 +243,14 @@ export class BinderViewer implements Component {
   private forget(rootIds: string[]): void {
     for (const id of rootIds) this.binders.delete(id);
     if (this.binder && rootIds.includes(this.binder.rootId)) this.binder = undefined;
+    // The current session's binder: its next write starts a new one, so no session has seen a revision of it.
+    if (this.deps.currentRootId !== undefined && rootIds.includes(this.deps.currentRootId)) {
+      try {
+        this.deps.session?.call().env.seen.clear();
+      } catch {
+        // No session: nothing was seen.
+      }
+    }
   }
 
   private showList(options: { notice?: string; query?: string }): void {

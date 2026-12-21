@@ -61,6 +61,17 @@ describe("ids", () => {
 });
 
 describe("binder folder and manifest", () => {
+  it("a binder removed while open is gone, and the next write starts a new one", () => {
+    const binder = open();
+    binder.append({ type: "note", title: "one" });
+    rmSync(binder.dir, { recursive: true });
+    expect(binder.exists()).toBe(false);
+    expect(binder.events()).toEqual([]);
+    binder.append({ type: "note", title: "two" });
+    expect(binder.exists()).toBe(true);
+    expect(binder.events().filter((e) => e.type === "note").map((e) => (e as { title?: string }).title)).toEqual(["two"]);
+  });
+
   it("creates nothing until the first write", () => {
     const binder = open();
     expect(binder.exists()).toBe(false);

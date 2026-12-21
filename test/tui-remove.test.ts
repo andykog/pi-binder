@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SeenRevisions } from "../src/plan.ts";
 import { trashBinder } from "../src/store.ts";
+import type { Call } from "../src/tools/context.ts";
 import type { SessionLink, System } from "../src/tui/actions.ts";
 import type { Run } from "../src/tui/system.ts";
 import { makeTempDir } from "./helpers.ts";
@@ -96,16 +98,36 @@ describe("removing binders from the list", () => {
     expect(v.done).not.toHaveBeenCalled();
   });
 
-  it("the current session's binder can't be selected or removed", async () => {
+  it("the current session's binder can be removed too, after a warning that the next write starts a new one", async () => {
     const v = list();
     goTo(v, "● ");
-    expect(footer(v)).not.toContain("trash");
-    v.press(KEYS.space);
-    expect(v.text()).toContain("This session's binder can't be removed.");
+    expect(footer(v)).toContain("x trash");
     v.press("x");
     await v.viewer.settled();
-    expect(confirm).not.toHaveBeenCalled();
-    expect(binders()).toEqual(["root-1", "root-2", "root-3"]);
+    expect(confirm.mock.calls[0]![1]).toContain("This is the current session's binder. The agent's next write starts a new, empty one.");
+    expect(binders()).toEqual(["root-2", "root-3"]);
+  });
+
+  it("no session has seen a plan revision of the removed current binder any more", async () => {
+    const seen = new SeenRevisions();
+    seen.set("s1", 3);
+    const linked = { ...session, call: () => ({ env: { seen } }) as unknown as Call };
+    const v = list({ session: linked });
+    goTo(v, "● ");
+    v.press("x");
+    await v.viewer.settled();
+    expect(seen.get("s1")).toBeUndefined();
+  });
+
+  it("removing another binder leaves what the sessions have seen", async () => {
+    const seen = new SeenRevisions();
+    seen.set("s1", 3);
+    const linked = { ...session, call: () => ({ env: { seen } }) as unknown as Call };
+    const v = list({ session: linked });
+    goTo(v, "two-branch");
+    v.press("x");
+    await v.viewer.settled();
+    expect(seen.get("s1")).toBe(3);
   });
 
   it("without a Pi session nothing is removed", async () => {

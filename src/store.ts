@@ -389,7 +389,11 @@ export function openBinder(session: SessionBinder, options: BinderOptions): Bind
   const dirtyTimeoutMs = options.dirtyTimeoutMs ?? 300;
 
   let manifestMemo: Manifest | undefined;
-  const manifest = (): Manifest | undefined => (manifestMemo ??= readManifest(dir));
+  /** Remembered once read, unless the folder was removed meanwhile (the viewer can remove it): then the next write starts a new binder. */
+  const manifest = (): Manifest | undefined => {
+    if (manifestMemo && !existsSync(manifestFile)) manifestMemo = undefined;
+    return (manifestMemo ??= readManifest(dir));
+  };
 
   /** Creates the folder and the manifest once. A losing racer reads the winner's manifest. */
   const ensureManifest = () => {

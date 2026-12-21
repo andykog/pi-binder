@@ -203,9 +203,9 @@ export class ListScreen implements Screen {
     const id = this.selected();
     const hints: Hint[] = [{ key: "↑↓", label: "move" }];
     if (id) hints.push({ key: "Enter", label: "open" });
-    if (id && id !== this.options.currentRootId) hints.push({ key: "Space", label: this.marked.has(id) ? "unselect" : "select" });
+    if (id) hints.push({ key: "Space", label: this.marked.has(id) ? "unselect" : "select" });
     if (this.marked.size > 0) hints.push({ key: "x", label: `trash ${this.marked.size}` });
-    else if (id && id !== this.options.currentRootId) hints.push({ key: "x", label: "trash" });
+    else if (id) hints.push({ key: "x", label: "trash" });
     hints.push({ key: "Esc", label: this.query !== "" ? "clear filter" : this.marked.size > 0 ? "unselect all" : this.options.hasBack() ? "back" : "close" });
     return hints;
   }
@@ -257,11 +257,10 @@ export class ListScreen implements Screen {
     this.rebuild();
   }
 
-  /** `Space`: selects or unselects the binder on the selected row. The current session's binder can't be selected. */
+  /** `Space`: selects or unselects the binder on the selected row. */
   private toggleMark(): void {
     const id = this.selected();
     if (!id) return;
-    if (id === this.options.currentRootId) return this.deps.nav.note("This session's binder can't be removed.");
     if (!this.marked.delete(id)) this.marked.add(id);
     this.tree.invalidate();
   }
@@ -277,7 +276,6 @@ export class ListScreen implements Screen {
     const ids = this.marked.size > 0 ? [...this.marked] : selected ? [selected] : [];
     if (ids.length === 0) return;
     const nav = this.deps.nav;
-    if (ids.includes(this.options.currentRootId ?? "")) return nav.note("This session's binder can't be removed.");
     const confirm = this.options.confirm;
     if (!confirm) return nav.note("Removing a binder needs a Pi session to confirm it.");
 
@@ -286,11 +284,13 @@ export class ListScreen implements Screen {
     const names = removing.slice(0, NAMED_IN_DIALOG).map((b) => `• ${[this.deps.clock.day(b.startedAt), b.repo, b.branch, b.title ?? "(untitled)"].filter(Boolean).join(" · ")}`);
     if (removing.length > NAMED_IN_DIALOG) names.push(`… and ${removing.length - NAMED_IN_DIALOG} more`);
     const linkers = new Set(ids.flatMap((id) => incomingLinks(this.all, id).map((l) => l.rootId)).filter((id) => !ids.includes(id)));
+    const removesCurrent = ids.includes(this.options.currentRootId ?? "");
     const what = ids.length === 1 ? "this binder" : `these ${ids.length} binders`;
     const message = [
       permanent ? `Delete ${what} for good? This can't be undone.` : `Move ${what} to the trash?`,
       "",
       ...names,
+      ...(removesCurrent ? ["", "This is the current session's binder. The agent's next write starts a new, empty one."] : []),
       ...(linkers.size > 0 ? ["", `${linkers.size} other ${linkers.size === 1 ? "binder links" : "binders link"} to ${ids.length === 1 ? "it" : "them"}.`] : []),
     ].join("\n");
 
