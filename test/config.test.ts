@@ -24,15 +24,20 @@ const write = (text: string, mtimeSeconds?: number) => {
 describe("loadConfig", () => {
   it("uses defaults, without a warning, when there is no file", () => {
     expect(loadConfig({ agentDir, home })).toEqual({
-      config: { editor: undefined, enable: "always", openItemsNudge: false, storageDir: "/home/test/.pi/binder", artifacts: "move" },
+      config: { editor: undefined, enable: "always", openItemsNudge: false, storageDir: "/home/test/.pi/binder", artifacts: "move", shortcut: "ctrl+alt+b" },
     });
   });
 
   it("reads all keys and expands ~ in storageDir", () => {
-    write(JSON.stringify({ editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, storageDir: "~/binders", artifacts: "copy" }));
+    write(JSON.stringify({ editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, storageDir: "~/binders", artifacts: "copy", shortcut: "ctrl+b" }));
     expect(loadConfig({ agentDir, home })).toEqual({
-      config: { editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, storageDir: "/home/test/binders", artifacts: "copy" },
+      config: { editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, storageDir: "/home/test/binders", artifacts: "copy", shortcut: "ctrl+b" },
     });
+  });
+
+  it("turns the shortcut off with false", () => {
+    write(JSON.stringify({ shortcut: false }));
+    expect(loadConfig({ agentDir, home }).config.shortcut).toBe(false);
   });
 
   it("keeps an absolute storageDir as it is", () => {
@@ -62,10 +67,10 @@ describe("loadConfig", () => {
   });
 
   it("uses the default for a key of the wrong type, keeps the valid keys, and names the keys in the warning", () => {
-    write(JSON.stringify({ enable: "sometimes", openItemsNudge: "yes", artifacts: "copy", editor: 5, storageDir: "" }));
+    write(JSON.stringify({ enable: "sometimes", openItemsNudge: "yes", artifacts: "copy", editor: 5, storageDir: "", shortcut: true }));
     const { config, warning } = loadConfig({ agentDir, home });
-    expect(config).toEqual({ editor: undefined, enable: "always", openItemsNudge: false, storageDir: "/home/test/.pi/binder", artifacts: "copy" });
-    for (const key of ["enable", "openItemsNudge", "editor", "storageDir"]) expect(warning).toContain(`"${key}"`);
+    expect(config).toEqual({ editor: undefined, enable: "always", openItemsNudge: false, storageDir: "/home/test/.pi/binder", artifacts: "copy", shortcut: "ctrl+alt+b" });
+    for (const key of ["enable", "openItemsNudge", "editor", "storageDir", "shortcut"]) expect(warning).toContain(`"${key}"`);
     expect(warning).not.toContain('"artifacts"');
   });
 

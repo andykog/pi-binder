@@ -113,10 +113,35 @@ describe("/binder", () => {
 
   const ctx = (mode: "tui" | "print" | "json" | "rpc", extra: object = {}) => ({ ...rig.host(), mode, hasUI: mode === "tui" || mode === "rpc", ...extra });
 
-  it("is registered by the extension", () => {
+  const register = () => {
     const commands: Record<string, any> = {};
-    piBinder({ registerTool: () => {}, registerCommand: (name: string, options: any) => (commands[name] = options), on: () => {}, getActiveTools: () => [], setActiveTools: () => {} } as never, rig.env);
+    const shortcuts: Record<string, any> = {};
+    piBinder(
+      {
+        registerTool: () => {},
+        registerCommand: (name: string, options: any) => (commands[name] = options),
+        registerShortcut: (key: string, options: any) => (shortcuts[key] = options),
+        on: () => {},
+        getActiveTools: () => [],
+        setActiveTools: () => {},
+      } as never,
+      rig.env,
+    );
+    return { commands, shortcuts };
+  };
+
+  it("is registered by the extension, with the configured shortcut (ctrl+alt+b by default)", async () => {
+    const { commands, shortcuts } = register();
     expect(commands.binder.description).toContain("/binder");
+    expect(Object.keys(shortcuts)).toEqual(["ctrl+alt+b"]);
+
+    await shortcuts["ctrl+alt+b"].handler(ctx("print"));
+    expect(written.join("")).toBe("This session has no binder yet.\n");
+
+    rig.config.value = { config: { ...rig.config.value.config, shortcut: "ctrl+b" } };
+    expect(Object.keys(register().shortcuts)).toEqual(["ctrl+b"]);
+    rig.config.value = { config: { ...rig.config.value.config, shortcut: false } };
+    expect(register().shortcuts).toEqual({});
   });
 
   it("prints binder_status without a UI, and says so when there is no binder", async () => {

@@ -11,6 +11,8 @@ export interface BinderConfig {
   /** Absolute path, `~` expanded. */
   storageDir: string;
   artifacts: "move" | "copy";
+  /** Key that opens /binder, e.g. "ctrl+alt+b"; false = none. Read when Pi loads the extension. */
+  shortcut: string | false;
 }
 
 export interface LoadedConfig {
@@ -41,6 +43,7 @@ function defaults(home: string): BinderConfig {
     openItemsNudge: false,
     storageDir: join(home, ".pi", "binder"),
     artifacts: "move",
+    shortcut: "ctrl+alt+b",
   };
 }
 
@@ -76,6 +79,11 @@ export function parseConfig(raw: unknown, home: string = homedir()): LoadedConfi
   if (obj.artifacts !== undefined) {
     if (obj.artifacts === "move" || obj.artifacts === "copy") config.artifacts = obj.artifacts;
     else bad("artifacts", '"move" or "copy"');
+  }
+  if (obj.shortcut !== undefined) {
+    if (obj.shortcut === false) config.shortcut = false;
+    else if (typeof obj.shortcut === "string" && obj.shortcut.trim() !== "") config.shortcut = obj.shortcut.trim();
+    else bad("shortcut", 'a key such as "ctrl+alt+b", or false');
   }
 
   return problems.length > 0

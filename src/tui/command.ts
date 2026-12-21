@@ -1,6 +1,6 @@
 import { getMarkdownTheme } from "@earendil-works/pi-coding-agent";
-import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
-import type { OverlayHandle } from "@earendil-works/pi-tui";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { KeyId, OverlayHandle } from "@earendil-works/pi-tui";
 import { listBinders, matchBinders } from "./model.ts";
 import { openCall } from "../tools/index.ts";
 import type { Call, ToolEnv, ToolHost } from "../tools/index.ts";
@@ -30,9 +30,9 @@ export function statusText(call: Call | undefined, problem: string | undefined):
 }
 
 /** What the viewer uses of Pi's `ExtensionAPI`: the message to the agent after a plan edit, and Pi's editor setting. */
-export type CommandPi = Pick<ExtensionAPI, "registerCommand" | "sendMessage" | "getSettings">;
+export type CommandPi = Pick<ExtensionAPI, "registerCommand" | "registerShortcut" | "sendMessage" | "getSettings">;
 
-export async function runBinderCommand(env: ToolEnv, args: string, ctx: ExtensionCommandContext, pi?: Pick<CommandPi, "sendMessage" | "getSettings">): Promise<void> {
+export async function runBinderCommand(env: ToolEnv, args: string, ctx: ExtensionContext, pi?: Pick<CommandPi, "sendMessage" | "getSettings">): Promise<void> {
   const host = ctx as unknown as ToolHost;
   let call: Call | undefined;
   let problem: string | undefined;
@@ -84,9 +84,16 @@ export async function runBinderCommand(env: ToolEnv, args: string, ctx: Extensio
   );
 }
 
-export function registerBinderCommand(pi: Pick<CommandPi, "registerCommand" | "sendMessage" | "getSettings">, env: ToolEnv): void {
+export function registerBinderCommand(pi: CommandPi, env: ToolEnv): void {
   pi.registerCommand("binder", {
     description: "Open the binder viewer: /binder [session id or search]",
     handler: (args, ctx) => runBinderCommand(env, args, ctx, pi),
+  });
+  // The config `shortcut` (default ctrl+alt+b, free in Pi's default keys) opens /binder with no argument.
+  const shortcut = env.config().config.shortcut;
+  if (shortcut === false) return;
+  pi.registerShortcut(shortcut as KeyId, {
+    description: "Open the binder viewer (/binder)",
+    handler: (ctx) => runBinderCommand(env, "", ctx, pi),
   });
 }

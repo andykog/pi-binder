@@ -49,7 +49,7 @@ Every item has an author: the agent, a subagent, or you. The Timeline shows all 
 ## Use
 
 - Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
-- `/binder` opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`. In its revision history (`d`), `r` resets the plan to an earlier revision. Press `e` to edit the plan and its steps yourself, as one Markdown file: the plan text, then the steps, each one starting at a hidden `<!--[ step N ]-->` marker (give a new step an unused number). The agent sees your changes with the next prompt.
+- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 - In the chat, each binder tool call is one line (`binder update step step 3 → resolve`) with a short result; expanding it (`ctrl+o`) adds bodies, notes, authors and links. `binder_write_plan` and `binder_edit_plan` show the diff of the plan, like `edit`; an edit's diff is never collapsed. With [pi-tidy](https://www.npmjs.com/package/pi-tidy), add `binder_edit_plan` and `binder_write_plan` to `tidy.alwaysShowTools` to keep the diff out of the folded tool group.
 
@@ -80,7 +80,9 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
   // Where binders are stored, as <storageDir>/<root-session-id>/: "~/.pi/binder" (default).
   "storageDir": "~/.pi/binder",
   // Attached files are moved into the binder ("move", default) or copied ("copy").
-  "artifacts": "move"
+  "artifacts": "move",
+  // Key that opens /binder: "ctrl+alt+b" (default), another key, or false for none.
+  "shortcut": "ctrl+alt+b"
 }
 ```
 
