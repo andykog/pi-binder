@@ -27,6 +27,8 @@ export interface ListOptions {
 
 /** How many binders the confirm dialog names; the rest are a count. */
 const NAMED_IN_DIALOG = 10;
+const CURRENT_BINDER_WARNING =
+  "This binder belongs to the running session. Its history is lost, and the agent's next write starts over with an empty binder.";
 
 interface Columns {
   date: number;
@@ -290,12 +292,15 @@ export class ListScreen implements Screen {
       permanent ? `Delete ${what} for good? This can't be undone.` : `Move ${what} to the trash?`,
       "",
       ...names,
-      ...(removesCurrent ? ["", "This is the current session's binder. The agent's next write starts a new, empty one."] : []),
       ...(linkers.size > 0 ? ["", `${linkers.size} other ${linkers.size === 1 ? "binder links" : "binders link"} to ${ids.length === 1 ? "it" : "them"}.`] : []),
     ].join("\n");
 
+    // The current session's binder gets a second, separate question, so its warning is not lost in the first.
+    const ask = async (): Promise<boolean> =>
+      (await confirm(permanent ? "Delete binders" : "Move binders to the trash", message)) &&
+      (!removesCurrent || (await confirm("Remove the current session's binder", CURRENT_BINDER_WARNING)));
     nav.track(
-      confirm(permanent ? "Delete binders" : "Move binders to the trash", message).then((yes) => {
+      ask().then((yes) => {
         if (!yes) return;
         const done: string[] = [];
         let toFolder = 0;

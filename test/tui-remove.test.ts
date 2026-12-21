@@ -98,14 +98,34 @@ describe("removing binders from the list", () => {
     expect(v.done).not.toHaveBeenCalled();
   });
 
-  it("the current session's binder can be removed too, after a warning that the next write starts a new one", async () => {
+  it("the current session's binder can be removed too, after a second dialog that warns the next write starts a new one", async () => {
     const v = list();
     goTo(v, "● ");
     expect(footer(v)).toContain("x trash");
     v.press("x");
     await v.viewer.settled();
-    expect(confirm.mock.calls[0]![1]).toContain("This is the current session's binder. The agent's next write starts a new, empty one.");
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm.mock.calls[0]![1]).not.toContain("running session");
+    expect(confirm.mock.calls[1]).toEqual(["Remove the current session's binder", expect.stringContaining("the agent's next write starts over with an empty binder")]);
     expect(binders()).toEqual(["root-2", "root-3"]);
+  });
+
+  it("a no in the second dialog removes nothing", async () => {
+    confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const v = list();
+    goTo(v, "● ");
+    v.press("x");
+    await v.viewer.settled();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(binders()).toEqual(["root-1", "root-2", "root-3"]);
+  });
+
+  it("another binder gets one dialog only", async () => {
+    const v = list();
+    goTo(v, "two-branch");
+    v.press("x");
+    await v.viewer.settled();
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 
   it("no session has seen a plan revision of the removed current binder any more", async () => {
