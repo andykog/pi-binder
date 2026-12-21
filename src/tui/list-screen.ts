@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { ThemeColor } from "@earendil-works/pi-coding-agent";
 import { matchesKey, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { TRASH_DIR, binderDir, deleteBinder, trashBinder } from "../store.ts";
 import { incomingLinks, listBinders, matchBinders } from "./model.ts";
@@ -7,6 +8,7 @@ import { RowTree } from "./rows.ts";
 import type { Node } from "./rows.ts";
 import { padLines } from "./screen.ts";
 import type { Hint, Screen, ScreenDeps } from "./screen.ts";
+import { STATUS } from "./steps.ts";
 import { dim, oneLine, printable } from "./style.ts";
 import { Viewport } from "./viewport.ts";
 
@@ -33,16 +35,37 @@ const CURRENT_BINDER_WARNING =
 interface Columns {
   date: number;
   repo: number;
-  branch: number;
+  /** The width of each status slot; 0 for a slot no binder in the list fills. */
+  slots: number[];
+  status: number;
   pr: number;
-  open: number;
   title: number;
 }
+
+interface Slot {
+  text: string;
+  color: ThemeColor;
+}
+
+/** The status slots of a binder: plan, steps, open findings, failed checks, records. An empty text leaves a slot blank. */
+function statusSlots(b: BinderSummary): Slot[] {
+  // `◐` (partly done) instead of the Steps tab's `●`: the icon sums up the plan, not one step.
+  const step = b.stepsState && (b.stepsState === "in_progress" ? { ...STATUS.in_progress, icon: "◐" } : STATUS[b.stepsState]);
+  return [
+    b.hasPlan ? { text: "▤", color: "mdHeading" } : { text: "·", color: "dim" },
+    step ? { text: `${step.icon} ${b.stepsDone}/${b.stepsTotal}`, color: step.color } : { text: "", color: "dim" },
+    { text: b.openFindings > 0 ? `!${b.openFindings}` : "", color: "warning" },
+    { text: b.failedChecks > 0 ? `✗${b.failedChecks}` : "", color: "error" },
+    { text: b.records > 0 ? `≡${b.records}` : "", color: "dim" },
+  ];
+}
+
+const STATUS_HEADER = "STATUS";
 
 const cell = (text: string, width: number): string => truncateToWidth(text, width, "…", true);
 
 /**
- * The binder list: date, repo, branch, PR, title, open findings. `/` filters it, `Space` selects binders (`✓`), `x` moves
+ * The binder list: date, repo, status (plan, steps, open findings, failed checks, records), PR, title. `/` filters it, `Space` selects binders (`✓`), `x` moves
  * them (or the binder on the selected row) to the OS trash (else to `<storageDir>/.trash`), `X` deletes them for good.
  */
 export class ListScreen implements Screen {
@@ -113,7 +136,7 @@ export class ListScreen implements Screen {
       key: "header",
       kind: "info",
       title: "",
-      render: (w) => dim(p, this.row(columns(w), { date: "DATE", repo: "REPO", branch: "BRANCH", pr: "PR", title: "TITLE", open: "OPEN" }, "  ")),
+      render: (w) => dim(p, this.row(columns(w), { date: "DATE", repo: "REPO", status: STATUS_HEADER, pr: "PR", title: "TITLE" }, "  ")),
     });
     for (const b of list) {
       nodes.push({
@@ -126,10 +149,9 @@ export class ListScreen implements Screen {
             {
               date: this.deps.clock.day(b.startedAt),
               repo: b.repo,
-              branch: b.branch ?? "",
+              status: this.status(columns(w), b),
               pr: b.prNumber !== undefined ? `#${b.prNumber}` : "",
               title: b.title ?? "",
-              open: b.openFindings > 0 ? String(b.openFindings) : "",
             },
             b.rootId === this.options.currentRootId ? p.fg("accent", "● ") : this.marked.has(b.rootId) ? p.fg("accent", "✓ ") : "  ",
             b,
@@ -144,19 +166,27 @@ export class ListScreen implements Screen {
     const longest = (pick: (b: BinderSummary) => string) => Math.max(0, ...list.map((b) => visibleWidth(pick(b))));
     const date = 10;
     const pr = 6;
-    const open = 4;
     const repo = Math.max(4, Math.min(longest((b) => b.repo), narrow ? 12 : 18));
-    let branch = Math.max(6, Math.min(longest((b) => b.branch ?? ""), narrow ? 16 : 28));
-    const fixed = (b: number) => 2 + date + 2 + repo + 2 + b + 2 + pr + 2 + open + 1 + 2;
-    if (w - fixed(branch) < 12) branch = Math.max(6, branch - (12 - (w - fixed(branch))));
-    return { date, repo, branch, pr, open, title: Math.max(4, w - fixed(branch)) };
+    const all = list.map(statusSlots);
+    const slots = all[0]!.map((_, i) => Math.max(0, ...all.map((s) => visibleWidth(s[i]!.text))));
+    const filled = slots.filter((n) => n > 0);
+    const status = Math.max(STATUS_HEADER.length, filled.reduce((sum, n) => sum + n, 0) + filled.length - 1);
+    // The lead (`● `), the cells with two spaces between them, one space at the end.
+    const fixed = 2 + date + 2 + repo + 2 + status + 2 + pr + 2 + 1;
+    return { date, repo, slots, status, pr, title: Math.max(4, w - fixed) };
   }
 
-  private row(c: Columns, v: Record<"date" | "repo" | "branch" | "pr" | "title" | "open", string>, lead: string, b?: BinderSummary): string {
+  /** The status slots of a binder, each padded to its column so the slots line up from row to row. */
+  private status(c: Columns, b: BinderSummary): string {
+    const p = this.deps.palette;
+    const parts = statusSlots(b).flatMap((s, i) => (c.slots[i]! > 0 ? [p.fg(s.color, s.text) + " ".repeat(c.slots[i]! - visibleWidth(s.text))] : []));
+    return parts.join(" ").trimEnd();
+  }
+
+  private row(c: Columns, v: Record<"date" | "repo" | "status" | "pr" | "title", string>, lead: string, b?: BinderSummary): string {
     const p = this.deps.palette;
     const title = b && !b.title ? dim(p, "(untitled)") : oneLine(v.title);
-    const open = " ".repeat(Math.max(0, c.open - visibleWidth(v.open))) + v.open;
-    return `${lead}${cell(v.date, c.date)}  ${cell(v.repo, c.repo)}  ${cell(v.branch, c.branch)}  ${cell(v.pr, c.pr)}  ${cell(title, c.title)}  ${b && b.openFindings > 0 ? p.fg("warning", open) : open}`;
+    return `${lead}${cell(v.date, c.date)}  ${cell(v.repo, c.repo)}  ${cell(v.status, c.status)}  ${cell(v.pr, c.pr)}  ${cell(title, c.title)}`;
   }
 
   wheel(delta: number): void {

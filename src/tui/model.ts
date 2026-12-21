@@ -3,10 +3,11 @@ import { join } from "node:path";
 import { currentPr, derive, deriveCached, latestMeta } from "../derive.ts";
 import { buildSessionIndex } from "../session-read.ts";
 import type { SessionIndex } from "../session-read.ts";
-import type { Derived, FindingView, StepRun } from "../derive.ts";
+import type { Derived, FindingView, StepRun, StepState } from "../derive.ts";
 import { TRASH_DIR, binderDir, parseEvents, readEvents, readManifest } from "../store.ts";
 import type { BinderEvent, Manifest } from "../store.ts";
 import { planTitle } from "../tools/format.ts";
+import { failedVerifications } from "../tools/read.ts";
 
 /** The facts of a binder that the list shows and searches. */
 export interface BinderFacts {
@@ -16,6 +17,24 @@ export interface BinderFacts {
   title: string | undefined;
   /** `open` and `blocked` findings: the ones that need action. */
   openFindings: number;
+  hasPlan: boolean;
+  stepsDone: number;
+  stepsTotal: number;
+  /** Where the steps stand as one state, undefined without steps (see `stepsState`). */
+  stepsState: StepState | undefined;
+  /** Failed checks not passed since (the rule of `binder_status`). */
+  failedChecks: number;
+  /** Records that are not cancelled or replaced. */
+  records: number;
+}
+
+/** One state for all steps: any blocked, else all done or cancelled, else any started, else pending. */
+function stepsState(steps: readonly StepRun[]): StepState | undefined {
+  if (steps.length === 0) return undefined;
+  if (steps.some((s) => s.status === "blocked")) return "blocked";
+  if (steps.every((s) => s.status === "done" || s.status === "cancelled")) return "done";
+  if (steps.some((s) => s.status !== "pending")) return "in_progress";
+  return "pending";
 }
 
 /** The findings that need action: `open` and `blocked`. */
@@ -34,6 +53,12 @@ export function factsOf(d: Derived): BinderFacts {
     prUrl: pr?.url,
     title: plan && plan.markdown.trim() !== "" ? planTitle(plan.markdown) : undefined,
     openFindings: d.findings.filter(needsAction).length,
+    hasPlan: plan !== undefined,
+    stepsDone: d.currentSteps.filter((s) => s.status === "done").length,
+    stepsTotal: d.currentSteps.length,
+    stepsState: stepsState(d.currentSteps),
+    failedChecks: failedVerifications(d).length,
+    records: d.records.filter((r) => r.state === "active").length,
   };
 }
 
@@ -168,8 +193,6 @@ export interface BinderModel extends BinderFacts {
   d: Derived;
   /** The step (as it was when the event was written) that each event is about. */
   stepOf: Map<BinderEvent, StepRun>;
-  stepsDone: number;
-  stepsTotal: number;
   artifactCount: number;
   /** The links that other binders have to this one, read with the binder. */
   linkedFrom: IncomingLink[];
@@ -194,8 +217,6 @@ export function loadBinderModel(storageDir: string, rootId: string): BinderModel
     events,
     d,
     stepOf,
-    stepsDone: d.currentSteps.filter((s) => s.status === "done").length,
-    stepsTotal: d.currentSteps.length,
     artifactCount: events.reduce((n, e) => n + (e.artifacts?.length ?? 0), 0),
     linkedFrom: incomingLinks(listBinders(storageDir), rootId),
     sessions: buildSessionIndex({ rootId, manifest, events }),

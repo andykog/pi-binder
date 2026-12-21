@@ -31,6 +31,29 @@ describe("binder list data", () => {
     expect(listBinders(dir).map((b) => b.rootId)).toEqual(["root-3", "root-1", "root-2"]);
   });
 
+  it("has the facts of the STATUS column: plan, steps, open findings, failed checks, records", () => {
+    const list = listBinders(dir);
+    const status = (id: string) => {
+      const b = list.find((x) => x.rootId === id)!;
+      return { hasPlan: b.hasPlan, steps: `${b.stepsState} ${b.stepsDone}/${b.stepsTotal}`, open: b.openFindings, failed: b.failedChecks, records: b.records };
+    };
+    expect(status("root-1")).toEqual({ hasPlan: true, steps: "in_progress 1/4", open: 1, failed: 1, records: 3 });
+    expect(status("root-2")).toEqual({ hasPlan: false, steps: "undefined 0/0", open: 1, failed: 0, records: 0 });
+    expect(status("root-3")).toEqual({ hasPlan: true, steps: "undefined 0/0", open: 0, failed: 0, records: 0 }); // a plan without steps
+  });
+
+  it("sums up the steps: blocked wins, then all done or cancelled, then any started, else pending", () => {
+    const plan = ev("plan", { markdown: "# P", steps: [{ n: 1, title: "A" }, { n: 2, title: "B" }], reset: [] });
+    const state = (...updates: [number, string][]) => {
+      writeBinder(dir, "steps", [plan, ...updates.map(([step, action]) => ev("update", { step, action }))]);
+      return listBinders(dir).find((b) => b.rootId === "steps")!.stepsState;
+    };
+    expect(state()).toBe("pending");
+    expect(state([1, "resolve"])).toBe("in_progress"); // between steps: started, nothing running
+    expect(state([1, "resolve"], [2, "block"])).toBe("blocked");
+    expect(state([1, "resolve"], [2, "cancel"])).toBe("done");
+  });
+
   it("is cached by the modification time of events.jsonl", () => {
     const first = listBinders(dir);
     expect(listBinders(dir)[0]).toBe(first[0]); // nothing read again

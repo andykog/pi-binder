@@ -38,7 +38,7 @@ describe("removing binders from the list", () => {
       return { status: 0 };
     };
     const v = list({ session, system: { run, platform: "linux" } });
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     v.press("x");
     await v.viewer.settled();
     expect(runs).toEqual([["gio", "trash", join(dir, "root-2")]]);
@@ -50,7 +50,7 @@ describe("removing binders from the list", () => {
 
   it("without an OS trash, x moves the binder to the storage dir's .trash, naming it and the binders that link to it", async () => {
     const v = list();
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     expect(footer(v)).toContain("x trash");
     expect(footer(v)).not.toContain("X"); // delete for good works, but is not offered
     v.press("x");
@@ -58,16 +58,16 @@ describe("removing binders from the list", () => {
     expect(confirm).toHaveBeenCalledWith("Move binders to the trash", `Move this binder to the trash?\n\n• 2025-12-10 · two · two-branch · (untitled)\n\n1 other binder links to it.`);
     expect(binders()).toEqual(["root-1", "root-3"]);
     expect(existsSync(join(dir, ".trash", "root-2", "events.jsonl"))).toBe(true);
-    expect(v.text()).not.toContain("two-branch");
+    expect(v.text()).not.toContain(" two ");
     expect(v.text(300)).toContain(`Moved 1 binder to ${join(dir, ".trash")}.`);
   });
 
   it("Space selects and unselects binders in place, x acts on the selected ones, X deletes them for good", async () => {
     const v = list();
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     expect(footer(v)).toContain("Space select");
     v.press(KEYS.space);
-    expect(v.selected()).toContain("two-branch"); // the selected row stays
+    expect(v.selected()).toContain(" two "); // the selected row stays
     expect(footer(v)).toContain("Space unselect");
     v.press(KEYS.space);
     expect(v.text()).not.toContain("✓");
@@ -88,7 +88,7 @@ describe("removing binders from the list", () => {
   it("a no keeps the binders and their selection; Esc unselects all before it closes", async () => {
     confirm.mockResolvedValue(false);
     const v = list();
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     v.press(KEYS.space, "x");
     await v.viewer.settled();
     expect(binders()).toEqual(["root-1", "root-2", "root-3"]);
@@ -124,7 +124,7 @@ describe("removing binders from the list", () => {
 
   it("another binder gets one dialog only", async () => {
     const v = list();
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     v.press("x");
     await v.viewer.settled();
     expect(confirm).toHaveBeenCalledTimes(1);
@@ -146,7 +146,7 @@ describe("removing binders from the list", () => {
     seen.set("s1", 3);
     const linked = { ...session, call: () => ({ env: { seen } }) as unknown as Call };
     const v = list({ session: linked });
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     v.press("x");
     await v.viewer.settled();
     expect(seen.get("s1")).toBe(3);
@@ -154,7 +154,7 @@ describe("removing binders from the list", () => {
 
   it("without a Pi session nothing is removed", async () => {
     const v = list({ session: undefined });
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     v.press("x");
     await v.viewer.settled();
     expect(v.text()).toContain("Removing a binder needs a Pi session to confirm it.");
@@ -164,7 +164,7 @@ describe("removing binders from the list", () => {
   it("the binder you came from is forgotten when it is removed: Esc closes", async () => {
     const v = makeViewer(dir, { view: "binder", rootId: "root-2" }, { rows: 30, currentRootId: "root-1", session });
     v.press("l");
-    goTo(v, "two-branch");
+    goTo(v, " two ");
     v.press("x");
     await v.viewer.settled();
     v.press(KEYS.escape);
