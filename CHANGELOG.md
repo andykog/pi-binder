@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/andykog/pi-binder/compare/v0.1.7...v0.1.8) (2026-12-21)
+
+
+### Features
+
+* **tui:** open the binder viewer with ctrl+alt+b ([#34](https://github.com/andykog/pi-binder/issues/34)) ([cc197cf](https://github.com/andykog/pi-binder/commit/cc197cfb6dc35d3539c142088e4b0bdb3dee9057))
+
 ## [0.1.7](https://github.com/andykog/pi-binder/compare/v0.1.6...v0.1.7) (2026-12-20)
 
 
