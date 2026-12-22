@@ -59,6 +59,8 @@ Every list has one selected row (`▌`). The footer shows only the keys that wor
 | `ctrl+f` / `ctrl+b`, `ctrl+d` / `ctrl+u`, `g` / `G` | page, half page, top / bottom (also Pi's own scroll keybindings) |
 | `Esc` | close Plan edits, clear a filter or search, or close the overlay |
 
+When the content is taller than the view, a thick part of the right border (`┃`) shows where you are in it.
+
 In fullscreen mode the mouse works too: the wheel scrolls, and a click on a tab, a footer hint or a row does what its key does.
 
 ## The editor (`e`)

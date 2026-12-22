@@ -1,6 +1,7 @@
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
 import type { Actions } from "./actions.ts";
 import type { Clock, Palette } from "./style.ts";
+import type { Thumb } from "./viewport.ts";
 
 /** One footer hint: `Enter` `open`. A click on it presses the key. */
 export interface Hint {
@@ -67,6 +68,8 @@ export interface Screen {
   bar(width: number): string;
   /** Exactly `height` lines of `width` columns. */
   render(width: number, height: number): string[];
+  /** Where the scrollbar thumb is after `render`; undefined when nothing scrolls. */
+  thumb(): Thumb | undefined;
   hints(): Hint[];
   handleInput(data: string): void;
   /** Reads the files again when they changed; true when something did. */

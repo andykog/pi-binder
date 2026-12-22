@@ -6,30 +6,30 @@ exports[`telemetry > shows telemetry, with a child group, at 80 columns 1`] = `
 ├──────────────────────────────────────────────────────────────────────────────┤
 │    ✎ Message: Please add a lock to the manifest                         User │
 │      ◇ assistant: Looking at the store                                       │
-│      ▫ read src/store.ts                                                     │
-│  ▸ ◈ Decision: Use a lock file                                               │
-│  ▸ ⇄ Deviation: Pi's helpers instead of jsdiff                    off-branch │
-│  ▸ ✎ Message: actually try jsdiff and keep the old output               User │
-│      ◇ assistant: jsdiff it is                                               │
-│      ▫ bash npm i diff                                                       │
-│  ▸ · Note: jsdiff it is                                                      │
-│      ▫ subagent also check the tests                                         │
-│    ✎ Task for subagent:aaa1: Review the diff in src/store.ts                 │
-│    ┄ subagent:aaa1                                                           │
-│        ◇ assistant: reading the diff                                         │
-│        ▫ read src/store.ts                                                   │
-│    ⚑ Finding: Race in manifest create                    subagent:aaa1  open │
-│    ✎ Steer for subagent:aaa1: also check the tests                           │
-│    ┄ subagent:aaa1                                                           │
-│        ◇ assistant: checking the tests                                       │
-│        ▫ bash npm test                                                       │
-│    ✎ Steer for subagent:aaa1: stop after one finding          unknown sender │
-│    ┄ subagent:aaa1                                                           │
-│        ◇ assistant: stopping                                                 │
-│    · Note: From a session that is gone                         subagent:gh01 │
-│▌   ✎ Task for subagent:bbb2: Summarize the plan                              │
-│    ┄ subagent:bbb2                                                           │
-│        ◇ assistant: the summary                                              │
+│      ▫ read src/store.ts                                                     ┃
+│  ▸ ◈ Decision: Use a lock file                                               ┃
+│  ▸ ⇄ Deviation: Pi's helpers instead of jsdiff                    off-branch ┃
+│  ▸ ✎ Message: actually try jsdiff and keep the old output               User ┃
+│      ◇ assistant: jsdiff it is                                               ┃
+│      ▫ bash npm i diff                                                       ┃
+│  ▸ · Note: jsdiff it is                                                      ┃
+│      ▫ subagent also check the tests                                         ┃
+│    ✎ Task for subagent:aaa1: Review the diff in src/store.ts                 ┃
+│    ┄ subagent:aaa1                                                           ┃
+│        ◇ assistant: reading the diff                                         ┃
+│        ▫ read src/store.ts                                                   ┃
+│    ⚑ Finding: Race in manifest create                    subagent:aaa1  open ┃
+│    ✎ Steer for subagent:aaa1: also check the tests                           ┃
+│    ┄ subagent:aaa1                                                           ┃
+│        ◇ assistant: checking the tests                                       ┃
+│        ▫ bash npm test                                                       ┃
+│    ✎ Steer for subagent:aaa1: stop after one finding          unknown sender ┃
+│    ┄ subagent:aaa1                                                           ┃
+│        ◇ assistant: stopping                                                 ┃
+│    · Note: From a session that is gone                         subagent:gh01 ┃
+│▌   ✎ Task for subagent:bbb2: Summarize the plan                              ┃
+│    ┄ subagent:bbb2                                                           ┃
+│        ◇ assistant: the summary                                              ┃
 │ Telemetry on · 1 session file missing                                        │
 │ ↑↓ move · e editor · t hide telemetry · l binders                            │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
@@ -41,30 +41,30 @@ exports[`telemetry > shows telemetry, with a child group, at 120 columns 1`] = `
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │    ✎ Message: Please add a lock to the manifest                                                                 User │
 │      ◇ assistant: Looking at the store                                                                               │
-│      ▫ read src/store.ts                                                                                             │
-│  ▸ ◈ Decision: Use a lock file                                                                                       │
-│  ▸ ⇄ Deviation: Pi's helpers instead of jsdiff                                                            off-branch │
-│  ▸ ✎ Message: actually try jsdiff and keep the old output                                                       User │
-│      ◇ assistant: jsdiff it is                                                                                       │
-│      ▫ bash npm i diff                                                                                               │
-│  ▸ · Note: jsdiff it is                                                                                              │
-│      ▫ subagent also check the tests                                                                                 │
-│    ✎ Task for subagent:aaa1: Review the diff in src/store.ts                                                         │
-│    ┄ subagent:aaa1                                                                                                   │
-│        ◇ assistant: reading the diff                                                                                 │
-│        ▫ read src/store.ts                                                                                           │
-│    ⚑ Finding: Race in manifest create                                                            subagent:aaa1  open │
-│    ✎ Steer for subagent:aaa1: also check the tests                                                                   │
-│    ┄ subagent:aaa1                                                                                                   │
-│        ◇ assistant: checking the tests                                                                               │
-│        ▫ bash npm test                                                                                               │
-│    ✎ Steer for subagent:aaa1: stop after one finding                                                  unknown sender │
-│    ┄ subagent:aaa1                                                                                                   │
-│        ◇ assistant: stopping                                                                                         │
-│    · Note: From a session that is gone                                                                 subagent:gh01 │
-│▌   ✎ Task for subagent:bbb2: Summarize the plan                                                                      │
-│    ┄ subagent:bbb2                                                                                                   │
-│        ◇ assistant: the summary                                                                                      │
+│      ▫ read src/store.ts                                                                                             ┃
+│  ▸ ◈ Decision: Use a lock file                                                                                       ┃
+│  ▸ ⇄ Deviation: Pi's helpers instead of jsdiff                                                            off-branch ┃
+│  ▸ ✎ Message: actually try jsdiff and keep the old output                                                       User ┃
+│      ◇ assistant: jsdiff it is                                                                                       ┃
+│      ▫ bash npm i diff                                                                                               ┃
+│  ▸ · Note: jsdiff it is                                                                                              ┃
+│      ▫ subagent also check the tests                                                                                 ┃
+│    ✎ Task for subagent:aaa1: Review the diff in src/store.ts                                                         ┃
+│    ┄ subagent:aaa1                                                                                                   ┃
+│        ◇ assistant: reading the diff                                                                                 ┃
+│        ▫ read src/store.ts                                                                                           ┃
+│    ⚑ Finding: Race in manifest create                                                            subagent:aaa1  open ┃
+│    ✎ Steer for subagent:aaa1: also check the tests                                                                   ┃
+│    ┄ subagent:aaa1                                                                                                   ┃
+│        ◇ assistant: checking the tests                                                                               ┃
+│        ▫ bash npm test                                                                                               ┃
+│    ✎ Steer for subagent:aaa1: stop after one finding                                                  unknown sender ┃
+│    ┄ subagent:aaa1                                                                                                   ┃
+│        ◇ assistant: stopping                                                                                         ┃
+│    · Note: From a session that is gone                                                                 subagent:gh01 ┃
+│▌   ✎ Task for subagent:bbb2: Summarize the plan                                                                      ┃
+│    ┄ subagent:bbb2                                                                                                   ┃
+│        ◇ assistant: the summary                                                                                      ┃
 │ Telemetry on · 1 session file missing                                                                                │
 │ ↑↓ move · e editor · t hide telemetry · l binders                                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"

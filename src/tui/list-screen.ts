@@ -10,6 +10,7 @@ import type { Hint, Screen, ScreenDeps } from "./screen.ts";
 import { statusSlots } from "./status.ts";
 import { dim, oneLine, printable } from "./style.ts";
 import { Viewport } from "./viewport.ts";
+import type { Thumb } from "./viewport.ts";
 
 export interface ListOptions {
   /** A line above the list, for example "This session has no binder yet." */
@@ -202,6 +203,10 @@ export class ListScreen implements Screen {
   render(width: number, height: number): string[] {
     const { lines, focus, reveal } = this.tree.render(width);
     return padLines(this.viewport.render(lines, width, height, focus, reveal), height);
+  }
+
+  thumb(): Thumb | undefined {
+    return this.viewport.thumb;
   }
 
   /** `X` (delete for good) works but is left out of the footer, so it is not pressed by accident. */
