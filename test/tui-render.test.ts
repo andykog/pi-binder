@@ -172,9 +172,9 @@ describe("colors", () => {
     const finding = ev("finding", { title: "Fixed" });
     writeBinder(dir, "sparse", [finding, ev("update", { about: finding.id, action: "resolve" })]);
     const v = makeViewer(dir, timeline("sparse"), { rows: 20, palette: tagged });
-    expect(v.render(220)[1]).toContain("<b><accent>[Timeline]</accent></b>  <dim>Plan</dim>  <dim>Steps</dim>  <muted>Findings (0)</muted>  <dim>Artifacts (0)</dim>  <dim>Records (0)</dim>");
-    v.press("6"); // it still opens
-    expect(v.render(220)[1]).toContain("<b><accent>[Records (0)]</accent></b>");
+    expect(v.render(220)[1]).toContain("<b><accent>Timeline</accent></b>  <dim>Plan</dim>  <dim>Steps</dim>  <muted>Findings (0)</muted>  <dim>Records (0)</dim>  <dim>Artifacts (0)</dim>");
+    v.press("5"); // it still opens
+    expect(v.render(220)[1]).toContain("<b><accent>Records (0)</accent></b>");
   });
 
   it("gives human and bot entries a title color that agent entries do not have", () => {

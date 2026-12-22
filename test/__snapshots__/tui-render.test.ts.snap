@@ -2,7 +2,7 @@
 
 exports[`Timeline > collapsed, with artifacts, day separators and badges, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────╮
-│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)  Records (3)      │
+│ Timeline  Plan  Steps (1/4)  Findings (1)  Records (3)  Artifacts (3)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                            │
 │    ≡ Branch: feat/binder-store                                               │
@@ -41,7 +41,7 @@ exports[`Timeline > collapsed, with artifacts, day separators and badges, at 80 
 
 exports[`Timeline > collapsed, with artifacts, day separators and badges, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)  Records (3)                                              │
+│ Timeline  Plan  Steps (1/4)  Findings (1)  Records (3)  Artifacts (3)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                                                                    │
 │    ≡ Branch: feat/binder-store                                                                                       │
@@ -80,7 +80,7 @@ exports[`Timeline > collapsed, with artifacts, day separators and badges, at 120
 
 exports[`Timeline > opens an empty binder (only the session event) and a binder without a plan 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (0)  Artifacts (0)  Records (0)            │
+│ Timeline  Plan  Steps  Findings (0)  Records (0)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Nothing recorded yet.                                                       │
 │                                                                              │
@@ -101,7 +101,7 @@ exports[`Timeline > opens an empty binder (only the session event) and a binder 
 
 exports[`Timeline > opens an empty binder (only the session event) and a binder without a plan 2`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (0)  Artifacts (0)  Records (2)            │
+│ Timeline  Plan  Steps  Findings (0)  Records (2)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                            │
 │    ◆ Requirement: No plan here                                          User │
@@ -122,7 +122,7 @@ exports[`Timeline > opens an empty binder (only the session event) and a binder 
 
 exports[`Timeline > with open entries (finding with links, deviation with an open artifact, plan revision), at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────╮
-│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)  Records (3)      │
+│ Timeline  Plan  Steps (1/4)  Findings (1)  Records (3)  Artifacts (3)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                            │
 │    ≡ Branch: feat/binder-store                                               │
@@ -188,7 +188,7 @@ exports[`Timeline > with open entries (finding with links, deviation with an ope
 
 exports[`Timeline > with open entries (finding with links, deviation with an open artifact, plan revision), at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-store · PR #7 ──────────────────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps (1/4)  Findings (1)  Artifacts (3)  Records (3)                                              │
+│ Timeline  Plan  Steps (1/4)  Findings (1)  Records (3)  Artifacts (3)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                                                                    │
 │    ≡ Branch: feat/binder-store                                                                                       │
@@ -254,7 +254,7 @@ exports[`Timeline > with open entries (finding with links, deviation with an ope
 
 exports[`Timeline > wraps the full title of an open entry and moves author and badges to the meta line 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (1)  Artifacts (0)  Records (1)            │
+│ Timeline  Plan  Steps  Findings (1)  Records (1)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                            │
 │▌ ▾ ⚑ Finding: The reviewer found that two sessions creating the manifest at  │

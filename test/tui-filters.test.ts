@@ -16,7 +16,7 @@ const open = (rows = 60) => makeViewer(dir, { view: "binder", rootId: "tabs" }, 
 type V = ReturnType<typeof open>;
 const footer = (v: V) => v.render(100).at(-2)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
 const status = (v: V) => v.render(100).at(-3)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
-const bar = (v: V) => v.render(100)[1]!.replace(/[│ ]+$/, "").replace(/^│ /, "");
+const bar = (v: V) => v.bar().trim();
 /** The rows of the body that are entries (the first part of each line, without the gutter). */
 const rows = (v: V) => v.text(100).split("\n").slice(3, -3).map((l) => l.replace(/^│[▌ ] ?/, "").replace(/ *│$/, "")).filter((l) => l.trim() !== "");
 
@@ -123,7 +123,7 @@ describe("search with /", () => {
     v.press("4", "/", ..."typo", KEYS.enter);
     expect(v.text()).toContain("Typo in the README");
     expect(v.text()).not.toContain("Hook runs twice");
-    v.press("5", "/", ..."diff", KEYS.enter);
+    v.press("6", "/", ..."diff", KEYS.enter);
     expect(v.text()).toContain("diff-view.png");
     expect(v.text()).not.toContain("test-output.txt");
     v.press("3");

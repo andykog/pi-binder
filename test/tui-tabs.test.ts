@@ -17,7 +17,7 @@ const open = (rootId = "tabs", rows = 60) => makeViewer(dir, { view: "binder", r
 type V = ReturnType<typeof open>;
 const footer = (v: V) => v.render(100).at(-2)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
 const status = (v: V) => v.render(100).at(-3)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
-const bar = (v: V) => v.render(100)[1]!;
+const bar = (v: V) => v.bar();
 /** On the Findings tab: the state filter from open and blocked to every state (`f`, `s`, then `Esc` leaves the filter row). */
 const showAll = (v: V) => v.press("f", "s", KEYS.escape);
 
@@ -490,7 +490,7 @@ describe("Artifacts tab", () => {
 
   it("shows the size of an open artifact once, in the preview", () => {
     const v = open("tabs", 40);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     const text = v.text();
     expect(text.match(/\b120 B\b/g)).toHaveLength(1);
     expect(text).toMatch(/10:00\s*│/);
@@ -499,13 +499,13 @@ describe("Artifacts tab", () => {
   for (const width of [80, 120]) {
     it(`lists artifacts with caption, size and owning event, at ${width} columns`, () => {
       const v = open();
-      v.press("5");
+      v.press("6");
       expect(v.text(width)).toMatchSnapshot();
     });
 
     it(`opens a text artifact to its first lines and an image to a text line without image support, at ${width} columns`, () => {
       const v = open("tabs", 40);
-      v.press("5", KEYS.enter);
+      v.press("6", KEYS.enter);
       goTo(v, "diff-view.png");
       v.press(KEYS.enter);
       expect(v.text(width)).toMatchSnapshot();
@@ -514,7 +514,7 @@ describe("Artifacts tab", () => {
 
   it("has no markers, and Enter shows the first lines or the preview", () => {
     const v = open();
-    v.press("5");
+    v.press("6");
     expect(v.text()).not.toMatch(/[▸▾]/);
     expect(footer(v)).toBe("↑↓ move · Space first lines · e editor · o open · r reveal · y copy path");
     v.press(KEYS.enter);
@@ -529,7 +529,7 @@ describe("Artifacts tab", () => {
   it("shows an image inline when the terminal supports it", () => {
     setCapabilities({ images: "kitty", trueColor: true, hyperlinks: true });
     const v = open();
-    v.press("5");
+    v.press("6");
     goTo(v, "diff-view.png");
     v.press(KEYS.enter);
     const lines = v.render(80);
@@ -544,7 +544,7 @@ describe("Artifacts tab", () => {
     writeBinder(dir, "ten", [ev("note", { ...at("10:00"), title: "Ten lines", artifacts: [{ path: `artifacts/${name}`, caption: "Ten", size: 60 }] })]);
     writeArtifact(dir, "ten", name, Array.from({ length: 10 }, (_, i) => `ten line ${i + 1}\n`).join(""));
     const v = open("ten", 60);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     expect(v.text()).toContain("ten line 10");
     expect(v.text()).not.toContain("more line");
   });
@@ -557,7 +557,7 @@ describe("Artifacts tab", () => {
     });
     const preview = (rows: number) => {
       const v = open("big", rows);
-      v.press("5", KEYS.enter);
+      v.press("6", KEYS.enter);
       return v;
     };
 
@@ -615,7 +615,7 @@ describe("Artifacts tab", () => {
     writeBinder(dir, "odd", events);
     writeArtifact(dir, "odd", "dddddddddddd-blob.bin", Buffer.from([1, 2, 0, 3]));
     const v = open("odd", 30);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     expect(v.text()).toContain("(file missing)");
     v.press(KEYS.enter, KEYS.down);
     goTo(v, "blob.bin");
@@ -623,7 +623,7 @@ describe("Artifacts tab", () => {
     expect(v.text()).toContain("(binary file)");
     writeBinder(dir, "none", [ev("note", { title: "x" })]);
     const n = open("none", 20);
-    n.press("5");
+    n.press("6");
     expect(n.text()).toContain("No artifacts.");
   });
 });
@@ -649,7 +649,7 @@ describe("Records tab", () => {
     it(`shows the active records by type, at ${width} columns`, () => {
       writeRecords();
       const v = open("records", 30);
-      v.press("6");
+      v.press("5");
       expect(v.text(width)).toMatchSnapshot();
     });
   }
@@ -657,7 +657,7 @@ describe("Records tab", () => {
   it("starts with the active records; the state filter shows the others, under their headings", () => {
     writeRecords();
     const v = open("records", 40);
-    v.press("6");
+    v.press("5");
     expect(v.text()).toContain("Filter: state active · 5 of 7 shown");
     expect(v.text()).not.toContain("Use a lock file");
     expect(v.text()).not.toContain("Wrong note");
@@ -673,7 +673,7 @@ describe("Records tab", () => {
   it("a replaced record links to the record that replaced it, and back", () => {
     writeRecords();
     const v = open("records", 40);
-    v.press("6");
+    v.press("5");
     goTo(v, "Decision: Use O_EXCL");
     v.press(KEYS.enter);
     goTo(v, "→ replaces decision: Use a lock file");
@@ -706,7 +706,7 @@ describe("Records tab", () => {
     const second = ev("deviation", { ...at("09:30"), title: "Second deviation", body: "Second text." });
     writeBinder(dir, "devs", [first, second]);
     const v = open("devs", 30);
-    v.press("6");
+    v.press("5");
     goTo(v, "Second deviation");
     v.press(KEYS.enter);
     writeBinder(dir, "devs", [first, second, ev("update", { ...at("09:40"), about: first.id, action: "cancel", note: "Undone" })]);
@@ -719,12 +719,12 @@ describe("Records tab", () => {
   it("says so when there are no records or none is active", () => {
     writeBinder(dir, "no-records", [ev("finding", { title: "x" })]);
     const none = open("no-records", 20);
-    none.press("6");
+    none.press("5");
     expect(none.text()).toContain("No records.");
     const note = ev("note", { title: "x" });
     writeBinder(dir, "cancelled-records", [note, ev("update", { about: note.id, action: "cancel", note: "no" })]);
     const v = open("cancelled-records", 20);
-    v.press("6");
+    v.press("5");
     expect(v.text()).toContain("Nothing matches.");
   });
 });
@@ -876,7 +876,7 @@ describe("links", () => {
 
   it("an artifact's event link goes to the Timeline and ← comes back to the Artifacts tab", () => {
     const v = open();
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     goTo(v, "→ Check: npm test");
     v.press(KEYS.enter);
     expect(bar(v)).toContain("[Timeline]");
@@ -1119,11 +1119,11 @@ describe("width safety", () => {
         goTo(v, "Comments");
         v.press(KEYS.enter);
         check("comments open");
-        v.press("5");
+        v.press("6");
         check("artifacts");
         v.press(KEYS.enter);
         check("artifact open");
-        v.press("6");
+        v.press("5");
         check("records");
         openRows(["逸脱"]);
         v.press("1");

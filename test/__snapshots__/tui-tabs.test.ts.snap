@@ -2,7 +2,7 @@
 
 exports[`Artifacts tab > lists artifacts with caption, size and owning event, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │▌   ❏ test-output.txt · Full test log         Check: npm test · step 2  120 B │
 │    ❏ diff-view.png · Plan edits diff      Deviation: Pi's diff helper…  70 B │
@@ -59,7 +59,7 @@ exports[`Artifacts tab > lists artifacts with caption, size and owning event, at
 
 exports[`Artifacts tab > lists artifacts with caption, size and owning event, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │▌   ❏ test-output.txt · Full test log                                                 Check: npm test · step 2  120 B │
 │    ❏ diff-view.png · Plan edits diff                                              Deviation: Pi's diff helper…  70 B │
@@ -116,7 +116,7 @@ exports[`Artifacts tab > lists artifacts with caption, size and owning event, at
 
 exports[`Artifacts tab > opens a text artifact to its first lines and an image to a text line without image support, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │    ❏ test-output.txt · Full test log                                         │
 │  │ 120 B                                                                     │
@@ -155,7 +155,7 @@ exports[`Artifacts tab > opens a text artifact to its first lines and an image t
 
 exports[`Artifacts tab > opens a text artifact to its first lines and an image to a text line without image support, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  Findings (4)  [Artifacts (2)]  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │    ❏ test-output.txt · Full test log                                                                                 │
 │  │ 120 B                                                                                                             │
@@ -194,7 +194,7 @@ exports[`Artifacts tab > opens a text artifact to its first lines and an image t
 
 exports[`Findings tab > shows all findings with comments grouped by thread and an open finding's thread, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ▸ ⚑ Finding: Hook runs twice                              reviewer  P2 open │
 │▌ ▾ ⚑ Finding: Copy drops blocked notes                                       │
@@ -242,7 +242,7 @@ exports[`Findings tab > shows all findings with comments grouped by thread and a
 
 exports[`Findings tab > shows all findings with comments grouped by thread and an open finding's thread, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  ▸ ⚑ Finding: Hook runs twice                                                                      reviewer  P2 open │
 │▌ ▾ ⚑ Finding: Copy drops blocked notes                                                                               │
@@ -290,7 +290,7 @@ exports[`Findings tab > shows all findings with comments grouped by thread and a
 
 exports[`Findings tab > shows open and blocked findings by default, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Filter: state open + blocked · 4 of 5 shown                                 │
 │▌ ▸ ⚑ Finding: Hook runs twice                              reviewer  P2 open │
@@ -347,7 +347,7 @@ exports[`Findings tab > shows open and blocked findings by default, at 80 column
 
 exports[`Findings tab > shows open and blocked findings by default, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  Steps (1/5)  [Findings (4)]  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  Filter: state open + blocked · 4 of 5 shown                                                                         │
 │▌ ▸ ⚑ Finding: Hook runs twice                                                                      reviewer  P2 open │
@@ -404,7 +404,7 @@ exports[`Findings tab > shows open and blocked findings by default, at 120 colum
 
 exports[`Plan tab > shows Plan edits for the latest and the first revision, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Plan edits · revision 2 of 2 · Tue 16 Dec 10:25 · main                      │
 │  ⇄ during implementation                                                     │
@@ -461,7 +461,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 
 exports[`Plan tab > shows Plan edits for the latest and the first revision, at 80 columns 2`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Plan edits · revision 1 of 2 · Tue 16 Dec 09:10 · main                      │
 │                                                                              │
@@ -518,7 +518,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 
 exports[`Plan tab > shows Plan edits for the latest and the first revision, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  Plan edits · revision 2 of 2 · Tue 16 Dec 10:25 · main                                                              │
 │  ⇄ during implementation                                                                                             │
@@ -575,7 +575,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 
 exports[`Plan tab > shows Plan edits for the latest and the first revision, at 120 columns 2`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  Plan edits · revision 1 of 2 · Tue 16 Dec 09:10 · main                                                              │
 │                                                                                                                      │
@@ -632,7 +632,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 
 exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  revision 2 of 2 · Tue 16 Dec 10:25 · main                                   │
 │                                                                              │
@@ -689,7 +689,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 80 
 
 exports[`Plan tab > shows the latest revision as Markdown under a header, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  revision 2 of 2 · Tue 16 Dec 10:25 · main                                                                           │
 │                                                                                                                      │
@@ -746,7 +746,7 @@ exports[`Plan tab > shows the latest revision as Markdown under a header, at 120
 
 exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps  Findings (0)  Artifacts (0)  Records (1)            │
+│ Timeline  Plan  Steps  Findings (0)  Records (1)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  No plan.                                                                    │
 │                                                                              │
@@ -767,7 +767,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 
 exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 2`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  [Steps]  Findings (0)  Artifacts (0)  Records (1)            │
+│ Timeline  Plan  Steps  Findings (0)  Records (1)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  No plan.                                                                    │
 │                                                                              │
@@ -788,7 +788,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 
 exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 3`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  [Plan]  Steps  Findings (0)  Artifacts (0)  Records (1)                                                    │
+│ Timeline  Plan  Steps  Findings (0)  Records (1)  Artifacts (0)                                                      │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  No plan.                                                                                                            │
 │                                                                                                                      │
@@ -809,7 +809,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 
 exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does nothing 4`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  [Steps]  Findings (0)  Artifacts (0)  Records (1)                                                    │
+│ Timeline  Plan  Steps  Findings (0)  Records (1)  Artifacts (0)                                                      │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  No plan.                                                                                                            │
 │                                                                                                                      │
@@ -830,7 +830,7 @@ exports[`Plan tab > without a plan, the Plan and Steps tabs say so, and d does n
 
 exports[`Records tab > shows the active records by type, at 80 columns 1`] = `
 "╭─ pi-binder · PR #7 ──────────────────────────────────────────────────────────╮
-│ Timeline  Plan  Steps  Findings (0)  Artifacts (0)  [Records (5)]            │
+│ Timeline  Plan  Steps  Findings (0)  Records (5)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Filter: state active · 5 of 7 shown                                         │
 │  Requirements                                                                │
@@ -860,7 +860,7 @@ exports[`Records tab > shows the active records by type, at 80 columns 1`] = `
 
 exports[`Records tab > shows the active records by type, at 120 columns 1`] = `
 "╭─ pi-binder · PR #7 ──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  Steps  Findings (0)  Artifacts (0)  [Records (5)]                                                    │
+│ Timeline  Plan  Steps  Findings (0)  Records (5)  Artifacts (0)                                                      │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  Filter: state active · 5 of 7 shown                                                                                 │
 │  Requirements                                                                                                        │
@@ -890,7 +890,7 @@ exports[`Records tab > shows the active records by type, at 120 columns 1`] = `
 
 exports[`Steps tab > shows the collapsed tab, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  pi-binder extension · revision 2 of 2 · 5 steps                             │
 │                                                                              │
@@ -929,7 +929,7 @@ exports[`Steps tab > shows the collapsed tab, at 80 columns 1`] = `
 
 exports[`Steps tab > shows the collapsed tab, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  pi-binder extension · revision 2 of 2 · 5 steps                                                                     │
 │                                                                                                                      │
@@ -968,7 +968,7 @@ exports[`Steps tab > shows the collapsed tab, at 120 columns 1`] = `
 
 exports[`Steps tab > shows the steps, an open step with its history and a deviation, and earlier steps, at 80 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────╮
-│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)  Records (2)      │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  pi-binder extension · revision 2 of 2 · 5 steps                             │
 │                                                                              │
@@ -1034,7 +1034,7 @@ exports[`Steps tab > shows the steps, an open step with its history and a deviat
 
 exports[`Steps tab > shows the steps, an open step with its history and a deviation, and earlier steps, at 120 columns 1`] = `
 "╭─ pi-binder · feat/binder-viewer ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Timeline  Plan  [Steps (1/5)]  Findings (4)  Artifacts (2)  Records (2)                                              │
+│ Timeline  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)                                                │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  pi-binder extension · revision 2 of 2 · 5 steps                                                                     │
 │                                                                                                                      │

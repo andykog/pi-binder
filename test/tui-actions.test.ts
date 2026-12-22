@@ -173,7 +173,7 @@ describe("what e opens", () => {
 
   it("an artifact: the stored file itself, with no line", async () => {
     const s = await setup();
-    s.v.press("5");
+    s.v.press("6");
     expect(s.footer()).toBe("↑↓ move · Space first lines · e editor · o open · r reveal · y copy path");
     s.v.press("e");
     expect(s.runs[0]!.command).toMatch(/^ed '.*\/artifacts\/[0-9a-f]{12}-test\.txt':1$/);
@@ -572,7 +572,7 @@ describe("the message to the agent", () => {
 describe("o, r and y", () => {
   it("o opens the artifact with the OS opener, r reveals it, y copies its absolute path (Linux)", async () => {
     const s = await setup({ platform: "linux" });
-    s.v.press("5");
+    s.v.press("6");
     const file = readdirSync(join(rig.storageDir, rig.root.rootId, "artifacts"))[0]!;
     const path = join(rig.storageDir, rig.root.rootId, "artifacts", file);
     s.v.press("o");
@@ -588,7 +588,7 @@ describe("o, r and y", () => {
     const written: string[] = [];
     const s = await setup({ fail: (r) => (r.options?.input !== undefined ? { status: null, error: "ENOENT" } : undefined) });
     const v = makeViewer(rig.storageDir, { view: "binder", rootId: rig.root.rootId }, { rows: 60, system: { run: s.run, write: (t) => void written.push(t), tmpdir: s.tmp, platform: "linux" } });
-    v.press("5", "y");
+    v.press("6", "y");
     expect(s.runs.filter((r) => r.options?.input !== undefined).map((r) => r.command)).toEqual(["xclip", "xsel", "wl-copy"]);
     expect(written.at(-1)).toMatch(/^\x1b\]52;c;[A-Za-z0-9+/=]+\x07$/);
     expect(v.text()).toContain("Copied the path with the terminal");
@@ -627,7 +627,7 @@ describe("o, r and y", () => {
     const s = await setup();
     const shot = rig.file("shot.png", "not really a png");
     await rig.call("binder_add_records", { records: [{ type: "note", title: "Screenshot", artifacts: [{ path: shot }] }] });
-    s.v.press("5");
+    s.v.press("6");
     goTo(s.v, "shot.png");
     expect(s.footer()).toBe("↑↓ move · Space preview · o open · r reveal · y copy path");
     s.v.press("e");
@@ -637,7 +637,7 @@ describe("o, r and y", () => {
 
   it("a failing opener is reported", async () => {
     const s = await setup({ fail: (r) => (r.command === "xdg-open" ? { status: 3 } : undefined) });
-    s.v.press("5", "o");
+    s.v.press("6", "o");
     expect(s.status()).toBe("Could not open the file: xdg-open exited with code 3.");
   });
 
@@ -682,14 +682,14 @@ describe("commands per platform", () => {
 
   it("the viewer picks the command by platform", async () => {
     const s = await setup({ platform: "darwin" });
-    s.v.press("5", "o");
+    s.v.press("6", "o");
     expect(s.runs.at(-1)!.command).toBe("open");
     s.v.press("r");
     expect(s.runs.at(-1)!.args[0]).toBe("-R");
     s.v.press("y");
     expect(s.runs.at(-1)!.command).toBe("pbcopy");
     const w = await setup({ platform: "win32" });
-    w.v.press("5", "r");
+    w.v.press("6", "r");
     expect(w.runs.at(-1)!.command).toBe("explorer");
     expect(w.status()).toBe(""); // explorer exits with 1 although it worked: only a start error counts
   });

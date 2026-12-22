@@ -49,7 +49,7 @@ Every item has an author: the agent, a subagent, or you. The Timeline shows all 
 ## Use
 
 - Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
-- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Artifacts and Records. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`.
+- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Records and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`.
 - `/binder <search>` opens another binder by repo, branch, PR, title or session id.
 - In the chat, each binder tool call is one line (`binder update step step 3 → resolve`) with a short result; expanding it (`ctrl+o`) adds bodies, notes, authors and links. `binder_write_plan` and `binder_edit_plan` show the diff of the plan, like `edit`; an edit's diff is never collapsed. With [pi-tidy](https://www.npmjs.com/package/pi-tidy), add `binder_edit_plan` and `binder_write_plan` to `tidy.alwaysShowTools` to keep the diff out of the folded tool group.
 

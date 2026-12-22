@@ -25,8 +25,8 @@ export const TABS = [
   { id: "plan", label: "Plan" },
   { id: "steps", label: "Steps" },
   { id: "findings", label: "Findings" },
-  { id: "artifacts", label: "Artifacts" },
   { id: "records", label: "Records" },
+  { id: "artifacts", label: "Artifacts" },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 /** The tabs that are lists of rows; Plan is text. */
@@ -204,11 +204,11 @@ export class BinderScreen implements Screen {
   }
 
   /**
-   * The tab labels as the bar draws them, the current one in brackets, and the columns between them. When they are too
-   * wide for the bar, the gaps shrink; when that is not enough, only the current tab keeps its count.
+   * The tab labels as the bar draws them, and the columns between them. When they are too wide for the bar, the gaps
+   * shrink; when that is not enough, only the current tab keeps its count.
    */
   private tabLabels(): { tabs: { id: TabId; text: string }[]; gap: number } {
-    const labels = (counts: boolean) => TABS.map(({ id, label }) => (id === this.tab ? { id, text: `[${this.label(id)}]` } : { id, text: counts ? this.label(id) : label }));
+    const labels = (counts: boolean) => TABS.map(({ id, label }) => ({ id, text: counts || id === this.tab ? this.label(id) : label }));
     const tabs = labels(true);
     const width = tabs.reduce((sum, t) => sum + visibleWidth(t.text), 1);
     const gap = [2, 1].find((g) => width + g * (tabs.length - 1) <= this.barWidth);

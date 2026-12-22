@@ -19,10 +19,10 @@ What opens:
 | **Plan** | the current revision: the plan text under the plan title (its first heading), rendered as Markdown, then one row per step with its status, block or cancel note and full description. A step's title is shown as written when it has its number in it (`Step 1: Store`), else as `1 Store`. Each starts open and collapses with `Space`. `d` opens **Plan edits**: the revision's author, time and step changes, and the diff of the plan documents against the revision before; `⇄ during implementation` marks a revision made after a step had left `pending`. `-` / `=` go to an older / newer revision; `r` resets the plan to the revision on show (see Editing the plan). |
 | **Steps** | the steps of the current revision with status, commit and latest verification. Open a step for its description and its history since the revision that started it. `⇄ 2` at the right marks a step with (two) active deviation records; they are in its history. Below: **Earlier steps**, the steps a revision reset or removed, with their old history. |
 | **Findings** | findings with their threads. Outside comments (with `source`) are labeled "Comment" and grouped by thread. By default only `open` and `blocked` are shown. |
-| **Artifacts** | attached files with caption, size and their event. Images preview inline in terminals that support it; text files show their first lines. |
 | **Records** | requirements, decisions, deviations, notes and PRs, each type under its heading. By default only `active` ones are shown; a replaced one links to the record that replaced it. |
+| **Artifacts** | attached files with caption, size and their event. Images preview inline in terminals that support it; text files show their first lines. |
 
-The tab labels show counts: steps done and in total, findings that are open or blocked, artifacts, active records. A tab with nothing in it is dimmed and stays in its place. In a narrow terminal the labels move closer together, then only the current tab shows its count.
+The tab labels show counts: steps done and in total, findings that are open or blocked, active records, artifacts. The current tab is bold. A tab with nothing in it is dimmed and stays in its place. In a narrow terminal the labels move closer together, then only the current tab shows its count.
 
 ![Timeline](images/timeline.png)
 

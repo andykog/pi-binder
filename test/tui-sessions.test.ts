@@ -132,16 +132,16 @@ describe("prompted by", () => {
   it("is shown in the Records tab too, and Enter goes to the Timeline with the message selected", () => {
     appendFileSync(`${w.storage}/root-1/events.jsonl`, `${JSON.stringify(ev("deviation", { ...at("09:26"), title: "Used a different approach", entry: "a6" }))}\n`);
     const v = open(60);
-    v.press("6");
+    v.press("5");
     goTo(v, "Used a different approach");
     v.press(KEYS.enter, KEYS.down);
     expect(v.selected()).toContain('→ prompted by User: "actually try jsdiff and keep the old output"');
     v.press(KEYS.enter);
-    expect(v.text()).toContain("[Timeline]");
+    expect(v.bar()).toContain("[Timeline]");
     expect(v.selected()).toContain("✎ Message");
     expect(v.text()).toContain("actually try jsdiff");
     v.press(KEYS.left);
-    expect(v.text()).toContain("[Records");
+    expect(v.bar()).toContain("[Records");
   });
 });
 
@@ -152,7 +152,7 @@ describe("off-branch", () => {
     expect(line).toMatch(/off-branch\s*│$/);
     expect(v.text().split("\n").filter((l) => l.includes("off-branch"))).toHaveLength(1);
     // The deviation still counts in the derived state: it is with the active records.
-    v.press("6");
+    v.press("5");
     expect(v.text()).toContain("Filter: state active");
     expect(v.text()).toContain("Deviation: Pi's helpers");
   });

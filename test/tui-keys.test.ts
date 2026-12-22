@@ -136,7 +136,7 @@ describe("selection", () => {
 describe("tabs and closing", () => {
   it("Tab, Shift+Tab and the digit keys switch tabs; the counts show in the tab bar", () => {
     const v = binder();
-    const bar = () => v.render(100)[1]!;
+    const bar = () => v.bar();
     expect(bar()).toContain("[Timeline]");
     expect(bar()).toContain("Steps (1/4)");
     expect(bar()).toContain("Findings (1)");
@@ -144,16 +144,16 @@ describe("tabs and closing", () => {
     v.press(KEYS.tab);
     expect(bar()).toContain("[Plan]");
     v.press(KEYS.tab, KEYS.tab, KEYS.tab);
-    expect(bar()).toContain("[Artifacts (3)]");
+    expect(bar()).toContain("[Records (3)]");
     v.press(KEYS.tab);
-    expect(bar()).toContain("[Records");
+    expect(bar()).toContain("[Artifacts (3)]");
     v.press(KEYS.tab);
     expect(bar()).toContain("[Timeline]");
     v.press(KEYS.shiftTab);
-    expect(bar()).toContain("[Records");
+    expect(bar()).toContain("[Artifacts (3)]");
     v.press("3");
     expect(bar()).toContain("[Steps (1/4)]");
-    v.press("6");
+    v.press("5");
     expect(bar()).toContain("[Records");
   });
 
@@ -338,7 +338,7 @@ describe("binder list and binders", () => {
     const v = makeViewer(dir, { view: "list" }, { currentRootId: "root-1" });
     v.press(KEYS.enter);
     expect(v.viewer.current).toBe("binder");
-    expect(v.render(100)[1]).toContain("[Timeline]");
+    expect(v.bar()).toContain("[Timeline]");
   });
 
   it("falls back to the list when the binder does not exist", () => {

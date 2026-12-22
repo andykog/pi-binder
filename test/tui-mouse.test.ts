@@ -33,7 +33,7 @@ const mouse = (type: TuiMouseEvent["type"], x: number, y: number, extra: Partial
   ...extra,
 });
 const click = (v: V, x: number, y: number) => v.viewer.handleMouse(mouse("click", x, y));
-const lines = (v: V) => v.render(80);
+const lines = (v: V) => v.text(80).split("\n");
 /** The line index and column of the first line that contains `needle`. */
 function find(v: V, needle: string): { x: number; y: number } {
   const all = lines(v);
@@ -77,29 +77,30 @@ describe("clicks", () => {
     const v = open();
     const { x, y } = find(v, "Findings");
     expect(click(v, x + 2, y)).toEqual({ handled: true });
-    expect(lines(v)[1]).toContain("[Findings (4)]");
+    expect(v.bar(80)).toContain("[Findings (4)]");
     const plan = find(v, "Plan");
     click(v, plan.x, plan.y);
-    expect(lines(v)[1]).toContain("[Plan]");
+    expect(v.bar(80)).toContain("[Plan]");
     expect(v.text()).toContain("revision 2 of 2");
   });
 
-  // An 80-column terminal gives the overlay 72 columns: single-column gaps; 64: only the current tab has its count.
+  // An 80-column terminal gives the overlay 72 columns: everything just fits; then the gaps shrink, then the counts go.
   for (const [width, bar] of [
-    [72, "[Timeline] Plan Steps (1/5) Findings (4) Artifacts (2) Records (2)"],
-    [64, "[Timeline]  Plan  Steps  Findings  Artifacts  Records"],
+    [72, "[Timeline]  Plan  Steps (1/5)  Findings (4)  Records (2)  Artifacts (2)"],
+    [70, "[Timeline] Plan Steps (1/5) Findings (4) Records (2) Artifacts (2)"],
+    [64, "[Timeline]  Plan  Steps  Findings  Records  Artifacts"],
   ] as const) {
     it(`a click finds every tab in a bar of ${width} columns, which shows all of them`, () => {
       const v = open();
-      const row = () => v.render(width)[1]!;
-      expect(row()).toContain(` ${bar} `);
-      for (const label of ["Plan", "Steps", "Findings", "Artifacts", "Records", "Timeline"]) {
-        const x = row().indexOf(label);
-        click(v, x, 1);
-        expect(row()).toContain(`[${label}`);
+      const row = () => v.text(width).split("\n")[1]!;
+      expect(v.bar(width)).toBe(` ${bar}`);
+      expect(row()).toContain(bar.replace(/[[\]]/g, "")); // nothing is cut off
+      for (const label of ["Plan", "Steps", "Findings", "Records", "Artifacts", "Timeline"]) {
+        click(v, row().indexOf(label), 1);
+        expect(v.bar(width)).toContain(`[${label}`);
         click(v, row().indexOf("Plan"), 1);
         click(v, row().indexOf(label) + label.length - 1, 1);
-        expect(row()).toContain(`[${label}`);
+        expect(v.bar(width)).toContain(`[${label}`);
       }
     });
   }
@@ -139,14 +140,14 @@ describe("clicks", () => {
     v.press(KEYS.enter);
     goTo(v, "→ step 2 Copy plan");
     v.press(KEYS.enter);
-    expect(lines(v)[1]).toContain("[Steps");
+    expect(v.bar(80)).toContain("[Steps");
     const back = find(v, "← back");
     click(v, back.x, back.y);
-    expect(lines(v)[1]).toContain("[Timeline]");
+    expect(v.bar(80)).toContain("[Timeline]");
     expect(v.selected()).toContain("→ step 2 Copy plan");
     const forward = find(v, "→ forward");
     click(v, forward.x, forward.y);
-    expect(lines(v)[1]).toContain("[Steps");
+    expect(v.bar(80)).toContain("[Steps");
   });
 
   it("a click on a footer hint that is not a key (↑↓) does nothing", () => {
@@ -190,12 +191,12 @@ describe("clicks", () => {
 
   it("a click on a link to an event goes there", () => {
     const v = open(60);
-    v.press("5");
+    v.press("6");
     goTo(v, "diff-view.png");
     v.press(KEYS.enter);
     const link = find(v, "→ Deviation");
     click(v, link.x, link.y);
-    expect(lines(v)[1]).toContain("[Records");
+    expect(v.bar(80)).toContain("[Records");
     expect(v.selected()).toContain("Deviation: Pi's diff helpers");
   });
 
@@ -209,10 +210,10 @@ describe("clicks", () => {
       const link = find(v, "→ plan edits, revision 1");
       click(v, link.x, link.y);
       expect(() => v.render(80)).not.toThrow();
-      expect(lines(v)[1]).toContain("[Plan]"); // the tab bar, not a search or filter box
+      expect(v.bar(80)).toContain("[Plan]"); // the tab bar, not a search or filter box
       expect(v.text()).toContain("Plan edits · revision 1 of 2");
       v.press("x"); // a key is a key again, not text for the search
-      expect(lines(v)[1]).toContain("[Plan]");
+      expect(v.bar(80)).toContain("[Plan]");
     }
   });
 
@@ -224,7 +225,7 @@ describe("clicks", () => {
     click(v, row.x, row.y); // the selected row: opens
     const link = find(v, "→ step 2 Copy plan");
     click(v, link.x, link.y);
-    expect(lines(v)[1]).toContain("[Steps");
+    expect(v.bar(80)).toContain("[Steps");
     v.press("z");
     expect(v.text()).not.toContain("Search");
     expect(v.text()).not.toContain('search "z"');
@@ -243,7 +244,7 @@ describe("clicks", () => {
 
   it("a click on a `▸ N more lines` row shows them", () => {
     const v = open(60);
-    v.press("5");
+    v.press("6");
     goTo(v, "test-output.txt");
     v.press(KEYS.enter);
     const more = find(v, "▸ 10 more lines");
@@ -297,7 +298,7 @@ describe("watching events.jsonl", () => {
     expect(v.tui.requestRender).toHaveBeenCalled();
     expect(v.text()).toContain("Late finding");
     expect(v.selected()).toContain("▾ ⚑ Finding: Copy drops"); // selection and open state kept
-    expect(lines(v)[1]).toContain("Findings (5)");
+    expect(v.bar(80)).toContain("Findings (5)");
   });
 
   it("polls on an interval that dispose clears", () => {
