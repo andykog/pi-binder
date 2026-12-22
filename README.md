@@ -23,11 +23,7 @@ pi install npm:pi-binder
 
 ## What's in a binder
 
-
-
 https://github.com/user-attachments/assets/a79c79d6-09f7-46e5-8fa9-acfcefcc6656
-
-
 
 | Item | What it is | States |
 |---|---|---|
