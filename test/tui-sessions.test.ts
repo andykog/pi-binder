@@ -129,10 +129,10 @@ describe("prompted by", () => {
     expect(v.selected()).toContain("Message: Please add a lock");
   });
 
-  it("is shown in the Steps tab too, and Enter goes to the Timeline with the message selected", () => {
+  it("is shown in the Records tab too, and Enter goes to the Timeline with the message selected", () => {
     appendFileSync(`${w.storage}/root-1/events.jsonl`, `${JSON.stringify(ev("deviation", { ...at("09:26"), title: "Used a different approach", entry: "a6" }))}\n`);
     const v = open(60);
-    v.press("3");
+    v.press("6");
     goTo(v, "Used a different approach");
     v.press(KEYS.enter, KEYS.down);
     expect(v.selected()).toContain('→ prompted by User: "actually try jsdiff and keep the old output"');
@@ -141,7 +141,7 @@ describe("prompted by", () => {
     expect(v.selected()).toContain("✎ Message");
     expect(v.text()).toContain("actually try jsdiff");
     v.press(KEYS.left);
-    expect(v.text()).toContain("[Steps]");
+    expect(v.text()).toContain("[Records");
   });
 });
 
@@ -151,9 +151,10 @@ describe("off-branch", () => {
     const line = v.text().split("\n").find((l) => l.includes("Deviation: Pi's helpers"))!;
     expect(line).toMatch(/off-branch\s*│$/);
     expect(v.text().split("\n").filter((l) => l.includes("off-branch"))).toHaveLength(1);
-    // The deviation still counts in the derived state: it is in the Steps tab's list.
-    v.press("3");
-    expect(v.text()).toContain("Deviations (1)");
+    // The deviation still counts in the derived state: it is with the active records.
+    v.press("6");
+    expect(v.text()).toContain("Filter: state active");
+    expect(v.text()).toContain("Deviation: Pi's helpers");
   });
 
   it("dims the title and the icon", () => {

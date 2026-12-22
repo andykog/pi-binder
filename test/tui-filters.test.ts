@@ -207,7 +207,7 @@ describe("filters with f", () => {
     const state = /state (\S+)/.exec(bar(v))![1]!;
     v.press(KEYS.escape);
     expect(v.text()).toContain(`Filter: state ${state}`);
-    expect(v.text()).not.toContain("Deviations"); // the filter is on the steps and the rows below them
+    expect(v.text()).toMatch(/ [1-4] of 6 shown/); // the five steps and the Earlier steps row
   });
 
   it("↑↓ move the selection in the filter row, and Esc, Enter and f leave it", () => {
@@ -264,7 +264,9 @@ describe("a link into a hidden row clears the filter", () => {
     const v = open();
     v.press("4", "/", ..."zzz", KEYS.enter);
     v.press("3");
-    goTo(v, "⇄ step 2");
+    goTo(v, "Copy plan");
+    v.press(KEYS.enter);
+    goTo(v, "Deviation: Pi's diff helpers");
     v.press(KEYS.enter);
     goTo(v, "→ cites finding: Unused import");
     v.press(KEYS.enter);
