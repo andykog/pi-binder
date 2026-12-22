@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.10](https://github.com/andykog/pi-binder/compare/v0.1.9...v0.1.10) (2026-12-22)
+
+
+### Features
+
+* **tui:** open a binder on its last tab, add the defaultTab setting ([#43](https://github.com/andykog/pi-binder/issues/43)) ([24cedf7](https://github.com/andykog/pi-binder/commit/24cedf703ffd317164c1d293081b6968f3beb9c2))
+* **tui:** show a scrollbar in the binder viewer ([#42](https://github.com/andykog/pi-binder/issues/42)) ([527a3a3](https://github.com/andykog/pi-binder/commit/527a3a3427e2c8cf3fec3eb332c0535873b75358))
+
 ## [0.1.9](https://github.com/andykog/pi-binder/compare/v0.1.8...v0.1.9) (2026-12-22)
 
 
