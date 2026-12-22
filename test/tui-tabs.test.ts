@@ -101,6 +101,15 @@ describe("Plan tab", () => {
     expect(text).toMatch(/\+ *3 more/);
   });
 
+  it("marks a revision made after a step had left pending, and no other", () => {
+    const v = open();
+    v.press("2", "d");
+    expect(v.text()).toContain("⇄ during implementation");
+    v.press("-");
+    expect(v.text()).toContain("Plan edits · revision 1 of 2");
+    expect(v.text()).not.toContain("during implementation");
+  });
+
   it("scrolls a long plan text with the page keys, and g goes back to the top", () => {
     const body = Array.from({ length: 40 }, (_, i) => `Paragraph ${i + 1}.`).join("\n\n");
     writeBinder(dir, "long", [ev("plan", { ...at("09:00"), markdown: `# Long plan\n\n${body}`, steps: [], reset: [] })]);

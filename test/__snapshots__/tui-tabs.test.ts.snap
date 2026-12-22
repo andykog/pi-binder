@@ -407,6 +407,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 │ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records          │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Plan edits · revision 2 of 2 · Tue 16 Dec 10:25 · main                      │
+│  ⇄ during implementation                                                     │
 │                                                                              │
 │  Step changes                                                                │
 │  ↻ 3 Session lookup · reset                                                  │
@@ -438,7 +439,6 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 8
 │  +28                                                                         │
 │   26 <!--[ step 5 ]-->                                                       │
 │   27 ## Docs                                                                 │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -521,6 +521,7 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 │ Timeline  [Plan]  Steps (1/5)  Findings (4)  Artifacts (2)  Records                                                  │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  Plan edits · revision 2 of 2 · Tue 16 Dec 10:25 · main                                                              │
+│  ⇄ during implementation                                                                                             │
 │                                                                                                                      │
 │  Step changes                                                                                                        │
 │  ↻ 3 Session lookup · reset                                                                                          │
@@ -552,7 +553,6 @@ exports[`Plan tab > shows Plan edits for the latest and the first revision, at 1
 │  +28                                                                                                                 │
 │   26 <!--[ step 5 ]-->                                                                                               │
 │   27 ## Docs                                                                                                         │
-│                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
