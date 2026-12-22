@@ -84,6 +84,26 @@ describe("clicks", () => {
     expect(v.text()).toContain("revision 2 of 2");
   });
 
+  // An 80-column terminal gives the overlay 72 columns: single-column gaps; 64: only the current tab has its count.
+  for (const [width, bar] of [
+    [72, "[Timeline] Plan Steps (1/5) Findings (4) Artifacts (2) Records (2)"],
+    [64, "[Timeline]  Plan  Steps  Findings  Artifacts  Records"],
+  ] as const) {
+    it(`a click finds every tab in a bar of ${width} columns, which shows all of them`, () => {
+      const v = open();
+      const row = () => v.render(width)[1]!;
+      expect(row()).toContain(` ${bar} `);
+      for (const label of ["Plan", "Steps", "Findings", "Artifacts", "Records", "Timeline"]) {
+        const x = row().indexOf(label);
+        click(v, x, 1);
+        expect(row()).toContain(`[${label}`);
+        click(v, row().indexOf("Plan"), 1);
+        click(v, row().indexOf(label) + label.length - 1, 1);
+        expect(row()).toContain(`[${label}`);
+      }
+    });
+  }
+
   it("a click on a footer hint presses its key", () => {
     const v = open();
     v.press("2");

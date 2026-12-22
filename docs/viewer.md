@@ -22,6 +22,8 @@ What opens:
 | **Artifacts** | attached files with caption, size and their event. Images preview inline in terminals that support it; text files show their first lines. |
 | **Records** | requirements, decisions, deviations, notes and PRs, each type under its heading. By default only `active` ones are shown; a replaced one links to the record that replaced it. |
 
+The tab labels show counts: steps done and in total, findings that are open or blocked, artifacts, active records. A tab with nothing in it is dimmed and stays in its place. In a narrow terminal the labels move closer together, then only the current tab shows its count.
+
 ![Timeline](images/timeline.png)
 
 ![Steps](images/steps.png)

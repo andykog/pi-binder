@@ -168,6 +168,15 @@ describe("colors", () => {
     expect(text).toContain("<accent>alice (gh)</accent>");
   });
 
+  it("dims the tabs that have nothing in them; one whose items the default filter hides is not empty", () => {
+    const finding = ev("finding", { title: "Fixed" });
+    writeBinder(dir, "sparse", [finding, ev("update", { about: finding.id, action: "resolve" })]);
+    const v = makeViewer(dir, timeline("sparse"), { rows: 20, palette: tagged });
+    expect(v.render(220)[1]).toContain("<b><accent>[Timeline]</accent></b>  <dim>Plan</dim>  <dim>Steps</dim>  <muted>Findings (0)</muted>  <dim>Artifacts (0)</dim>  <dim>Records (0)</dim>");
+    v.press("6"); // it still opens
+    expect(v.render(220)[1]).toContain("<b><accent>[Records (0)]</accent></b>");
+  });
+
   it("gives human and bot entries a title color that agent entries do not have", () => {
     const v = makeViewer(dir, timeline(), { rows: 40, palette: tagged });
     const lines = v.render(220);

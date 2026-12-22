@@ -68,6 +68,8 @@ export class BinderScreen implements Screen {
   private readonly plan: PlanTab;
   /** `t`: the Timeline shows the telemetry of the session files under the events. */
   private telemetry = false;
+  /** The width the bar was last drawn for: a click finds the tabs with it. */
+  private barWidth = 0;
   /** One per tab, and one for Plan edits. */
   private readonly viewports = new Map<TabId | "plan-edits", Viewport>();
 
@@ -182,9 +184,18 @@ export class BinderScreen implements Screen {
         return `Findings (${m.openFindings})`;
       case "artifacts":
         return `Artifacts (${m.artifactCount})`;
+      case "records":
+        return `Records (${m.d.records.filter((r) => r.state === "active").length})`;
       default:
         return TABS.find((t) => t.id === id)!.label;
     }
+  }
+
+  /** Whether a tab has nothing in it, also nothing that its default filter hides. */
+  private isEmpty(id: TabId): boolean {
+    const { d, artifactCount } = this.model;
+    const counts: Partial<Record<TabId, number>> = { plan: d.revisions.length, steps: d.steps.length, findings: d.findings.length, artifacts: artifactCount, records: d.records.length };
+    return counts[id] === 0;
   }
 
   /** Whether `Esc` has a filter or search to clear on a tab: one that is on and is not the tab's default. */
@@ -192,12 +203,20 @@ export class BinderScreen implements Screen {
     return isFiltered(this.filters[tab]) && !sameFilter(this.filters[tab], DEFAULT_FILTERS[tab]);
   }
 
-  /** The tab labels as the bar draws them: the current one in brackets. */
-  private tabLabels(): { id: TabId; text: string }[] {
-    return TABS.map((t) => ({ id: t.id, text: t.id === this.tab ? `[${this.label(t.id)}]` : this.label(t.id) }));
+  /**
+   * The tab labels as the bar draws them, the current one in brackets, and the columns between them. When they are too
+   * wide for the bar, the gaps shrink; when that is not enough, only the current tab keeps its count.
+   */
+  private tabLabels(): { tabs: { id: TabId; text: string }[]; gap: number } {
+    const labels = (counts: boolean) => TABS.map(({ id, label }) => (id === this.tab ? { id, text: `[${this.label(id)}]` } : { id, text: counts ? this.label(id) : label }));
+    const tabs = labels(true);
+    const width = tabs.reduce((sum, t) => sum + visibleWidth(t.text), 1);
+    const gap = [2, 1].find((g) => width + g * (tabs.length - 1) <= this.barWidth);
+    return gap === undefined ? { tabs: labels(false), gap: 2 } : { tabs, gap };
   }
 
-  bar(): string {
+  bar(width: number): string {
+    this.barWidth = width;
     const p = this.deps.palette;
     if (this.mode === "search") {
       const query = this.filters[this.tab as RowTab].query;
@@ -208,16 +227,18 @@ export class BinderScreen implements Screen {
       const value = (v: string | undefined): string => (v === undefined ? "any" : stateText(v));
       return ` ${p.fg("muted", "Filter:")} type ${p.fg("accent", value(f.type))} · author ${p.fg("accent", value(f.author))} · state ${p.fg("accent", value(f.state))}`;
     }
-    return ` ${this.tabLabels().map((t) => (t.id === this.tab ? p.bold(p.fg("accent", t.text)) : p.fg("muted", t.text))).join("  ")}`;
+    const { tabs, gap } = this.tabLabels();
+    return ` ${tabs.map((t) => (t.id === this.tab ? p.bold(p.fg("accent", t.text)) : p.fg(this.isEmpty(t.id) ? "dim" : "muted", t.text))).join(" ".repeat(gap))}`;
   }
 
   clickBar(x: number): void {
     if (this.mode !== "normal") return;
     let at = 1;
-    for (const { id, text } of this.tabLabels()) {
+    const { tabs, gap } = this.tabLabels();
+    for (const { id, text } of tabs) {
       const end = at + visibleWidth(text);
       if (x >= at && x < end) return this.setTab(id);
-      at = end + 2;
+      at = end + gap;
     }
   }
 
