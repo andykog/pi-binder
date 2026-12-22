@@ -320,12 +320,12 @@ describe("binder list and binders", () => {
     v.press("o", "t", "h");
     expect(v.text()).toContain("Filter: oth▏");
     expect(v.text()).toContain("other");
-    expect(v.text()).not.toContain("feat/binder");
+    expect(v.text()).not.toContain("pi-binder extension");
     v.press(KEYS.backspace, KEYS.backspace, KEYS.backspace);
-    expect(v.text()).toContain("feat/binder");
+    expect(v.text()).toContain("pi-binder extension");
     v.press("#", "7", KEYS.enter);
     expect(v.text()).toContain("Filter: #7 ");
-    expect(v.text()).toContain("feat/binder");
+    expect(v.text()).toContain("pi-binder extension");
     expect(v.text()).not.toContain("other");
     v.press(KEYS.escape);
     expect(v.text()).toContain("other");

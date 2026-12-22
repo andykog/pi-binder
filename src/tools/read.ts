@@ -16,6 +16,16 @@ const MAX_REQUIREMENTS = 20;
 const MAX_ITEMS = 20;
 const LAST_DEVIATIONS = 3;
 
+/** The failed checks that still count: a failed check counts until a later pass of the same check (same title) or of the same step. */
+export const failedVerifications = (d: Derived): Derived["verifications"] =>
+  d.verifications.filter(
+    (v, i) =>
+      v.state === "fail" &&
+      !d.verifications
+        .slice(i + 1)
+        .some((w) => w.state === "pass" && (normalizeTitle(titleOf(w.event)) === normalizeTitle(titleOf(v.event)) || (v.event.step !== undefined && w.event.step === v.event.step))),
+  );
+
 const metaText = (d: Derived, key: string): string | undefined => {
   const value = latestMeta(d, key)?.value;
   return typeof value === "string" ? value : undefined;
@@ -54,14 +64,7 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
   list("Open findings", findings.filter((f) => f.state === "open").map(findingLine), MAX_ITEMS);
   list("Blocked findings", findings.filter((f) => f.state === "blocked").map(findingLine), MAX_ITEMS);
 
-  // A failed check counts until a later pass of the same check (same title) or of the same step.
-  const failed = d.verifications.filter(
-    (v, i) =>
-      v.state === "fail" &&
-      !d.verifications
-        .slice(i + 1)
-        .some((w) => w.state === "pass" && (normalizeTitle(titleOf(w.event)) === normalizeTitle(titleOf(v.event)) || (v.event.step !== undefined && w.event.step === v.event.step))),
-  );
+  const failed = failedVerifications(d);
   list("Failed verifications", failed.map((v) => itemLine(v.id, titleOf(v.event), [v.event.step !== undefined ? `step ${String(v.event.step)}` : undefined])), MAX_ITEMS);
 
   const deviations = deviationData(d, binder);
