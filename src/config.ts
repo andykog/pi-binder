@@ -8,6 +8,8 @@ export interface BinderConfig {
   editor: string | undefined;
   enable: "auto" | "always" | "manual";
   openItemsNudge: boolean;
+  /** Shows the binder's steps, open findings, failed checks and PR in Pi's footer. */
+  footerStatus: boolean;
   /** Absolute path, `~` expanded. */
   storageDir: string;
   artifacts: "move" | "copy";
@@ -41,6 +43,7 @@ function defaults(home: string): BinderConfig {
     editor: undefined,
     enable: "always",
     openItemsNudge: false,
+    footerStatus: true,
     storageDir: join(home, ".pi", "binder"),
     artifacts: "move",
     shortcut: "ctrl+alt+b",
@@ -68,6 +71,10 @@ export function parseConfig(raw: unknown, home: string = homedir()): LoadedConfi
   if (obj.openItemsNudge !== undefined) {
     if (typeof obj.openItemsNudge === "boolean") config.openItemsNudge = obj.openItemsNudge;
     else bad("openItemsNudge", "true or false");
+  }
+  if (obj.footerStatus !== undefined) {
+    if (typeof obj.footerStatus === "boolean") config.footerStatus = obj.footerStatus;
+    else bad("footerStatus", "true or false");
   }
   if (obj.storageDir !== undefined) {
     if (typeof obj.storageDir === "string" && obj.storageDir.trim() !== "") {

@@ -6,6 +6,8 @@ import type { Call, ToolEnv, ToolHost } from "./tools/index.ts";
 import { clip } from "./tools/format.ts";
 import { buildStatus } from "./tools/read.ts";
 import { titleOf } from "./tools/validate.ts";
+import { refreshFooterStatus } from "./tui/status.ts";
+import type { StatusHost } from "./tui/status.ts";
 
 /** What the hooks use of Pi's `ExtensionAPI`. */
 export type HooksPi = Pick<ExtensionAPI, "on" | "sendMessage" | "getActiveTools" | "setActiveTools">;
@@ -51,6 +53,7 @@ export function registerHooks(pi: HooksPi, env: ToolEnv): void {
     // Auto-enable. Pi restores the active tools on resume itself; this is for sessions that never turned them on.
     const { enable } = env.config().config;
     if (enable === "always" || (enable === "auto" && exists)) enableBinderTools(pi);
+    refreshFooterStatus(env, ctx as unknown as StatusHost);
 
     if (!call) return;
     // The session has seen the plan as it is now (the stale-plan check starts here).
@@ -95,8 +98,14 @@ export function registerHooks(pi: HooksPi, env: ToolEnv): void {
     return { message };
   });
 
+  // The footer status follows the binder tools' writes; `agent_settled` also picks up what child sessions wrote.
+  pi.on("tool_execution_end", (event, ctx) => {
+    if ((BINDER_TOOL_NAMES as readonly string[]).includes(event.toolName)) refreshFooterStatus(env, ctx as unknown as StatusHost);
+  });
+
   pi.on("agent_settled", (_event, ctx) => {
     const host = ctx as unknown as HookHost;
+    refreshFooterStatus(env, ctx as unknown as StatusHost);
     // Resets the flag too, so the next run starts clean.
     if (!env.wrote.delete(host.sessionManager.getSessionId())) return;
     if (!env.config().config.openItemsNudge) return;

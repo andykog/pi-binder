@@ -5,6 +5,7 @@ import { buildStatus } from "../src/tools/read.ts";
 import { BINDER_TOOL_NAMES, openCall } from "../src/tools/index.ts";
 import { childOf, makeRig, planDoc, text } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";
+import { plain } from "./tui-helpers.ts";
 
 let rig: Rig;
 afterEach(() => rig && rmSync(rig.tmp, { recursive: true, force: true }));
@@ -276,5 +277,53 @@ describe("the user's plan edit (binder-plan-edited)", () => {
     rig.env.planEdited.add(id);
     fire("session_start", { reason: "startup" });
     expect(rig.env.planEdited.has(id)).toBe(false);
+  });
+});
+
+describe("the footer status", () => {
+  /** A context with a UI: what `setStatus` got last is in `footer.text`. */
+  function withUi(fire: ReturnType<typeof setup>["fire"], ctx: ReturnType<typeof setup>["ctx"]) {
+    const footer: { text: string | undefined; calls: number } = { text: undefined, calls: 0 };
+    const c = ctx();
+    const ui = { ...c.ui, theme: plain, setStatus: (key: string, value: string | undefined) => void ((footer.calls += 1), expect(key).toBe("binder"), (footer.text = value)) };
+    const uiCtx = { ...c, hasUI: true, ui };
+    return { footer, fire: (name: string, event: object = {}) => fire(name, event, uiCtx) };
+  }
+
+  it("shows steps, open findings, failed checks and the PR, after binder tool calls", async () => {
+    const s = setup();
+    const { footer, fire } = withUi(s.fire, s.ctx);
+    fire("session_start", { reason: "startup" });
+    expect(footer.text).toBeUndefined(); // no binder yet
+
+    await rig.call("binder_write_plan", { markdown: planDoc("# P", steps) });
+    await rig.call("binder_update_step", { step: 1, action: "resolve" });
+    await rig.call("binder_add_findings", { findings: [{ title: "F" }] });
+    await rig.call("binder_add_verifications", { verifications: [{ title: "npm test", result: "fail" }] });
+    await rig.call("binder_add_records", { records: [{ type: "pr", url: "https://github.com/o/r/pull/36" }] });
+    fire("tool_execution_end", { toolName: "bash" });
+    expect(footer.text).toBeUndefined(); // other tools leave it alone
+    fire("tool_execution_end", { toolName: "binder_add_records" });
+    expect(footer.text).toBe("◐ 1/2 !1 ✗1 #36");
+
+    await rig.call("binder_update_step", { step: 2, action: "block", note: "waits" });
+    fire("agent_settled");
+    expect(footer.text).toBe("⊘ 1/2 !1 ✗1 #36");
+  });
+
+  it("is cleared with footerStatus: false, and not touched without a UI", async () => {
+    const s = setup();
+    const { footer, fire } = withUi(s.fire, s.ctx);
+    await rig.call("binder_add_findings", { findings: [{ title: "F" }] });
+    fire("session_start", { reason: "startup" });
+    expect(footer.text).toBe("!1");
+
+    rig.config.value = { config: { ...rig.config.value.config, footerStatus: false } };
+    fire("tool_execution_end", { toolName: "binder_add_findings" });
+    expect(footer.text).toBeUndefined();
+
+    const calls = footer.calls;
+    s.fire("agent_settled"); // the plain test context has no UI
+    expect(footer.calls).toBe(calls);
   });
 });
