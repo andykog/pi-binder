@@ -21,7 +21,7 @@ afterEach(() => {
 const open = (rootId = "tabs", rows = 60, palette: Palette = plain) => makeViewer(dir, { view: "binder", rootId }, { rows, currentRootId: rootId, palette });
 type V = ReturnType<typeof open>;
 const footer = (v: V) => v.render(100).at(-2)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
-const bar = (v: V) => v.render(100)[1]!;
+const bar = (v: V) => v.bar();
 
 /** Timeline: the finding's link to step 2, followed. Leaves the Steps tab with step 2 open. */
 const jumpToStep = (v: V) => {
@@ -102,7 +102,7 @@ describe("← back and → forward", () => {
   it("a tab switch by hand keeps the history", () => {
     const v = open();
     jumpToStep(v);
-    v.press("4", "5");
+    v.press("4", "6");
     expect(bar(v)).toContain("[Artifacts");
     expect(footer(v)).toMatch(/^← back · /);
     v.press(KEYS.left);
@@ -185,7 +185,7 @@ describe("← back and → forward", () => {
     expect(footer(v)).toBe("← back · ↑↓ move · Space collapse · e editor · l binders");
 
     // Two jumps, one step back: both are there, back first.
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     goTo(v, "→ Check: npm test");
     v.press(KEYS.enter);
     expect(bar(v)).toContain("[Timeline]");
@@ -294,7 +294,7 @@ describe("the blink of ← back", () => {
     jumpToStep(v);
     vi.advanceTimersByTime(160);
     expect(v.viewer.blinking).toBe(false);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     goTo(v, "→ Check: npm test");
     v.press(KEYS.enter); // the second jump: back had places already
     expect(v.viewer.blinking).toBe(false); // a restart would have lit it again
@@ -324,7 +324,7 @@ describe("the blink of ← back", () => {
     vi.useFakeTimers();
     const v = open();
     jumpToStep(v);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     goTo(v, "→ Check: npm test");
     v.press(KEYS.enter);
     vi.advanceTimersByTime(1000);
@@ -407,7 +407,7 @@ describe("Space", () => {
 
   it("on an artifact's link, collapses the artifact and selects it", () => {
     const v = open();
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     goTo(v, "→ Check: npm test");
     v.press(KEYS.space);
     expect(bar(v)).toContain("[Artifacts");
@@ -417,7 +417,7 @@ describe("Space", () => {
 
   it("on a `▸ N more lines` row, shows them all", () => {
     const v = open();
-    v.press("5");
+    v.press("6");
     goTo(v, "test-output.txt");
     v.press(KEYS.space);
     expect(v.text()).not.toContain("test line 20");

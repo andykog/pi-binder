@@ -1,6 +1,6 @@
 import type { FindingView } from "../derive.ts";
 import { titleOf } from "../tools/validate.ts";
-import type { Node } from "./rows.ts";
+import type { GroupedRows, Node } from "./rows.ts";
 import { needsAction } from "./model.ts";
 import { createEntries } from "./timeline.ts";
 import type { TimelineEnv } from "./timeline.ts";
@@ -11,16 +11,11 @@ import type { Palette } from "./style.ts";
 
 const str = (value: unknown): string | undefined => (typeof value === "string" && value.trim() !== "" ? value : undefined);
 
-/** The rows of the findings, built once; `group` arranges the ones that a filter keeps. */
-export interface FindingRows {
-  group(keep?: (row: Node) => boolean): Node[];
-}
-
 /**
  * The findings, with comments grouped by thread. `group`'s `keep` is the filter (open and blocked by default): it picks
  * the findings before they are grouped, so a thread shows only the comments that pass.
  */
-export function buildFindings(env: TimelineEnv): FindingRows {
+export function buildFindings(env: TimelineEnv): GroupedRows {
   const { model, palette: p } = env;
   const ent = createEntries(env);
   const all = model.d.findings;

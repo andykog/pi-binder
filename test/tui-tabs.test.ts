@@ -17,7 +17,7 @@ const open = (rootId = "tabs", rows = 60) => makeViewer(dir, { view: "binder", r
 type V = ReturnType<typeof open>;
 const footer = (v: V) => v.render(100).at(-2)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
 const status = (v: V) => v.render(100).at(-3)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
-const bar = (v: V) => v.render(100)[1]!;
+const bar = (v: V) => v.bar();
 /** On the Findings tab: the state filter from open and blocked to every state (`f`, `s`, then `Esc` leaves the filter row). */
 const showAll = (v: V) => v.press("f", "s", KEYS.escape);
 
@@ -99,6 +99,15 @@ describe("Plan tab", () => {
     expect(text).toContain("~ 3 C · description changed");
     expect(text).toContain("+ 4 D · added");
     expect(text).toMatch(/\+ *3 more/);
+  });
+
+  it("marks a revision made after a step had left pending, and no other", () => {
+    const v = open();
+    v.press("2", "d");
+    expect(v.text()).toContain("⇄ during implementation");
+    v.press("-");
+    expect(v.text()).toContain("Plan edits · revision 1 of 2");
+    expect(v.text()).not.toContain("during implementation");
   });
 
   it("scrolls a long plan text with the page keys, and g goes back to the top", () => {
@@ -231,9 +240,7 @@ describe("Steps tab", () => {
     v.press("3");
     goTo(v, "Copy plan");
     v.press(KEYS.enter);
-    goTo(v, "Plan changed");
-    v.press(KEYS.enter);
-    goTo(v, "Cancelled: Covered");
+    goTo(v, "Deviation: Pi's diff helpers");
     v.press(KEYS.enter);
     goTo(v, "Earlier steps");
     v.press(KEYS.enter);
@@ -242,7 +249,7 @@ describe("Steps tab", () => {
   };
 
   for (const width of [80, 120]) {
-    it(`shows the steps, an open step with its history, deviations and earlier steps, at ${width} columns`, () => {
+    it(`shows the steps, an open step with its history and a deviation, and earlier steps, at ${width} columns`, () => {
       const v = open("tabs", 70);
       openAll(v);
       expect(v.text(width)).toMatchSnapshot();
@@ -265,7 +272,9 @@ describe("Steps tab", () => {
     expect(text).toMatch(/3 Session lookup\s+○ pending/);
     expect(text).toMatch(/4 TUI viewer\s+⊘ blocked\s+Needs pi-subagents layout/);
     expect(text).toMatch(/5 Docs\s+✕ cancelled\s+Covered by step 3/);
-    expect(text).toContain("Deviations (4)");
+    expect(text).toMatch(/2 Copy plan .*⇄ 1 *│/);
+    expect(text.match(/⇄/g)).toHaveLength(1);
+    expect(text).not.toContain("Deviations");
     expect(text).toContain("Earlier steps (1)");
     expect(text).not.toContain("Context injection"); // collapsed
   });
@@ -292,39 +301,37 @@ describe("Steps tab", () => {
     expect(v.text()).not.toContain("→ step 2");
   });
 
-  it("deviations open like Timeline entries, plus their artifacts", () => {
+  it("the deviations of a step are in its history and open like Timeline entries, plus their artifacts", () => {
     const v = open();
     v.press("3");
-    goTo(v, "⇄ step 2");
-    expect(footer(v)).toBe("↑↓ move · Space open · e editor · l binders");
+    goTo(v, "Copy plan");
+    v.press(KEYS.enter);
+    expect(v.text()).toContain("✗ npm test · ⇄ 1"); // the mark is in the meta line of an open step
+    goTo(v, "Deviation: Pi's diff helpers");
+    expect(footer(v)).toBe("↑↓ move · Space open · e editor · l binders · p parent");
     v.press(KEYS.enter);
     expect(v.text()).toContain("Planned jsdiff.");
     expect(v.text()).toContain("10:20 · head a1b2c3d+");
-    expect(v.text()).toContain("→ step 2 Copy plan");
     expect(v.text()).toContain("diff-view.png · Plan edits diff");
   });
 
-  it("keeps the open deviation and the selection when another deviation disappears on a refresh", () => {
-    const plan = ev("plan", { ...at("09:00"), markdown: "# P", steps: [{ n: 1, title: "A" }, { n: 2, title: "B" }], reset: [] });
-    const cancel = ev("update", { ...at("09:10"), step: 2, action: "cancel", note: "Not needed" });
-    const first = ev("deviation", { ...at("09:20"), title: "First deviation", body: "First text." });
-    const second = ev("deviation", { ...at("09:30"), title: "Second deviation", body: "Second text." });
-    const events = [plan, cancel, first, second];
+  it("counts only the active deviations of a step, also of an earlier step", () => {
+    const first = ev("deviation", { ...at("09:20"), title: "First", step: 1 });
+    const second = ev("deviation", { ...at("09:30"), title: "Second", step: 1 });
+    const events = [ev("plan", { ...at("09:00"), markdown: "# P", steps: [{ n: 1, title: "A" }], reset: [] }), first, second];
     writeBinder(dir, "devs", events);
-    const v = open("devs", 40);
+    const v = open("devs", 30);
     v.press("3");
-    expect(v.text()).toContain("Deviations (3)");
-    goTo(v, "Second deviation");
+    expect(v.selected()).toMatch(/1 A .*⇄ 2 *│/);
+    writeBinder(dir, "devs", [
+      ...events,
+      ev("update", { ...at("09:40"), about: first.id, action: "cancel", note: "Undone" }),
+      ev("plan", { ...at("09:50"), markdown: "# P", steps: [{ n: 1, title: "B" }], reset: [1] }),
+    ]);
+    goTo(v, "Earlier steps");
     v.press(KEYS.enter);
-    expect(v.text()).toContain("Second text.");
-    // the agent reopens step 2: its cancelled row leaves the list, the rows after it move up
-    writeBinder(dir, "devs", [...events, ev("update", { ...at("09:40"), step: 2, action: "reopen" })]);
-    v.press("x");
-    expect(v.text()).toContain("Deviations (2)");
-    expect(v.selected()).toContain("▾ ⇄");
-    expect(v.selected()).toContain("Second deviation");
-    expect(v.text()).toContain("Second text.");
-    expect(v.text()).not.toContain("First text.");
+    expect(v.text()).toMatch(/1 A \(rev 1\) .*⇄ 1 {2}reset in rev 2 *│/);
+    expect(v.text()).toMatch(/1 B\s+○ pending *│/); // the step that replaced it starts without
   });
 
   it("earlier steps hold the old title and the history of the step before the reset", () => {
@@ -339,11 +346,10 @@ describe("Steps tab", () => {
     expect(v.text()).toContain("Finding: Hook runs twice");
   });
 
-  it("leaves out Deviations and Earlier steps when there are none", () => {
+  it("leaves out Earlier steps when there are none", () => {
     writeBinder(dir, "plain", [ev("plan", { ...at("09:00"), markdown: "# P", steps: [{ n: 1, title: "A" }], reset: [] })]);
     const v = open("plain", 20);
     v.press("3");
-    expect(v.text()).not.toContain("Deviations");
     expect(v.text()).not.toContain("Earlier steps");
     expect(v.text()).toContain("▸ 1 A");
   });
@@ -484,7 +490,7 @@ describe("Artifacts tab", () => {
 
   it("shows the size of an open artifact once, in the preview", () => {
     const v = open("tabs", 40);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     const text = v.text();
     expect(text.match(/\b120 B\b/g)).toHaveLength(1);
     expect(text).toMatch(/10:00\s*│/);
@@ -493,13 +499,13 @@ describe("Artifacts tab", () => {
   for (const width of [80, 120]) {
     it(`lists artifacts with caption, size and owning event, at ${width} columns`, () => {
       const v = open();
-      v.press("5");
+      v.press("6");
       expect(v.text(width)).toMatchSnapshot();
     });
 
     it(`opens a text artifact to its first lines and an image to a text line without image support, at ${width} columns`, () => {
       const v = open("tabs", 40);
-      v.press("5", KEYS.enter);
+      v.press("6", KEYS.enter);
       goTo(v, "diff-view.png");
       v.press(KEYS.enter);
       expect(v.text(width)).toMatchSnapshot();
@@ -508,7 +514,7 @@ describe("Artifacts tab", () => {
 
   it("has no markers, and Enter shows the first lines or the preview", () => {
     const v = open();
-    v.press("5");
+    v.press("6");
     expect(v.text()).not.toMatch(/[▸▾]/);
     expect(footer(v)).toBe("↑↓ move · Space first lines · e editor · o open · r reveal · y copy path");
     v.press(KEYS.enter);
@@ -523,7 +529,7 @@ describe("Artifacts tab", () => {
   it("shows an image inline when the terminal supports it", () => {
     setCapabilities({ images: "kitty", trueColor: true, hyperlinks: true });
     const v = open();
-    v.press("5");
+    v.press("6");
     goTo(v, "diff-view.png");
     v.press(KEYS.enter);
     const lines = v.render(80);
@@ -538,7 +544,7 @@ describe("Artifacts tab", () => {
     writeBinder(dir, "ten", [ev("note", { ...at("10:00"), title: "Ten lines", artifacts: [{ path: `artifacts/${name}`, caption: "Ten", size: 60 }] })]);
     writeArtifact(dir, "ten", name, Array.from({ length: 10 }, (_, i) => `ten line ${i + 1}\n`).join(""));
     const v = open("ten", 60);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     expect(v.text()).toContain("ten line 10");
     expect(v.text()).not.toContain("more line");
   });
@@ -551,7 +557,7 @@ describe("Artifacts tab", () => {
     });
     const preview = (rows: number) => {
       const v = open("big", rows);
-      v.press("5", KEYS.enter);
+      v.press("6", KEYS.enter);
       return v;
     };
 
@@ -609,7 +615,7 @@ describe("Artifacts tab", () => {
     writeBinder(dir, "odd", events);
     writeArtifact(dir, "odd", "dddddddddddd-blob.bin", Buffer.from([1, 2, 0, 3]));
     const v = open("odd", 30);
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     expect(v.text()).toContain("(file missing)");
     v.press(KEYS.enter, KEYS.down);
     goTo(v, "blob.bin");
@@ -617,8 +623,109 @@ describe("Artifacts tab", () => {
     expect(v.text()).toContain("(binary file)");
     writeBinder(dir, "none", [ev("note", { title: "x" })]);
     const n = open("none", 20);
-    n.press("5");
+    n.press("6");
     expect(n.text()).toContain("No artifacts.");
+  });
+});
+
+describe("Records tab", () => {
+  const user = { kind: "human", name: "User" };
+  const writeRecords = () => {
+    const lockFile = ev("decision", { ...at("09:10"), title: "Use a lock file", body: "Simple." });
+    const cancelled = ev("note", { ...at("09:20"), title: "Wrong note" });
+    writeBinder(dir, "records", [
+      ev("note", { ...at("09:00"), title: "NFS is slow here" }),
+      lockFile,
+      ev("requirement", { ...at("09:15"), title: "Works offline", author: user }),
+      cancelled,
+      ev("update", { ...at("09:25"), about: cancelled.id, action: "cancel", note: "Not true" }),
+      ev("decision", { ...at("09:30"), title: "Use O_EXCL", body: "No lock file is left behind.", replaces: lockFile.id }),
+      ev("deviation", { ...at("09:40"), title: "Fixed a crash on the way" }),
+      ev("pr", { ...at("09:50"), title: "Store", url: "https://github.com/ak/pi-binder/pull/7" }),
+    ]);
+  };
+
+  for (const width of [80, 120]) {
+    it(`shows the active records by type, at ${width} columns`, () => {
+      writeRecords();
+      const v = open("records", 30);
+      v.press("5");
+      expect(v.text(width)).toMatchSnapshot();
+    });
+  }
+
+  it("starts with the active records; the state filter shows the others, under their headings", () => {
+    writeRecords();
+    const v = open("records", 40);
+    v.press("5");
+    expect(v.text()).toContain("Filter: state active · 5 of 7 shown");
+    expect(v.text()).not.toContain("Use a lock file");
+    expect(v.text()).not.toContain("Wrong note");
+    expect(footer(v)).not.toContain("clear filter"); // the default is not a filter to clear
+    v.press("f", "c", KEYS.escape);
+    expect(v.text()).toMatch(/Decisions\s+│\n.*Use a lock file\s+replaced/);
+    expect(v.text()).toMatch(/Wrong note\s+cancelled/);
+    v.press("/", ..."offline", KEYS.enter);
+    expect(v.text()).toContain("Requirements");
+    expect(v.text()).not.toContain("Decisions"); // no heading without records
+  });
+
+  it("a replaced record links to the record that replaced it, and back", () => {
+    writeRecords();
+    const v = open("records", 40);
+    v.press("5");
+    goTo(v, "Decision: Use O_EXCL");
+    v.press(KEYS.enter);
+    goTo(v, "→ replaces decision: Use a lock file");
+    v.press(KEYS.enter); // hidden by the default filter
+    expect(bar(v)).toContain("[Records");
+    expect(status(v)).toBe("Filter cleared");
+    expect(v.selected()).toContain("▾ ◈ Decision: Use a lock file");
+    goTo(v, "→ replaced by decision: Use O_EXCL");
+    v.press(KEYS.enter);
+    expect(v.selected()).toContain("▾ ◈ Decision: Use O_EXCL");
+  });
+
+  it("a link to a record that the current tab does not show opens it here", () => {
+    const decision = ev("decision", { ...at("09:00"), title: "Use O_EXCL", body: "Why." });
+    writeBinder(dir, "cited", [ev("plan", { ...at("08:00"), markdown: "# P", steps: [{ n: 1, title: "A" }], reset: [] }), decision, ev("deviation", { ...at("09:10"), title: "Other way", step: 1, cites: [decision.id] })]);
+    const v = open("cited", 40);
+    v.press("3", KEYS.enter);
+    goTo(v, "Deviation: Other way");
+    v.press(KEYS.enter);
+    goTo(v, "→ cites decision: Use O_EXCL");
+    v.press(KEYS.enter);
+    expect(bar(v)).toContain("[Records");
+    expect(v.selected()).toContain("▾ ◈ Decision: Use O_EXCL");
+    v.press(KEYS.left);
+    expect(bar(v)).toContain("[Steps");
+  });
+
+  it("keeps the open record and the selection when another record leaves the list on a refresh", () => {
+    const first = ev("deviation", { ...at("09:20"), title: "First deviation", body: "First text." });
+    const second = ev("deviation", { ...at("09:30"), title: "Second deviation", body: "Second text." });
+    writeBinder(dir, "devs", [first, second]);
+    const v = open("devs", 30);
+    v.press("5");
+    goTo(v, "Second deviation");
+    v.press(KEYS.enter);
+    writeBinder(dir, "devs", [first, second, ev("update", { ...at("09:40"), about: first.id, action: "cancel", note: "Undone" })]);
+    v.press("x");
+    expect(v.text()).not.toContain("First deviation");
+    expect(v.selected()).toContain("▾ ⇄ Deviation: Second deviation");
+    expect(v.text()).toContain("Second text.");
+  });
+
+  it("says so when there are no records or none is active", () => {
+    writeBinder(dir, "no-records", [ev("finding", { title: "x" })]);
+    const none = open("no-records", 20);
+    none.press("5");
+    expect(none.text()).toContain("No records.");
+    const note = ev("note", { title: "x" });
+    writeBinder(dir, "cancelled-records", [note, ev("update", { about: note.id, action: "cancel", note: "no" })]);
+    const v = open("cancelled-records", 20);
+    v.press("5");
+    expect(v.text()).toContain("Nothing matches.");
   });
 });
 
@@ -699,7 +806,9 @@ describe("links", () => {
   it("→ event that this tab does not show goes to its own tab; a finding hidden by the filter clears it", () => {
     const v = open();
     v.press("3");
-    goTo(v, "⇄ step 2");
+    goTo(v, "Copy plan");
+    v.press(KEYS.enter);
+    goTo(v, "Deviation: Pi's diff helpers");
     v.press(KEYS.enter);
     goTo(v, "→ cites finding: Unused import");
     v.press(KEYS.enter);
@@ -767,7 +876,7 @@ describe("links", () => {
 
   it("an artifact's event link goes to the Timeline and ← comes back to the Artifacts tab", () => {
     const v = open();
-    v.press("5", KEYS.enter);
+    v.press("6", KEYS.enter);
     goTo(v, "→ Check: npm test");
     v.press(KEYS.enter);
     expect(bar(v)).toContain("[Timeline]");
@@ -998,7 +1107,7 @@ describe("width safety", () => {
         check("plan edits, revision 1");
         v.press(KEYS.escape, "3");
         check("steps");
-        openRows(["ストアとツール 🛠️ renamed", "逸脱", "Plan changed", "Earlier steps"]);
+        openRows(["ストアとツール 🛠️ renamed", "日本語", "逸脱", "Earlier steps"]);
         goTo(v, "reset in rev");
         v.press(KEYS.enter);
         check("earlier step open");
@@ -1010,10 +1119,13 @@ describe("width safety", () => {
         goTo(v, "Comments");
         v.press(KEYS.enter);
         check("comments open");
-        v.press("5");
+        v.press("6");
         check("artifacts");
         v.press(KEYS.enter);
         check("artifact open");
+        v.press("5");
+        check("records");
+        openRows(["逸脱"]);
         v.press("1");
         check("timeline");
       });

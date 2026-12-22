@@ -1,14 +1,14 @@
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import type { ThemeColor } from "@earendil-works/pi-coding-agent";
-import type { PlanDeviation, PlanRevision, StepRun, StepState } from "../derive.ts";
+import type { StepRun, StepState } from "../derive.ts";
 import { planTitle } from "../tools/format.ts";
 import { titleOf } from "../tools/validate.ts";
 import type { Node } from "./rows.ts";
-import { ACTIONS, CHANGE_GLYPHS, createEntries, withoutLinks } from "./timeline.ts";
+import { ACTIONS, createEntries, RECORDS, withoutLinks } from "./timeline.ts";
 import type { TimelineEnv } from "./timeline.ts";
 import { dim, oneLine, toned } from "./style.ts";
 
-/** The Steps tab: the steps of the latest revision, the deviations list, and the earlier steps. */
+/** The Steps tab: the steps of the latest revision, and the earlier steps. */
 
 /** How a step status looks, here and on the Plan tab. */
 export const STATUS: Record<StepState, { icon: string; color: ThemeColor; text: string }> = {
@@ -29,12 +29,6 @@ const MAX_TITLE_COLUMN = 28;
 
 const padTo = (text: string, width: number): string => text + " ".repeat(Math.max(0, width - visibleWidth(text)));
 const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-/** The text of a plan revision's step changes, as the Deviations list shows it: `+ 3 Session lookup, ↻ 2 Copy plan`. */
-function changesText(rev: PlanRevision): string {
-  const shown = rev.changes.slice(0, 3).map((c) => `${CHANGE_GLYPHS[c.kind]} ${c.n} ${c.title}`).join(", ");
-  return rev.changes.length > 3 ? `${shown}, …` : shown || "text changed";
-}
 
 export function buildSteps(env: TimelineEnv): Node[] {
   const { model, palette: p } = env;
@@ -64,6 +58,13 @@ export function buildSteps(env: TimelineEnv): Node[] {
     return p.fg(look.color, `${look.icon} ${oneLine(titleOf(v.event)) || "check"}`);
   };
   const noteOf = (run: StepRun): string | undefined => (run.status === "blocked" || run.status === "cancelled" ? run.statusUpdate?.note : undefined);
+
+  /** `⇄ 2`: the active deviation records of the step. */
+  const deviationMark = (run: StepRun): string | undefined => {
+    const count = run.history.filter((event) => event.type === "deviation" && d.byId.get(event.id)?.state === "active").length;
+    const look = RECORDS.deviation!;
+    return count > 0 ? p.fg(look.color, `${look.icon} ${count}`) : undefined;
+  };
 
   /** The rows a step opens to: when it started, then everything recorded about it. */
   const history = (run: StepRun, index: number): Node[] => {
@@ -95,12 +96,14 @@ export function buildSteps(env: TimelineEnv): Node[] {
     const suffix = cols ? "" : ` (rev ${run.startedBy})`;
     const name = oneLine(run.title) + suffix;
     const commit = commitOf(run);
-    const meta = [statusText(run), commit ? dim(p, commit) : undefined, verificationText(run), noteOf(run) ? dim(p, oneLine(noteOf(run)!)) : undefined].filter((x): x is string => x !== undefined);
+    const deviations = deviationMark(run);
+    const meta = [statusText(run), commit ? dim(p, commit) : undefined, verificationText(run), deviations, noteOf(run) ? dim(p, oneLine(noteOf(run)!)) : undefined].filter((x): x is string => x !== undefined);
     const tail = noteOf(run) !== undefined ? dim(p, oneLine(noteOf(run)!)) : verificationText(run);
     const parts = !cols
       ? [truncateToWidth(oneLine(run.title), 60, "…") + suffix]
       : [padTo(truncateToWidth(name, cols.titleW, "…"), cols.titleW), padTo(statusText(run), cols.statusW), ...(cols.commits ? [padTo(commit ? dim(p, commit) : "", 7)] : []), ...(tail ? [tail] : [])];
     const ended = run.endedBy !== undefined ? dim(p, `${run.endReason === "removed" ? "removed" : "reset"} in rev ${run.endedBy}`) : undefined;
+    const badge = [deviations, ended].filter((x) => x !== undefined).join("  ");
     return {
       key: `step:${index}`,
       ref: `step:${index}`,
@@ -108,7 +111,7 @@ export function buildSteps(env: TimelineEnv): Node[] {
       icon: p.fg("muted", String(run.n).padStart(numW)),
       title: parts.join("  ").trimEnd(),
       openTitle: name,
-      ...(ended ? { badge: ended } : {}),
+      ...(badge ? { badge } : {}),
       facet: { type: "step", state: run.status },
       meta: meta.join(dim(p, " · ")),
       ...(run.description ? { body: { markdown: run.description } } : {}),
@@ -128,31 +131,6 @@ export function buildSteps(env: TimelineEnv): Node[] {
       };
       const numW = numWidth(runs);
       for (const run of runs) nodes.push(stepNode(run, numW, cols));
-    }
-  }
-
-  // Deviations: plan changes during implementation, cancelled steps, deviation records.
-  if (d.deviations.length > 0) {
-    const tag = (deviation: PlanDeviation): string => (deviation.kind === "revision" ? `rev ${deviation.revision.revision}` : deviation.kind === "cancelled" ? `step ${deviation.step.n}` : deviation.record.event.step !== undefined ? `step ${String(deviation.record.event.step)}` : "—");
-    const tagW = Math.max(...d.deviations.map((x) => visibleWidth(tag(x))));
-    nodes.push(info("gap-dev", ""));
-    nodes.push(info("dev-head", p.bold(`Deviations (${d.deviations.length})`)));
-    for (const deviation of d.deviations) {
-      const prefix = "dev:";
-      const label = dim(p, padTo(tag(deviation), tagW));
-      if (deviation.kind === "record") {
-        const node = ent.tabEntry(deviation.record.event, { prefix });
-        const text = oneLine(titleOf(deviation.record.event)) || "(untitled)";
-        nodes.push({ ...node, title: `${label}  ${toned(p, deviation.record.event, text)}` });
-      } else if (deviation.kind === "revision") {
-        const node = ent.tabEntry(deviation.revision.event, { prefix });
-        nodes.push({ ...node, title: `${label}  ${toned(p, deviation.revision.event, `Plan changed: ${changesText(deviation.revision)}`)}` });
-      } else {
-        const event = deviation.step.statusUpdate!.event;
-        const node = ent.tabEntry(event, { prefix });
-        const note = deviation.note ? `: ${oneLine(deviation.note)}` : "";
-        nodes.push({ ...node, title: `${label}  ${toned(p, event, `Cancelled${note}`)}` });
-      }
     }
   }
 

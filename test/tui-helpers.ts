@@ -175,10 +175,11 @@ export function sampleEvents(): BinderEvent[] {
 export function makeViewer(storageDir: string, start: Start, options: { rows?: number; currentRootId?: string; palette?: Palette; session?: SessionLink; system?: Partial<System>; editor?: string; watchMs?: number } = {}) {
   const tui = { terminal: { rows: options.rows ?? 100 }, requestRender: vi.fn(), stop: vi.fn(), start: vi.fn() };
   const done = vi.fn();
+  const palette = { ...(options.palette ?? plain) };
   const viewer = new BinderViewer(
     {
       tui,
-      palette: options.palette ?? plain,
+      palette,
       keybindings: new KeybindingsManager(TUI_KEYBINDINGS),
       markdownTheme: plainMarkdown,
       storageDir: () => storageDir,
@@ -200,6 +201,16 @@ export function makeViewer(storageDir: string, start: Start, options: { rows?: n
     render: (width = 80) => viewer.render(width),
     /** The rendered screen as one string. */
     text: (width = 80) => stripTerminalSequences(viewer.render(width).join("\n")),
+    /** The tab bar with the current tab, which is bold, in brackets. */
+    bar: (width = 100) => {
+      const { bold } = palette;
+      palette.bold = (text) => `[${text}]`;
+      try {
+        return viewer["screen"].bar(width - 2);
+      } finally {
+        palette.bold = bold;
+      }
+    },
     press: (...keys: string[]) => keys.forEach((k) => viewer.handleInput(k)),
     /** The row with the selection gutter. */
     selected: (width = 80) => viewer.render(width).find((l) => l.includes("▌")),

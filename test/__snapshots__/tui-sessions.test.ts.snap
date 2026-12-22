@@ -2,7 +2,7 @@
 
 exports[`telemetry > shows telemetry, with a child group, at 80 columns 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (1)  Artifacts (0)                         │
+│ Timeline  Plan  Steps  Findings (1)  Records (4)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │    ✎ Message: Please add a lock to the manifest                         User │
 │      ◇ assistant: Looking at the store                                       │
@@ -37,7 +37,7 @@ exports[`telemetry > shows telemetry, with a child group, at 80 columns 1`] = `
 
 exports[`telemetry > shows telemetry, with a child group, at 120 columns 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (1)  Artifacts (0)                                                                 │
+│ Timeline  Plan  Steps  Findings (1)  Records (4)  Artifacts (0)                                                      │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │    ✎ Message: Please add a lock to the manifest                                                                 User │
 │      ◇ assistant: Looking at the store                                                                               │
@@ -72,7 +72,7 @@ exports[`telemetry > shows telemetry, with a child group, at 120 columns 1`] = `
 
 exports[`user messages in the Timeline > shows user messages, tasks, steers and off-branch events at 80 columns 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (1)  Artifacts (0)                         │
+│ Timeline  Plan  Steps  Findings (1)  Records (4)  Artifacts (0)              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                            │
 │    ✎ Message: Please add a lock to the manifest                         User │
@@ -102,7 +102,7 @@ exports[`user messages in the Timeline > shows user messages, tasks, steers and 
 
 exports[`user messages in the Timeline > shows user messages, tasks, steers and off-branch events at 120 columns 1`] = `
 "╭─ pi-binder ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ [Timeline]  Plan  Steps  Findings (1)  Artifacts (0)                                                                 │
+│ Timeline  Plan  Steps  Findings (1)  Records (4)  Artifacts (0)                                                      │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │  ── Tue 16 Dec ──                                                                                                    │
 │    ✎ Message: Please add a lock to the manifest                                                                 User │

@@ -35,7 +35,7 @@ const STATE_COLORS: Record<string, ThemeColor> = {
   fail: "error",
 };
 
-const RECORDS: Record<string, { icon: string; color: ThemeColor; label: string }> = {
+export const RECORDS: Record<string, { icon: string; color: ThemeColor; label: string }> = {
   requirement: { icon: "◆", color: "accent", label: "Requirement" },
   decision: { icon: "◈", color: "accent", label: "Decision" },
   note: { icon: "·", color: "muted", label: "Note" },
@@ -81,7 +81,7 @@ export function withoutLinks(node: Node, drop: (target: NonNullable<Node["link"]
   return { ...node, children: node.children.filter((c) => !(c.link && drop(c.link))).map((c) => withoutLinks(c, drop)) };
 }
 
-/** Rows that Timeline, Steps and Findings share: one builder per kind of event, so every tab shows an event the same way. */
+/** Rows that Timeline, Steps, Findings and Records share: one builder per kind of event, so every tab shows an event the same way. */
 export function createEntries({ model, palette: p, clock }: TimelineEnv) {
   const { d, rootId } = model;
   const runIndex = new Map(d.steps.map((run, i) => [run, i]));
@@ -317,6 +317,8 @@ export function createEntries({ model, palette: p, clock }: TimelineEnv) {
     const replaces = str(event.replaces);
     const replaced = replaces !== undefined ? d.byId.get(replaces) : undefined;
     if (replaced) links.push(link(`${event.id}:replaces`, `replaces ${wordOf(replaced)}: ${titleOfItem(replaced)}`, { type: "event", id: replaced.id }, wordOf(replaced)));
+    const replacedBy = view?.kind === "record" && view.replacedBy !== undefined ? d.byId.get(view.replacedBy) : undefined;
+    if (replacedBy) links.push(link(`${event.id}:replacedBy`, `replaced by ${wordOf(replacedBy)}: ${titleOfItem(replacedBy)}`, { type: "event", id: replacedBy.id }, wordOf(replacedBy)));
     const cites = Array.isArray(event.cites) ? (event.cites as unknown[]).filter((c): c is string => typeof c === "string") : [];
     cites.forEach((cite, i) => {
       const key = `${event.id}:cite${i}`;
@@ -436,7 +438,7 @@ export function createEntries({ model, palette: p, clock }: TimelineEnv) {
   };
 
   /**
-   * An event as a row outside the Timeline (Steps, Findings): its artifacts are rows inside it, and a dim `❏` marks the
+   * An event as a row outside the Timeline (Steps, Findings, Records): its artifacts are rows inside it, and a dim `❏` marks the
    * collapsed row; its updates (the thread) are rows inside it too. `prefix` keeps keys unique within a tree.
    */
   function tabEntry(event: BinderEvent, options: { prefix?: string; text?: BinderEvent; inStep?: boolean } = {}): Node {

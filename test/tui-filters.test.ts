@@ -16,7 +16,7 @@ const open = (rows = 60) => makeViewer(dir, { view: "binder", rootId: "tabs" }, 
 type V = ReturnType<typeof open>;
 const footer = (v: V) => v.render(100).at(-2)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
 const status = (v: V) => v.render(100).at(-3)!.replace(/[│ ]+$/, "").replace(/^│ /, "");
-const bar = (v: V) => v.render(100)[1]!.replace(/[│ ]+$/, "").replace(/^│ /, "");
+const bar = (v: V) => v.bar().trim();
 /** The rows of the body that are entries (the first part of each line, without the gutter). */
 const rows = (v: V) => v.text(100).split("\n").slice(3, -3).map((l) => l.replace(/^│[▌ ] ?/, "").replace(/ *│$/, "")).filter((l) => l.trim() !== "");
 
@@ -123,7 +123,7 @@ describe("search with /", () => {
     v.press("4", "/", ..."typo", KEYS.enter);
     expect(v.text()).toContain("Typo in the README");
     expect(v.text()).not.toContain("Hook runs twice");
-    v.press("5", "/", ..."diff", KEYS.enter);
+    v.press("6", "/", ..."diff", KEYS.enter);
     expect(v.text()).toContain("diff-view.png");
     expect(v.text()).not.toContain("test-output.txt");
     v.press("3");
@@ -207,7 +207,7 @@ describe("filters with f", () => {
     const state = /state (\S+)/.exec(bar(v))![1]!;
     v.press(KEYS.escape);
     expect(v.text()).toContain(`Filter: state ${state}`);
-    expect(v.text()).not.toContain("Deviations"); // the filter is on the steps and the rows below them
+    expect(v.text()).toMatch(/ [1-4] of 6 shown/); // the five steps and the Earlier steps row
   });
 
   it("↑↓ move the selection in the filter row, and Esc, Enter and f leave it", () => {
@@ -264,7 +264,9 @@ describe("a link into a hidden row clears the filter", () => {
     const v = open();
     v.press("4", "/", ..."zzz", KEYS.enter);
     v.press("3");
-    goTo(v, "⇄ step 2");
+    goTo(v, "Copy plan");
+    v.press(KEYS.enter);
+    goTo(v, "Deviation: Pi's diff helpers");
     v.press(KEYS.enter);
     goTo(v, "→ cites finding: Unused import");
     v.press(KEYS.enter);

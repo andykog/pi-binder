@@ -9,7 +9,7 @@ import type { Node } from "./rows.ts";
 import type { ScreenDeps } from "./screen.ts";
 import { STATUS } from "./steps.ts";
 import { authorLabel, dim } from "./style.ts";
-import { CHANGE_GLYPHS } from "./timeline.ts";
+import { CHANGE_GLYPHS, RECORDS } from "./timeline.ts";
 
 /**
  * The Plan tab: the latest revision's text (the plan text under the plan title), then its steps with their status, note and full description. Each
@@ -28,6 +28,8 @@ function spaced(lines: string[]): string[] {
   const end = lines.findLastIndex((l) => stripTerminalSequences(l).trim() !== "") + 1;
   return end === 0 ? [] : ["", ...lines.slice(0, end)];
 }
+/** Marks a revision made after a step had left `pending`. */
+const DEVIATION = `${RECORDS.deviation!.icon} during implementation`;
 const WORDS = { added: "added", removed: "removed", reset: "reset", description: "description changed" } as const;
 
 export class PlanTab {
@@ -117,12 +119,17 @@ export class PlanTab {
     const after = docOf(rev);
     const lines = [`Plan edits · revision ${rev.revision} of ${revisions.length} · ${this.when(rev)} · ${authorLabel(rev.event)}`];
     if (rev.copiedFrom) lines.push(`copied from binder ${rev.copiedFrom.root_session.slice(0, 8)}`);
+    if (this.deviates(rev)) lines.push(DEVIATION);
     lines.push("", "Step changes");
     if (rev.changes.length === 0) lines.push("No step changes.");
     for (const c of rev.changes) lines.push(`${CHANGE_GLYPHS[c.kind]} ${c.n} ${c.title} · ${WORDS[c.kind]}`);
     lines.push("", "Plan");
     lines.push(before === after ? "No changes." : generateDiffString(before, after).diff);
     return lines.join("\n");
+  }
+
+  private deviates(rev: PlanRevision): boolean {
+    return this.model.d.deviations.some((x) => x.kind === "revision" && x.revision === rev);
   }
 
   private when(rev: PlanRevision): string {
@@ -189,6 +196,7 @@ export class PlanTab {
     const header = `${p.bold("Plan edits")}${dim(p, ` · revision ${rev.revision} of ${total} · ${this.when(rev)} · ${authorLabel(rev.event)}`)}`;
     const lines = [header];
     if (rev.copiedFrom) lines.push(dim(p, `copied from binder ${rev.copiedFrom.root_session.slice(0, 8)}`));
+    if (this.deviates(rev)) lines.push(p.fg(RECORDS.deviation!.color, DEVIATION));
     lines.push("", p.bold("Step changes"));
     const colors = { added: "success", removed: "error", reset: "warning", description: "muted" } as const;
     const change = (c: StepChange): string => `${p.fg(colors[c.kind], CHANGE_GLYPHS[c.kind])} ${c.n} ${c.title}${dim(p, ` · ${WORDS[c.kind]}`)}`;

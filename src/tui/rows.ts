@@ -92,6 +92,11 @@ export interface Node {
   render?: (width: number) => string;
 }
 
+/** Rows that a tab shows in groups, built once: `group` arranges the ones that a filter keeps. */
+export interface GroupedRows {
+  group(keep?: (row: Node) => boolean): Node[];
+}
+
 export interface LayoutEnv {
   palette: Palette;
   /** Markdown as lines for a width. */
