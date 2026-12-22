@@ -23,6 +23,8 @@ pi install npm:pi-binder
 
 ## What's in a binder
 
+https://github.com/user-attachments/assets/a79c79d6-09f7-46e5-8fa9-acfcefcc6656
+
 | Item | What it is | States |
 |---|---|---|
 | **Plan** | One Markdown document: free plan text, then numbered steps. Every change is a new revision. | — |
@@ -33,18 +35,6 @@ pi install npm:pi-binder
 | **Artifact** | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
 
 Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and marks the steps that deviated from the plan.
-
-##### Timeline
-
-![Timeline](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/timeline.png)
-
-##### Plan
-
-![Plan](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/plan.png)
-
-##### Steps
-
-![Steps](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/steps.png)
 
 ## Use
 
