@@ -38,8 +38,8 @@ interface Columns {
   /** The width of each status slot; 0 for a slot no binder in the list fills. */
   slots: number[];
   status: number;
-  pr: number;
   title: number;
+  pr: number;
 }
 
 interface Slot {
@@ -65,8 +65,8 @@ const STATUS_HEADER = "STATUS";
 const cell = (text: string, width: number): string => truncateToWidth(text, width, "…", true);
 
 /**
- * The binder list: date, repo, status (plan, steps, open findings, failed checks, records), PR, title. `/` filters it, `Space` selects binders (`✓`), `x` moves
- * them (or the binder on the selected row) to the OS trash (else to `<storageDir>/.trash`), `X` deletes them for good.
+ * The binder list: date, repo, status (plan, steps, open findings, failed checks, records), title, PR. `/` filters it, `Space` selects binders (`✓`), `x` moves
+ * them (or the binder on the selected row) to the OS trash (else to `<storageDir>/.trash`), `X` deletes them for good, `y` copies the selected binder's session id.
  */
 export class ListScreen implements Screen {
   query: string;
@@ -136,7 +136,7 @@ export class ListScreen implements Screen {
       key: "header",
       kind: "info",
       title: "",
-      render: (w) => dim(p, this.row(columns(w), { date: "DATE", repo: "REPO", status: STATUS_HEADER, pr: "PR", title: "TITLE" }, "  ")),
+      render: (w) => dim(p, this.row(columns(w), { date: "DATE", repo: "REPO", status: STATUS_HEADER, title: "TITLE", pr: "PR" }, "  ")),
     });
     for (const b of list) {
       nodes.push({
@@ -150,8 +150,8 @@ export class ListScreen implements Screen {
               date: this.deps.clock.day(b.startedAt),
               repo: b.repo,
               status: this.status(columns(w), b),
-              pr: b.prNumber !== undefined ? `#${b.prNumber}` : "",
               title: b.title ?? "",
+              pr: b.prNumber !== undefined ? `#${b.prNumber}` : "",
             },
             b.rootId === this.options.currentRootId ? p.fg("accent", "● ") : this.marked.has(b.rootId) ? p.fg("accent", "✓ ") : "  ",
             b,
@@ -172,8 +172,8 @@ export class ListScreen implements Screen {
     const filled = slots.filter((n) => n > 0);
     const status = Math.max(STATUS_HEADER.length, filled.reduce((sum, n) => sum + n, 0) + filled.length - 1);
     // The lead (`● `), the cells with two spaces between them, one space at the end.
-    const fixed = 2 + date + 2 + repo + 2 + status + 2 + pr + 2 + 1;
-    return { date, repo, slots, status, pr, title: Math.max(4, w - fixed) };
+    const fixed = 2 + date + 2 + repo + 2 + status + 2 + 2 + pr + 1;
+    return { date, repo, slots, status, title: Math.max(4, w - fixed), pr };
   }
 
   /** The status slots of a binder, each padded to its column so the slots line up from row to row. */
@@ -183,10 +183,10 @@ export class ListScreen implements Screen {
     return parts.join(" ").trimEnd();
   }
 
-  private row(c: Columns, v: Record<"date" | "repo" | "status" | "pr" | "title", string>, lead: string, b?: BinderSummary): string {
+  private row(c: Columns, v: Record<"date" | "repo" | "status" | "title" | "pr", string>, lead: string, b?: BinderSummary): string {
     const p = this.deps.palette;
     const title = b && !b.title ? dim(p, "(untitled)") : oneLine(v.title);
-    return `${lead}${cell(v.date, c.date)}  ${cell(v.repo, c.repo)}  ${cell(v.status, c.status)}  ${cell(v.pr, c.pr)}  ${cell(title, c.title)}`;
+    return `${lead}${cell(v.date, c.date)}  ${cell(v.repo, c.repo)}  ${cell(v.status, c.status)}  ${cell(title, c.title)}  ${cell(v.pr, c.pr)}`;
   }
 
   wheel(delta: number): void {
@@ -234,7 +234,7 @@ export class ListScreen implements Screen {
     }
     const id = this.selected();
     const hints: Hint[] = [{ key: "↑↓", label: "move" }];
-    if (id) hints.push({ key: "Enter", label: "open" });
+    if (id) hints.push({ key: "Enter", label: "open" }, { key: "y", label: "copy id" });
     if (id) hints.push({ key: "Space", label: this.marked.has(id) ? "unselect" : "select" });
     if (this.marked.size > 0) hints.push({ key: "x", label: `trash ${this.marked.size}` });
     else if (id) hints.push({ key: "x", label: "trash" });
@@ -264,6 +264,10 @@ export class ListScreen implements Screen {
     else if (char === "/") this.mode = "search";
     else if (char === "x") this.remove(false);
     else if (char === "X") this.remove(true);
+    else if (char === "y") {
+      const id = this.selected();
+      if (id) this.deps.actions.copy(id, "the session id");
+    }
   }
 
   /** Keys while typing the filter: letters go into it, `Enter` keeps it, `Esc` clears it. */

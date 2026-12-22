@@ -295,10 +295,10 @@ exports[`binder list > lists the current binder first, then newest first, at 80 
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
 │ Filter: / to filter by repo, branch, PR or title                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│    DATE        REPO          STATUS            PR      TITLE                 │
-│▌ ● 2025-12-16  pi-binder     ▤ ◐ 1/4 !1 ✗1 ≡3  #7      pi-binder extension   │
-│    2025-12-20  pi-subagents  ▤                         Fix the flaky copy t… │
-│    2025-12-10  other-repo    ·       !2                (untitled)            │
+│    DATE        REPO          STATUS            TITLE                  PR     │
+│▌ ● 2025-12-16  pi-binder     ▤ ◐ 1/4 !1 ✗1 ≡3  pi-binder extension    #7     │
+│    2025-12-20  pi-subagents  ▤                 Fix the flaky copy t…         │
+│    2025-12-10  other-repo    ·       !2        (untitled)                    │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -311,7 +311,7 @@ exports[`binder list > lists the current binder first, then newest first, at 80 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ move · Enter open · Space select · x trash · Esc close                    │
+│ ↑↓ move · Enter open · y copy id · Space select · x trash · Esc close        │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -319,10 +319,10 @@ exports[`binder list > lists the current binder first, then newest first, at 120
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ Filter: / to filter by repo, branch, PR or title                                                                     │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│    DATE        REPO          STATUS            PR      TITLE                                                         │
-│▌ ● 2025-12-16  pi-binder     ▤ ◐ 1/4 !1 ✗1 ≡3  #7      pi-binder extension                                           │
-│    2025-12-20  pi-subagents  ▤                         Fix the flaky copy test                                       │
-│    2025-12-10  other-repo    ·       !2                (untitled)                                                    │
+│    DATE        REPO          STATUS            TITLE                                                          PR     │
+│▌ ● 2025-12-16  pi-binder     ▤ ◐ 1/4 !1 ✗1 ≡3  pi-binder extension                                            #7     │
+│    2025-12-20  pi-subagents  ▤                 Fix the flaky copy test                                               │
+│    2025-12-10  other-repo    ·       !2        (untitled)                                                            │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -335,7 +335,7 @@ exports[`binder list > lists the current binder first, then newest first, at 120
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ move · Enter open · Space select · x trash · Esc close                                                            │
+│ ↑↓ move · Enter open · y copy id · Space select · x trash · Esc close                                                │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -344,10 +344,10 @@ exports[`binder list > says there is no binder for the session above the list 1`
 │ Filter: / to filter by repo, branch, PR or title                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  This session has no binder yet.                                             │
-│    DATE        REPO          STATUS            PR      TITLE                 │
-│▌   2025-12-20  pi-subagents  ▤                         Fix the flaky copy t… │
-│    2025-12-16  pi-binder     ▤ ◐ 1/4 !1 ✗1 ≡3  #7      pi-binder extension   │
-│    2025-12-10  other-repo    ·       !2                (untitled)            │
+│    DATE        REPO          STATUS            TITLE                  PR     │
+│▌   2025-12-20  pi-subagents  ▤                 Fix the flaky copy t…         │
+│    2025-12-16  pi-binder     ▤ ◐ 1/4 !1 ✗1 ≡3  pi-binder extension    #7     │
+│    2025-12-10  other-repo    ·       !2        (untitled)                    │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -359,7 +359,7 @@ exports[`binder list > says there is no binder for the session above the list 1`
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ move · Enter open · Space select · x trash · Esc close                    │
+│ ↑↓ move · Enter open · y copy id · Space select · x trash · Esc close        │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -367,8 +367,8 @@ exports[`binder list > shows a filtered list and an empty list 1`] = `
 "╭─ pi-binder · binders ────────────────────────────────────────────────────────╮
 │ Filter: flaky                                                                │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│    DATE        REPO          STATUS  PR      TITLE                           │
-│▌   2025-12-20  pi-subagents  ▤               Fix the flaky copy test         │
+│    DATE        REPO          STATUS  TITLE                            PR     │
+│▌   2025-12-20  pi-subagents  ▤       Fix the flaky copy test                 │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -383,7 +383,7 @@ exports[`binder list > shows a filtered list and an empty list 1`] = `
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ move · Enter open · Space select · x trash · Esc clear filter             │
+│ ↑↓ move · Enter open · y copy id · Space select · x trash · Esc clear filter │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 

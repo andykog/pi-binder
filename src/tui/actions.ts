@@ -318,14 +318,14 @@ export class Actions {
     this.launch("reveal the file", revealCommand(path, this.system.platform), this.system.platform === "win32");
   }
 
-  /** `y`: the absolute path on the clipboard, by the first clipboard program that works, else an OSC 52 sequence to the terminal. */
-  copy(path: string): void {
+  /** `y`: text (an absolute path, a session id) on the clipboard, by the first clipboard program that works, else an OSC 52 sequence to the terminal. `what` names it in the note. */
+  copy(text: string, what = "the path"): void {
     for (const { command, args } of clipboardCommands(this.system.platform, this.system.env)) {
-      const result = this.system.run(command, args, { input: path });
-      if (!result.error && result.status === 0) return this.deps.note(`Copied the path: ${path}`);
+      const result = this.system.run(command, args, { input: text });
+      if (!result.error && result.status === 0) return this.deps.note(`Copied ${what}: ${text}`);
     }
-    this.system.write(osc52(path));
-    this.deps.note(`Copied the path with the terminal: ${path}`);
+    this.system.write(osc52(text));
+    this.deps.note(`Copied ${what} with the terminal: ${text}`);
   }
 
   /** Moves a folder to the OS trash. False when that did not work (no such program, or the folder is still there). */

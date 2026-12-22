@@ -594,6 +594,13 @@ describe("o, r and y", () => {
     expect(v.text()).toContain("Copied the path with the terminal");
   });
 
+  it("y in the binder list copies the session id of the binder on the selected row", async () => {
+    const s = await setup();
+    s.v.press("l", "y");
+    expect(s.runs.at(-1)).toMatchObject({ command: "xclip", options: { input: s.root } });
+    expect(s.status()).toBe(`Copied the session id: ${s.root}`);
+  });
+
   it("y on a → file:line link copies the absolute path, also when the file is missing; r needs the file; o does nothing", async () => {
     const s = await setup();
     s.v.press("4");
