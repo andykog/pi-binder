@@ -85,7 +85,9 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
   // Attached files are moved into the binder ("move", default) or copied ("copy").
   "artifacts": "move",
   // Key that opens /binder: "ctrl+alt+b" (default), another key, or false for none.
-  "shortcut": "ctrl+alt+b"
+  "shortcut": "ctrl+alt+b",
+  // The tab a binder opens on the first time: "timeline" (default), "plan", "steps", "findings", "records" or "artifacts".
+  "defaultTab": "timeline"
 }
 ```
 

@@ -111,7 +111,7 @@ The tools resolve the binder on every call from the calling session (`openCall` 
 
 ## Config
 
-`~/.pi/agent/pi-binder.json` (under `PI_CODING_AGENT_DIR` when set), read on every use and cached by modification time (`src/config.ts`). Keys: `editor`, `enable`, `openItemsNudge`, `footerStatus`, `storageDir`, `artifacts`, `shortcut`; see the README. A bad file shows a warning once per session, and the defaults are used.
+`~/.pi/agent/pi-binder.json` (under `PI_CODING_AGENT_DIR` when set), read on every use and cached by modification time (`src/config.ts`). Keys: `editor`, `enable`, `openItemsNudge`, `footerStatus`, `storageDir`, `artifacts`, `shortcut`, `defaultTab`; see the README. A bad file shows a warning once per session, and the defaults are used.
 
 ## Code map
 

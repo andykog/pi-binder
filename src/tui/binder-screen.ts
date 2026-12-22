@@ -1,4 +1,6 @@
 import { matchesKey, stripTerminalSequences, visibleWidth } from "@earendil-works/pi-tui";
+import { TAB_IDS } from "../config.ts";
+import type { TabId } from "../config.ts";
 import { toDoc } from "../plan-doc.ts";
 import { telemetryRef } from "../session-read.ts";
 import { readEvents } from "../store.ts";
@@ -20,15 +22,14 @@ import { buildTimeline } from "./timeline.ts";
 import { Viewport } from "./viewport.ts";
 import type { ScrollKey } from "./viewport.ts";
 
-export const TABS = [
-  { id: "timeline", label: "Timeline" },
-  { id: "plan", label: "Plan" },
-  { id: "steps", label: "Steps" },
-  { id: "findings", label: "Findings" },
-  { id: "records", label: "Records" },
-  { id: "artifacts", label: "Artifacts" },
-] as const;
-export type TabId = (typeof TABS)[number]["id"];
+const TAB_LABELS: Record<TabId, string> = {
+  timeline: "Timeline",
+  plan: "Plan",
+  steps: "Steps",
+  findings: "Findings",
+  records: "Records",
+  artifacts: "Artifacts",
+};
 /** The tabs that are lists of rows; Plan is text. */
 const ROW_TABS = ["timeline", "steps", "findings", "artifacts", "records"] as const;
 type RowTab = (typeof ROW_TABS)[number];
@@ -52,7 +53,7 @@ function bodyOf(node: Node): string {
 
 /** One binder with its tabs. Each tab has its own view, selection and scroll position. */
 export class BinderScreen implements Screen {
-  tab: TabId = "timeline";
+  tab: TabId;
   private readonly trees: Record<RowTab, RowTree>;
   /** The rows of a tab are built again. */
   private readonly stale = new Set<RowTab>(ROW_TABS);
@@ -87,6 +88,7 @@ export class BinderScreen implements Screen {
       records: new RowTree(env),
     };
     this.plan = new PlanTab(deps, model);
+    this.tab = deps.lastTabs.get(model.rootId) ?? deps.defaultTab();
   }
 
   get rootId(): string {
@@ -187,7 +189,7 @@ export class BinderScreen implements Screen {
       case "records":
         return `Records (${m.d.records.filter((r) => r.state === "active").length})`;
       default:
-        return TABS.find((t) => t.id === id)!.label;
+        return TAB_LABELS[id];
     }
   }
 
@@ -208,7 +210,7 @@ export class BinderScreen implements Screen {
    * shrink; when that is not enough, only the current tab keeps its count.
    */
   private tabLabels(): { tabs: { id: TabId; text: string }[]; gap: number } {
-    const labels = (counts: boolean) => TABS.map(({ id, label }) => ({ id, text: counts || id === this.tab ? this.label(id) : label }));
+    const labels = (counts: boolean) => TAB_IDS.map((id) => ({ id, text: counts || id === this.tab ? this.label(id) : TAB_LABELS[id] }));
     const tabs = labels(true);
     const width = tabs.reduce((sum, t) => sum + visibleWidth(t.text), 1);
     const gap = [2, 1].find((g) => width + g * (tabs.length - 1) <= this.barWidth);
@@ -331,12 +333,13 @@ export class BinderScreen implements Screen {
   private setTab(tab: TabId): void {
     if (tab !== "plan" && this.tab === "plan") this.plan.back();
     this.tab = tab;
+    this.deps.lastTabs.set(this.rootId, tab);
     // A search or filter row belongs to the tab it was started on (a click can follow a link out of it).
     this.mode = "normal";
   }
 
   private switchTab(index: number): void {
-    this.setTab(TABS[(index + TABS.length) % TABS.length]!.id);
+    this.setTab(TAB_IDS[(index + TAB_IDS.length) % TAB_IDS.length]!);
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -456,7 +459,7 @@ export class BinderScreen implements Screen {
     if (this.mode === "filter") return this.filterKey(data);
     const kb = this.deps.keybindings;
     const nav = this.deps.nav;
-    const at = TABS.findIndex((t) => t.id === this.tab);
+    const at = TAB_IDS.indexOf(this.tab);
     const char = printable(data);
 
     if (matchesKey(data, "tab")) return this.switchTab(at + 1);

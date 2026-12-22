@@ -77,7 +77,18 @@ export async function runBinderCommand(env: ToolEnv, args: string, ctx: Extensio
   await ctx.ui.custom<void>(
     (tui, theme, keybindings, done) =>
       new BinderViewer(
-        { tui, palette: theme, keybindings, markdownTheme: getMarkdownTheme(), storageDir, currentRootId, editor: () => env.config().config.editor, session },
+        {
+          tui,
+          palette: theme,
+          keybindings,
+          markdownTheme: getMarkdownTheme(),
+          storageDir,
+          lastTabs: env.lastTabs,
+          defaultTab: () => env.config().config.defaultTab,
+          currentRootId,
+          editor: () => env.config().config.editor,
+          session,
+        },
         () => done(),
         start,
       ),
