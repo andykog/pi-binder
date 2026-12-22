@@ -146,11 +146,15 @@ describe("tabs and closing", () => {
     v.press(KEYS.tab, KEYS.tab, KEYS.tab);
     expect(bar()).toContain("[Artifacts (3)]");
     v.press(KEYS.tab);
+    expect(bar()).toContain("[Records");
+    v.press(KEYS.tab);
     expect(bar()).toContain("[Timeline]");
     v.press(KEYS.shiftTab);
-    expect(bar()).toContain("[Artifacts (3)]");
+    expect(bar()).toContain("[Records");
     v.press("3");
     expect(bar()).toContain("[Steps (1/4)]");
+    v.press("6");
+    expect(bar()).toContain("[Records");
   });
 
   it("Esc closes the overlay; ctrl+d scrolls and does not close it", () => {

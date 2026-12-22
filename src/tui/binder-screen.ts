@@ -6,12 +6,12 @@ import { buildArtifactsTab } from "./artifacts-tab.ts";
 import { applyFilter, countRows, cycle, describeFilter, facetOptions, isFiltered, matchesFilter, NEEDS_ACTION, NO_FILTER, sameFilter, stateText } from "./filters.ts";
 import type { Filter } from "./filters.ts";
 import { buildFindings } from "./findings.ts";
-import type { FindingRows } from "./findings.ts";
 import { loadBinderModel } from "./model.ts";
 import type { BinderModel } from "./model.ts";
 import { PlanTab } from "./plan-tab.ts";
+import { buildRecords } from "./records-tab.ts";
 import { RowTree } from "./rows.ts";
-import type { LinkTarget, Node } from "./rows.ts";
+import type { GroupedRows, LinkTarget, Node } from "./rows.ts";
 import { padLines } from "./screen.ts";
 import type { Back, Hint, Screen, ScreenDeps } from "./screen.ts";
 import { buildSteps } from "./steps.ts";
@@ -26,13 +26,21 @@ export const TABS = [
   { id: "steps", label: "Steps" },
   { id: "findings", label: "Findings" },
   { id: "artifacts", label: "Artifacts" },
+  { id: "records", label: "Records" },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 /** The tabs that are lists of rows; Plan is text. */
-type RowTab = Exclude<TabId, "plan">;
+const ROW_TABS = ["timeline", "steps", "findings", "artifacts", "records"] as const;
+type RowTab = (typeof ROW_TABS)[number];
 
 /** What a tab shows until the user changes the filters. */
-const DEFAULT_FILTERS: Record<RowTab, Filter> = { timeline: NO_FILTER, steps: NO_FILTER, findings: { query: "", state: NEEDS_ACTION }, artifacts: NO_FILTER };
+const DEFAULT_FILTERS: Record<RowTab, Filter> = {
+  timeline: NO_FILTER,
+  steps: NO_FILTER,
+  findings: { query: "", state: NEEDS_ACTION },
+  artifacts: NO_FILTER,
+  records: { query: "", state: "active" },
+};
 
 /** The text that `e` opens for an entry: its whole body, or its title when it has none. */
 function bodyOf(node: Node): string {
@@ -47,15 +55,14 @@ export class BinderScreen implements Screen {
   tab: TabId = "timeline";
   private readonly trees: Record<RowTab, RowTree>;
   /** The rows of a tab are built again. */
-  private readonly stale = new Set<RowTab>(["timeline", "steps", "findings", "artifacts"]);
+  private readonly stale = new Set<RowTab>(ROW_TABS);
   /** The rows a tab was built with, before its filter: what the filter options come from. */
   private readonly raw = new Map<RowTab, Node[]>();
-  /** The rows of the findings as the last build made them: the filter groups them again without building them twice. */
-  private findingRows: FindingRows | undefined;
+  /** The rows of Findings and Records as the last build made them: the filter groups them again without building them twice. */
+  private readonly grouped = new Map<RowTab, GroupedRows>();
   /** The filter of a tab is applied again. */
   private readonly refilter = new Set<RowTab>();
-  /** Filters per tab. The Findings tab starts with the state filter that shows open and blocked findings. */
-  private readonly filters: Record<RowTab, Filter> = { timeline: NO_FILTER, steps: NO_FILTER, findings: DEFAULT_FILTERS.findings, artifacts: NO_FILTER };
+  private readonly filters: Record<RowTab, Filter> = { ...DEFAULT_FILTERS };
   /** `search`: typing a search (`/`); `filter`: `t`, `a`, `s` change the filters (`f`). */
   private mode: "normal" | "search" | "filter" = "normal";
   private readonly plan: PlanTab;
@@ -75,6 +82,7 @@ export class BinderScreen implements Screen {
       steps: new RowTree(env),
       findings: new RowTree(env),
       artifacts: new RowTree(env),
+      records: new RowTree(env),
     };
     this.plan = new PlanTab(deps, model);
   }
@@ -98,8 +106,9 @@ export class BinderScreen implements Screen {
 
   private build(tab: RowTab): Node[] {
     const env = this.env();
-    if (tab === "findings") this.findingRows = buildFindings(env);
-    const nodes = tab === "timeline" ? buildTimeline(env) : tab === "steps" ? buildSteps(env) : tab === "findings" ? this.findingRows!.group() : buildArtifactsTab(env);
+    const grouped = tab === "findings" ? buildFindings(env) : tab === "records" ? buildRecords(env) : undefined;
+    if (grouped) this.grouped.set(tab, grouped);
+    const nodes = grouped ? grouped.group() : tab === "timeline" ? buildTimeline(env) : tab === "steps" ? buildSteps(env) : buildArtifactsTab(env);
     if (nodes.length === 0) nodes.push({ key: "empty", kind: "info", title: dim(this.deps.palette, "Nothing recorded yet.") });
     return nodes;
   }
@@ -108,14 +117,14 @@ export class BinderScreen implements Screen {
   private shown(tab: RowTab): Node[] {
     const raw = this.raw.get(tab) ?? [];
     const filter = this.filters[tab];
-    // Nothing to filter: "No findings.", "No artifacts.", "No plan.".
+    // Nothing to filter: "No findings.", "No artifacts.", "No records.", "No plan.".
     if (!isFiltered(filter) || countRows(raw) === 0) return raw;
     const p = this.deps.palette;
-    // The findings are filtered before they are grouped by thread.
-    const nodes = tab === "findings" ? this.findingRows!.group((row) => matchesFilter(row, filter)) : applyFilter(raw, filter);
+    // Findings and records are filtered before they are grouped (by thread, by type).
+    const nodes = this.grouped.get(tab)?.group((row) => matchesFilter(row, filter)) ?? applyFilter(raw, filter);
     const count = countRows(nodes);
     const head: Node = { key: "filter", kind: "info", title: dim(p, `Filter: ${describeFilter(filter)} · ${count} of ${countRows(raw)} shown`) };
-    const empty = count === 0 ? [{ key: "nothing", kind: "info", title: dim(p, sameFilter(filter, DEFAULT_FILTERS[tab]) ? "Nothing needs action." : "Nothing matches.") } satisfies Node] : [];
+    const empty = count === 0 ? [{ key: "nothing", kind: "info", title: dim(p, tab === "findings" && sameFilter(filter, DEFAULT_FILTERS[tab]) ? "Nothing needs action." : "Nothing matches.") } satisfies Node] : [];
     return [head, ...empty, ...nodes];
   }
 
@@ -137,7 +146,7 @@ export class BinderScreen implements Screen {
   }
 
   private markStale(): void {
-    for (const tab of ["timeline", "steps", "findings", "artifacts"] as const) this.stale.add(tab);
+    for (const tab of ROW_TABS) this.stale.add(tab);
   }
 
   refresh(): boolean {
@@ -150,7 +159,7 @@ export class BinderScreen implements Screen {
     this.plan.setModel(model);
     this.markStale();
     // New rows: a view at the end follows them.
-    for (const tab of ["timeline", "steps", "findings", "artifacts"] as const) this.viewports.get(tab)?.markRefresh();
+    for (const tab of ROW_TABS) this.viewports.get(tab)?.markRefresh();
     return true;
   }
 
@@ -362,13 +371,14 @@ export class BinderScreen implements Screen {
     }
   }
 
-  /** An event: in the current tab when it shows it, else in its own tab (a finding: Findings; anything else: Timeline). */
+  /** An event: in the current tab when it shows it, else in its own tab (a finding: Findings; a record: Records; anything else: Timeline). */
   private goToEvent(id: string | undefined, origin: Back | undefined): void {
     if (id === undefined) return;
     const view = this.model.d.byId.get(id);
     const ref = `event:${view?.kind === "finding" ? view.id : id}`;
     const here = this.tab !== "plan" && this.tree(this.tab).find(ref) ? this.tab : undefined;
-    this.goTo(here ?? (view?.kind === "finding" ? "findings" : "timeline"), ref, origin);
+    const own = view?.kind === "finding" ? "findings" : view?.kind === "record" ? "records" : "timeline";
+    this.goTo(here ?? own, ref, origin);
   }
 
   private goTo(tab: RowTab, ref: string, origin: Back | undefined, openIt = true, note?: string): void {
@@ -430,7 +440,7 @@ export class BinderScreen implements Screen {
 
     if (matchesKey(data, "tab")) return this.switchTab(at + 1);
     if (matchesKey(data, "shift+tab")) return this.switchTab(at - 1);
-    const digit = char !== undefined && /^[1-5]$/.test(char) ? Number(char) : undefined;
+    const digit = char !== undefined && /^[1-6]$/.test(char) ? Number(char) : undefined;
     if (digit !== undefined) return this.switchTab(digit - 1);
     if (matchesKey(data, "left")) return void nav.goBack();
     if (matchesKey(data, "right")) return void nav.goForward();
@@ -529,7 +539,7 @@ export class BinderScreen implements Screen {
     const row = tree.selectedRow();
     // The `▸ N more lines` row stands for the body of its item.
     const node = row?.kind === "more" ? tree.rows().find((r) => r.key === row.parentKey)?.node : row?.node;
-    // The step rows, and the rows around them, stand for the plan; deviations and the history of a step are entries.
+    // The step rows, and the rows around them, stand for the plan; the history of a step is entries.
     const isStep = !row || !node || node.key.startsWith("step:") || node.key === "earlier";
     if (this.tab === "steps" && isStep) return this.editPlan();
     if (!node || node.kind === "day" || node.kind === "info" || node.kind === "binder") return;

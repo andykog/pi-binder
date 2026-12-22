@@ -622,6 +622,92 @@ describe("Artifacts tab", () => {
   });
 });
 
+describe("Records tab", () => {
+  const user = { kind: "human", name: "User" };
+  const writeRecords = () => {
+    const lockFile = ev("decision", { ...at("09:10"), title: "Use a lock file", body: "Simple." });
+    const cancelled = ev("note", { ...at("09:20"), title: "Wrong note" });
+    writeBinder(dir, "records", [
+      ev("note", { ...at("09:00"), title: "NFS is slow here" }),
+      lockFile,
+      ev("requirement", { ...at("09:15"), title: "Works offline", author: user }),
+      cancelled,
+      ev("update", { ...at("09:25"), about: cancelled.id, action: "cancel", note: "Not true" }),
+      ev("decision", { ...at("09:30"), title: "Use O_EXCL", body: "No lock file is left behind.", replaces: lockFile.id }),
+      ev("deviation", { ...at("09:40"), title: "Fixed a crash on the way" }),
+      ev("pr", { ...at("09:50"), title: "Store", url: "https://github.com/ak/pi-binder/pull/7" }),
+    ]);
+  };
+
+  for (const width of [80, 120]) {
+    it(`shows the active records by type, at ${width} columns`, () => {
+      writeRecords();
+      const v = open("records", 30);
+      v.press("6");
+      expect(v.text(width)).toMatchSnapshot();
+    });
+  }
+
+  it("starts with the active records; the state filter shows the others, under their headings", () => {
+    writeRecords();
+    const v = open("records", 40);
+    v.press("6");
+    expect(v.text()).toContain("Filter: state active · 5 of 7 shown");
+    expect(v.text()).not.toContain("Use a lock file");
+    expect(v.text()).not.toContain("Wrong note");
+    expect(footer(v)).not.toContain("clear filter"); // the default is not a filter to clear
+    v.press("f", "c", KEYS.escape);
+    expect(v.text()).toMatch(/Decisions\s+│\n.*Use a lock file\s+replaced/);
+    expect(v.text()).toMatch(/Wrong note\s+cancelled/);
+    v.press("/", ..."offline", KEYS.enter);
+    expect(v.text()).toContain("Requirements");
+    expect(v.text()).not.toContain("Decisions"); // no heading without records
+  });
+
+  it("a replaced record links to the record that replaced it, and back", () => {
+    writeRecords();
+    const v = open("records", 40);
+    v.press("6");
+    goTo(v, "Decision: Use O_EXCL");
+    v.press(KEYS.enter);
+    goTo(v, "→ replaces decision: Use a lock file");
+    v.press(KEYS.enter); // hidden by the default filter
+    expect(bar(v)).toContain("[Records");
+    expect(status(v)).toBe("Filter cleared");
+    expect(v.selected()).toContain("▾ ◈ Decision: Use a lock file");
+    goTo(v, "→ replaced by decision: Use O_EXCL");
+    v.press(KEYS.enter);
+    expect(v.selected()).toContain("▾ ◈ Decision: Use O_EXCL");
+  });
+
+  it("a link to a record that the current tab does not show opens it here", () => {
+    const decision = ev("decision", { ...at("09:00"), title: "Use O_EXCL", body: "Why." });
+    writeBinder(dir, "cited", [ev("plan", { ...at("08:00"), markdown: "# P", steps: [{ n: 1, title: "A" }], reset: [] }), decision, ev("deviation", { ...at("09:10"), title: "Other way", step: 1, cites: [decision.id] })]);
+    const v = open("cited", 40);
+    v.press("3", KEYS.enter);
+    goTo(v, "Deviation: Other way");
+    v.press(KEYS.enter);
+    goTo(v, "→ cites decision: Use O_EXCL");
+    v.press(KEYS.enter);
+    expect(bar(v)).toContain("[Records");
+    expect(v.selected()).toContain("▾ ◈ Decision: Use O_EXCL");
+    v.press(KEYS.left);
+    expect(bar(v)).toContain("[Steps");
+  });
+
+  it("says so when there are no records or none is active", () => {
+    writeBinder(dir, "no-records", [ev("finding", { title: "x" })]);
+    const none = open("no-records", 20);
+    none.press("6");
+    expect(none.text()).toContain("No records.");
+    const note = ev("note", { title: "x" });
+    writeBinder(dir, "cancelled-records", [note, ev("update", { about: note.id, action: "cancel", note: "no" })]);
+    const v = open("cancelled-records", 20);
+    v.press("6");
+    expect(v.text()).toContain("Nothing matches.");
+  });
+});
+
 describe("❏ markers", () => {
   it("marks a collapsed row that has artifacts, `❏ 2` for more than one, outside the Timeline", () => {
     const events = [
@@ -1014,6 +1100,9 @@ describe("width safety", () => {
         check("artifacts");
         v.press(KEYS.enter);
         check("artifact open");
+        v.press("6");
+        check("records");
+        openRows(["逸脱"]);
         v.press("1");
         check("timeline");
       });

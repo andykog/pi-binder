@@ -175,7 +175,7 @@ describe("clicks", () => {
     v.press(KEYS.enter);
     const link = find(v, "→ Deviation");
     click(v, link.x, link.y);
-    expect(lines(v)[1]).toContain("[Timeline]");
+    expect(lines(v)[1]).toContain("[Records");
     expect(v.selected()).toContain("Deviation: Pi's diff helpers");
   });
 
