@@ -26,12 +26,6 @@ A binder opens on the tab you were last on in it. The first time, it opens on th
 
 The tab labels show counts: steps done and in total, findings that are open or blocked, active records, artifacts. The current tab is bold. A tab with nothing in it is dimmed and stays in its place. In a narrow terminal the labels move closer together, then only the current tab shows its count.
 
-![Timeline](images/timeline.png)
-
-![Steps](images/steps.png)
-
-![Plan](images/plan.png)
-
 ## Rows
 
 Every list has one selected row (`▌`). The footer shows only the keys that work on it.
