@@ -27,6 +27,8 @@ export interface ListOptions {
 
 /** How many binders the confirm dialog names; the rest are a count. */
 const NAMED_IN_DIALOG = 10;
+const CURRENT_BINDER_WARNING =
+  "The running session's binder loses its history, and the agent's next write starts over with an empty binder.";
 
 interface Columns {
   date: number;
@@ -203,9 +205,9 @@ export class ListScreen implements Screen {
     const id = this.selected();
     const hints: Hint[] = [{ key: "↑↓", label: "move" }];
     if (id) hints.push({ key: "Enter", label: "open" });
-    if (id && id !== this.options.currentRootId) hints.push({ key: "Space", label: this.marked.has(id) ? "unselect" : "select" });
+    if (id) hints.push({ key: "Space", label: this.marked.has(id) ? "unselect" : "select" });
     if (this.marked.size > 0) hints.push({ key: "x", label: `trash ${this.marked.size}` });
-    else if (id && id !== this.options.currentRootId) hints.push({ key: "x", label: "trash" });
+    else if (id) hints.push({ key: "x", label: "trash" });
     hints.push({ key: "Esc", label: this.query !== "" ? "clear filter" : this.marked.size > 0 ? "unselect all" : this.options.hasBack() ? "back" : "close" });
     return hints;
   }
@@ -257,11 +259,10 @@ export class ListScreen implements Screen {
     this.rebuild();
   }
 
-  /** `Space`: selects or unselects the binder on the selected row. The current session's binder can't be selected. */
+  /** `Space`: selects or unselects the binder on the selected row. */
   private toggleMark(): void {
     const id = this.selected();
     if (!id) return;
-    if (id === this.options.currentRootId) return this.deps.nav.note("This session's binder can't be removed.");
     if (!this.marked.delete(id)) this.marked.add(id);
     this.tree.invalidate();
   }
@@ -277,15 +278,18 @@ export class ListScreen implements Screen {
     const ids = this.marked.size > 0 ? [...this.marked] : selected ? [selected] : [];
     if (ids.length === 0) return;
     const nav = this.deps.nav;
-    if (ids.includes(this.options.currentRootId ?? "")) return nav.note("This session's binder can't be removed.");
     const confirm = this.options.confirm;
     if (!confirm) return nav.note("Removing a binder needs a Pi session to confirm it.");
 
     const storageDir = this.deps.storageDir();
     const removing = this.all.filter((b) => ids.includes(b.rootId));
-    const names = removing.slice(0, NAMED_IN_DIALOG).map((b) => `• ${[this.deps.clock.day(b.startedAt), b.repo, b.branch, b.title ?? "(untitled)"].filter(Boolean).join(" · ")}`);
+    const current = this.options.currentRootId;
+    const names = removing
+      .slice(0, NAMED_IN_DIALOG)
+      .map((b) => `• ${[this.deps.clock.day(b.startedAt), b.repo, b.branch, b.title ?? "(untitled)"].filter(Boolean).join(" · ")}${b.rootId === current ? " (current session)" : ""}`);
     if (removing.length > NAMED_IN_DIALOG) names.push(`… and ${removing.length - NAMED_IN_DIALOG} more`);
     const linkers = new Set(ids.flatMap((id) => incomingLinks(this.all, id).map((l) => l.rootId)).filter((id) => !ids.includes(id)));
+    const removesCurrent = ids.includes(current ?? "");
     const what = ids.length === 1 ? "this binder" : `these ${ids.length} binders`;
     const message = [
       permanent ? `Delete ${what} for good? This can't be undone.` : `Move ${what} to the trash?`,
@@ -294,8 +298,13 @@ export class ListScreen implements Screen {
       ...(linkers.size > 0 ? ["", `${linkers.size} other ${linkers.size === 1 ? "binder links" : "binders link"} to ${ids.length === 1 ? "it" : "them"}.`] : []),
     ].join("\n");
 
+    // The current session's binder gets a second, separate question, so its warning is not lost in the first.
+    const ask = async (): Promise<boolean> =>
+      (await confirm(permanent ? "Delete binders" : "Move binders to the trash", message)) &&
+      (!removesCurrent ||
+        (await confirm("Remove the current session's binder", ids.length > 1 ? `${CURRENT_BINDER_WARNING}\n\nNo keeps all ${ids.length} binders.` : CURRENT_BINDER_WARNING)));
     nav.track(
-      confirm(permanent ? "Delete binders" : "Move binders to the trash", message).then((yes) => {
+      ask().then((yes) => {
         if (!yes) return;
         const done: string[] = [];
         let toFolder = 0;

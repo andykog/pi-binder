@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SeenRevisions } from "../src/plan.ts";
 import { trashBinder } from "../src/store.ts";
+import type { Call } from "../src/tools/context.ts";
 import type { SessionLink, System } from "../src/tui/actions.ts";
 import type { Run } from "../src/tui/system.ts";
 import { makeTempDir } from "./helpers.ts";
@@ -96,16 +98,58 @@ describe("removing binders from the list", () => {
     expect(v.done).not.toHaveBeenCalled();
   });
 
-  it("the current session's binder can't be selected or removed", async () => {
+  it("the current session's binder can be removed too, after a second dialog that warns the next write starts a new one", async () => {
     const v = list();
     goTo(v, "● ");
-    expect(footer(v)).not.toContain("trash");
-    v.press(KEYS.space);
-    expect(v.text()).toContain("This session's binder can't be removed.");
+    expect(footer(v)).toContain("x trash");
     v.press("x");
     await v.viewer.settled();
-    expect(confirm).not.toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm.mock.calls[0]![1]).not.toContain("running session");
+    expect(confirm.mock.calls[1]).toEqual(["Remove the current session's binder", expect.stringContaining("the agent's next write starts over with an empty binder")]);
+    expect(binders()).toEqual(["root-2", "root-3"]);
+  });
+
+  it("with other binders selected, the first dialog marks the current one, and a no in the second removes none of them", async () => {
+    confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const v = list();
+    goTo(v, "● ");
+    v.press(KEYS.space, KEYS.down, KEYS.space, "x");
+    await v.viewer.settled();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm.mock.calls[0]![1].split("\n").filter((l) => l.endsWith("(current session)"))).toHaveLength(1);
+    expect(confirm.mock.calls[1]![1]).toContain("No keeps all 2 binders.");
     expect(binders()).toEqual(["root-1", "root-2", "root-3"]);
+  });
+
+  it("another binder gets one dialog only", async () => {
+    const v = list();
+    goTo(v, "two-branch");
+    v.press("x");
+    await v.viewer.settled();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("no session has seen a plan revision of the removed current binder any more", async () => {
+    const seen = new SeenRevisions();
+    seen.set("s1", 3);
+    const linked = { ...session, call: () => ({ env: { seen } }) as unknown as Call };
+    const v = list({ session: linked });
+    goTo(v, "● ");
+    v.press("x");
+    await v.viewer.settled();
+    expect(seen.get("s1")).toBeUndefined();
+  });
+
+  it("removing another binder leaves what the sessions have seen", async () => {
+    const seen = new SeenRevisions();
+    seen.set("s1", 3);
+    const linked = { ...session, call: () => ({ env: { seen } }) as unknown as Call };
+    const v = list({ session: linked });
+    goTo(v, "two-branch");
+    v.press("x");
+    await v.viewer.settled();
+    expect(seen.get("s1")).toBe(3);
   });
 
   it("without a Pi session nothing is removed", async () => {

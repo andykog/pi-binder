@@ -311,7 +311,7 @@ exports[`binder list > lists the current binder first, then newest first, at 80 
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ↑↓ move · Enter open · Esc close                                             │
+│ ↑↓ move · Enter open · Space select · x trash · Esc close                    │
 ╰──────────────────────────────────────────────────────────────────────────────╯"
 `;
 
@@ -335,7 +335,7 @@ exports[`binder list > lists the current binder first, then newest first, at 120
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ↑↓ move · Enter open · Esc close                                                                                     │
+│ ↑↓ move · Enter open · Space select · x trash · Esc close                                                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯"
 `;
 

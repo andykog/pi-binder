@@ -47,6 +47,11 @@ export class SeenRevisions {
   get(sessionId: string): number | undefined {
     return this.seen.get(sessionId);
   }
+
+  /** Every session is unchecked again (the binder was removed). */
+  clear(): void {
+    this.seen.clear();
+  }
 }
 
 export function currentRevision(events: readonly BinderEvent[]): number {
