@@ -260,6 +260,18 @@ describe("scrolling", () => {
     expect(firstBodyLine(v)).toContain("Tue 16 Dec");
   });
 
+  it("shows a scrollbar in the right border that moves from the top to the bottom, only when the content is taller", () => {
+    const bar = (v: ReturnType<typeof small>) => v.render(80).slice(3, -3).map((l) => l.at(-1)).join("");
+    const v = small();
+    v.press("g");
+    expect(bar(v)).toMatch(/^┃{2,}│+$/);
+    v.press(KEYS.ctrlD);
+    expect(bar(v)).toMatch(/^│+┃{2,}│*$/);
+    v.press("G");
+    expect(bar(v)).toMatch(/^│+┃{2,}$/);
+    expect(bar(binder())).toMatch(/^│+$/); // all of the content fits
+  });
+
   it("scrolls the list with the page keys and g / G, also while typing a filter", () => {
     for (let i = 0; i < 12; i++) writeBinder(dir, `b-${i}`, [ev("meta", { key: "branch", value: `branch-${i}` })], { started_at: `2025-11-${String(10 + i)}T09:00:00.000Z` });
     const v = makeViewer(dir, { view: "list" }, { rows: 14 });

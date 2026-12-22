@@ -331,12 +331,15 @@ export class BinderViewer implements Component {
     const inner = Math.max(1, width - 2);
     const total = Math.max(CHROME + 3, Math.floor(this.deps.tui.terminal.rows * HEIGHT_SHARE));
     const border = (text: string) => p.fg("border", text);
-    const line = (content: string) => `${border("│")}${truncateToWidth(content, inner, "", true)}${border("│")}`;
+    const line = (content: string, right = border("│")) => `${border("│")}${truncateToWidth(content, inner, "", true)}${right}`;
 
     const title = truncateToWidth(this.screen.title(), Math.max(1, inner - 4), "…");
     const top = `${border("╭─ ")}${p.bold(title)}${border(` ${"─".repeat(Math.max(0, inner - 3 - visibleWidth(title)))}╮`)}`;
     this.bodyHeight = total - CHROME;
     const body = this.screen.render(inner, this.bodyHeight);
+    // The scrollbar is a part of the right border, so it takes no width from the content.
+    const thumb = this.screen.thumb();
+    const right = (y: number) => (thumb && y >= thumb.start && y < thumb.end ? p.fg("text", "┃") : border("│"));
     const footer = this.screen
       .hints()
       .map((h) => (h.flash && this.blinking ? p.bg("customMessageBg", p.bold(`${h.key} ${h.label}`)) : `${h.key} ${dim(p, h.label)}`))
@@ -346,7 +349,7 @@ export class BinderViewer implements Component {
       top,
       line(this.screen.bar(inner)),
       border(`├${"─".repeat(inner)}┤`),
-      ...body.map(line),
+      ...body.map((content, y) => line(content, right(y))),
       line(this.status ? ` ${p.fg("warning", this.status)}` : ""),
       line(` ${footer}`),
       border(`╰${"─".repeat(inner)}╯`),

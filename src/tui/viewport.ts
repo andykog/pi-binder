@@ -6,6 +6,12 @@ import { printable } from "./style.ts";
 /** Which way a scroll key moved the view; `top` and `bottom` are `g` and `G`. */
 export type ScrollKey = "up" | "down" | "top" | "bottom";
 
+/** The lines of the view that the scrollbar thumb covers: `start` up to, not including, `end`. */
+export interface Thumb {
+  start: number;
+  end: number;
+}
+
 /**
  * Overlay-local clipping: overlays are not part of Pi's scroll layout, so the overlay drives its `ScrollView` itself
  * (the pattern of pi-subagents' fleet view): render the content, `updateLayout(contentHeight, viewportHeight)`,
@@ -46,6 +52,17 @@ export class Viewport {
   /** The lines on show: the first one and how many. */
   get view(): { top: number; height: number } {
     return { top: this.scroll.scrollTop, height: this.scroll.viewportHeight };
+  }
+
+  /** The scrollbar thumb of the last `render`, in lines of the view; undefined when all of the content fits. */
+  get thumb(): Thumb | undefined {
+    const { top, height } = this.view;
+    const content = this.contentHeight ?? 0;
+    if (height <= 0 || content <= height) return undefined;
+    // The proportions of Pi's own scrollbar.
+    const size = Math.max(Math.min(2, height), Math.round((height * height) / content));
+    const start = Math.round((top / (content - height)) * (height - size));
+    return { start, end: start + size };
   }
 
   /**

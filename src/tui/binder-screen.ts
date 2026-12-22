@@ -20,7 +20,7 @@ import { buildSteps } from "./steps.ts";
 import { dim, printable } from "./style.ts";
 import { buildTimeline } from "./timeline.ts";
 import { Viewport } from "./viewport.ts";
-import type { ScrollKey } from "./viewport.ts";
+import type { ScrollKey, Thumb } from "./viewport.ts";
 
 const TAB_LABELS: Record<TabId, string> = {
   timeline: "Timeline",
@@ -256,6 +256,10 @@ export class BinderScreen implements Screen {
       shown = view.render(again.lines, width, height, again.focus, false, false, again.images);
     }
     return padLines(shown, height);
+  }
+
+  thumb(): Thumb | undefined {
+    return this.viewport().thumb;
   }
 
   hints(): Hint[] {
