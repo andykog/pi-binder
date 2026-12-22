@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.9](https://github.com/andykog/pi-binder/compare/v0.1.8...v0.1.9) (2026-12-22)
+
+
+### Features
+
+* **tui:** add a Records tab and show deviations on their steps ([#40](https://github.com/andykog/pi-binder/issues/40)) ([076b5b9](https://github.com/andykog/pi-binder/commit/076b5b9e4222471b553d7fc5dee801eea5d03a77))
+* **tui:** allow removing the current session's binder ([#39](https://github.com/andykog/pi-binder/issues/39)) ([9c3c6e8](https://github.com/andykog/pi-binder/commit/9c3c6e8c1558c92ce2f861f19d99cf9a9e73b397))
+* **tui:** show the binder status in Pi's footer ([#37](https://github.com/andykog/pi-binder/issues/37)) ([f777f23](https://github.com/andykog/pi-binder/commit/f777f23246fd85c7e135042a38b8c93318f765ce))
+* **tui:** show the binder status in the list, copy the session id with y ([#36](https://github.com/andykog/pi-binder/issues/36)) ([c8ebf12](https://github.com/andykog/pi-binder/commit/c8ebf1227263f073a4d7d94ad45bd13ae9943396))
+
 ## [0.1.8](https://github.com/andykog/pi-binder/compare/v0.1.7...v0.1.8) (2026-12-21)
 
 
