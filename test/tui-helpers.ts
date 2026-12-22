@@ -183,6 +183,8 @@ export function makeViewer(storageDir: string, start: Start, options: { rows?: n
       keybindings: new KeybindingsManager(TUI_KEYBINDINGS),
       markdownTheme: plainMarkdown,
       storageDir: () => storageDir,
+      lastTabs: new Map(),
+      defaultTab: () => "timeline",
       currentRootId: options.currentRootId,
       timeZone: "UTC",
       editor: () => options.editor,

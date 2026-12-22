@@ -1,5 +1,5 @@
 import { loadConfig } from "../config.ts";
-import type { BinderConfig, LoadedConfig } from "../config.ts";
+import type { BinderConfig, LoadedConfig, TabId } from "../config.ts";
 import { SeenRevisions } from "../plan.ts";
 import type { CopyPlanLookup, PlanContext } from "../plan.ts";
 import { resolveSession, sessionsDirOf } from "../sessions.ts";
@@ -39,10 +39,12 @@ export interface ToolEnv {
   wrote: Set<string>;
   /** Sessions whose plan the user edited in `/binder`: the agent has not been told yet. `before_agent_start` delivers the message and marks the plan seen. */
   planEdited: Set<string>;
+  /** The last tab on show in `/binder`, by root session id: a binder opens on it again. */
+  lastTabs: Map<string, TabId>;
 }
 
 export function createToolEnv(pi: ToolEnv["pi"], overrides: Partial<Omit<ToolEnv, "pi">> = {}): ToolEnv {
-  return { pi, seen: new SeenRevisions(), config: () => loadConfig(), warned: new Set(), wrote: new Set(), planEdited: new Set(), ...overrides };
+  return { pi, seen: new SeenRevisions(), config: () => loadConfig(), warned: new Set(), wrote: new Set(), planEdited: new Set(), lastTabs: new Map(), ...overrides };
 }
 
 /** Everything one tool call works with. */

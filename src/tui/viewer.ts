@@ -1,6 +1,7 @@
 import { tmpdir } from "node:os";
 import type { Component, KeybindingsManager, MarkdownTheme, TuiMouseEvent, TuiMouseEventResult } from "@earendil-works/pi-tui";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import type { TabId } from "../config.ts";
 import { Actions, realSystem } from "./actions.ts";
 import type { SessionLink, System, TuiControl } from "./actions.ts";
 import { BinderScreen } from "./binder-screen.ts";
@@ -19,6 +20,10 @@ export interface ViewerDeps {
   markdownTheme: MarkdownTheme;
   /** Read each time, so a changed config applies. */
   storageDir: () => string;
+  /** The last tab on show of each binder, by root session id. It outlives the viewer: the next `/binder` opens on it. */
+  lastTabs: Map<string, TabId>;
+  /** The tab of a binder not opened before: the `defaultTab` of the config, read each time. */
+  defaultTab: () => TabId;
   /** The current session's binder: listed first, and what `/binder` opens. */
   currentRootId?: string | undefined;
   /** For tests; default: the local time zone. */
@@ -80,6 +85,8 @@ export class BinderViewer implements Component {
       markdown: markdownRenderer(deps.markdownTheme),
       clock: makeClock(deps.timeZone),
       storageDir: deps.storageDir,
+      lastTabs: deps.lastTabs,
+      defaultTab: deps.defaultTab,
       requestRender: () => deps.tui.requestRender(),
       actions: new Actions({
         tui: deps.tui,

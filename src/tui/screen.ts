@@ -1,4 +1,5 @@
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
+import type { TabId } from "../config.ts";
 import type { Actions } from "./actions.ts";
 import type { Clock, Palette } from "./style.ts";
 
@@ -26,7 +27,7 @@ export interface Nav {
   close(): void;
   /** `l`: the binder list, remembering the binder you came from. */
   openList(): void;
-  /** Opens the binder of a root session on its Timeline. */
+  /** Opens the binder of a root session on its last tab. */
   openBinder(rootId: string): void;
   /** `Esc` in the list: the binder you came from, or close. */
   back(): void;
@@ -53,6 +54,10 @@ export interface ScreenDeps {
   markdown: (text: string, width: number) => string[];
   clock: Clock;
   storageDir: () => string;
+  /** The last tab on show of each binder, by root session id. */
+  lastTabs: Map<string, TabId>;
+  /** The tab of a binder that is not in `lastTabs`. */
+  defaultTab: () => TabId;
   requestRender: () => void;
   nav: Nav;
   /** The editor, file manager and clipboard. */

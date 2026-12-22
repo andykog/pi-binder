@@ -4,8 +4,10 @@
 
 What opens:
 
-- `/binder`, or the `shortcut` key from the config (`ctrl+alt+b` by default): the current session's binder, on the Timeline tab. When the session has no binder yet, the binder list, with a line that says so.
+- `/binder`, or the `shortcut` key from the config (`ctrl+alt+b` by default): the current session's binder. When the session has no binder yet, the binder list, with a line that says so.
 - `/binder <search>`: the binder whose session id, repo, branch, PR or title matches, or the list filtered by the search when more than one does.
+
+A binder opens on the tab you were last on in it. The first time, it opens on the `defaultTab` from the config (`timeline` by default). The last tabs are kept in memory only: Pi forgets them when it restarts, and on `/reload`, `/new`, `/resume` and `/fork`. A link to another binder always opens its Timeline.
 
 ## Screens
 

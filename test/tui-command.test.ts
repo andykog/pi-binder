@@ -217,6 +217,54 @@ describe("/binder", () => {
     expect(done).toHaveBeenCalled();
   });
 
+  describe("the tab a binder opens on", () => {
+    /** `/binder <args>` in a TUI: the viewer, and its tab bar with the current tab in brackets. */
+    const open = async (args = "") => {
+      let factory: any;
+      const custom = vi.fn(async (f: unknown) => void (factory = f));
+      await runBinderCommand(rig.env, args, ctx("tui", { ui: { custom, notify: vi.fn() } }) as never);
+      const palette = { ...plain, bold: (text: string) => `[${text}]` };
+      const viewer: BinderViewer = factory({ terminal: { rows: 30 }, requestRender: vi.fn() }, palette, new KeybindingsManager(TUI_KEYBINDINGS), vi.fn());
+      return { viewer, bar: () => viewer.render(100)[1]! };
+    };
+    const setDefault = (defaultTab: "plan" | "findings") => (rig.config.value = { config: { ...rig.config.value.config, defaultTab } });
+
+    beforeEach(async () => {
+      await rig.call("binder_write_plan", { markdown: planDoc("# The plan", [{ n: 1, title: "A" }]) });
+      writeBinder(rig.storageDir, "other-root", [ev("note", { title: "x" })], { repo_name: "other" });
+    });
+
+    it("is the last one of that binder, also after the viewer closed", async () => {
+      const first = await open();
+      expect(first.bar()).toContain("[Timeline]");
+      first.viewer.handleInput("3");
+      first.viewer.handleInput("\x1b");
+      expect((await open()).bar()).toContain("[Steps (0/1)]");
+      expect((await open("other-root")).bar()).toContain("[Timeline]"); // each binder has its own
+    });
+
+    it("is the last one of that binder when it is opened again from the list", async () => {
+      const { viewer, bar } = await open("other-root");
+      viewer.handleInput("5");
+      const openFromList = (query: string) => ["l", "/", ...query, "\r", "\r"].forEach((key) => viewer.handleInput(key));
+      openFromList(rig.root.rootId);
+      expect(bar()).toContain("[Timeline]");
+      openFromList("other-root");
+      expect(bar()).toContain("[Records (1)]");
+    });
+
+    it("is defaultTab the first time; the last one wins after that", async () => {
+      setDefault("plan");
+      const { viewer, bar } = await open();
+      expect(bar()).toContain("[Plan]");
+      expect(viewer.render(100).join("\n")).toContain("The plan");
+      viewer.handleInput("1");
+      expect((await open()).bar()).toContain("[Timeline]");
+      setDefault("findings"); // read on every open
+      expect((await open("other-root")).bar()).toContain("[Findings (0)]");
+    });
+  });
+
   it("opens the list with a line when the session has no binder", async () => {
     let factory: any;
     const custom = vi.fn(async (f: unknown) => void (factory = f));

@@ -3,6 +3,10 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 
+/** The tabs of a binder in `/binder`, in order. */
+export const TAB_IDS = ["timeline", "plan", "steps", "findings", "records", "artifacts"] as const;
+export type TabId = (typeof TAB_IDS)[number];
+
 export interface BinderConfig {
   /** Editor command template with {file} and {line}; undefined = use Pi's editor settings. */
   editor: string | undefined;
@@ -15,6 +19,8 @@ export interface BinderConfig {
   artifacts: "move" | "copy";
   /** Key that opens /binder, e.g. "ctrl+alt+b"; false = none. Read when Pi loads the extension. */
   shortcut: string | false;
+  /** The tab a binder opens on in /binder, until the user has been on another one. */
+  defaultTab: TabId;
 }
 
 export interface LoadedConfig {
@@ -47,6 +53,7 @@ function defaults(home: string): BinderConfig {
     storageDir: join(home, ".pi", "binder"),
     artifacts: "move",
     shortcut: "ctrl+alt+b",
+    defaultTab: "timeline",
   };
 }
 
@@ -91,6 +98,11 @@ export function parseConfig(raw: unknown, home: string = homedir()): LoadedConfi
     if (obj.shortcut === false) config.shortcut = false;
     else if (typeof obj.shortcut === "string" && obj.shortcut.trim() !== "") config.shortcut = obj.shortcut.trim();
     else bad("shortcut", 'a key such as "ctrl+alt+b", or false');
+  }
+  if (obj.defaultTab !== undefined) {
+    const tab = TAB_IDS.find((id) => id === obj.defaultTab);
+    if (tab) config.defaultTab = tab;
+    else bad("defaultTab", `one of ${TAB_IDS.map((id) => `"${id}"`).join(", ")}`);
   }
 
   return problems.length > 0
