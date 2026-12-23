@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { vi } from "vitest";
+import { type Mock, vi } from "vitest";
 import type { BinderConfig, LoadedConfig } from "../src/config.ts";
 import { derive } from "../src/derive.ts";
 import { toDoc } from "../src/plan-doc.ts";
@@ -21,7 +21,7 @@ export interface Rig {
   active: string[];
   config: { value: LoadedConfig };
   /** A tool-call context for a session (default: the root). */
-  host(session?: { sessionId: string; sessionFile: string }): ToolHost & { ui: { notify: ReturnType<typeof vi.fn> } };
+  host(session?: { sessionId: string; sessionFile: string }): ToolHost & { ui: { notify: Mock<NonNullable<ToolHost["ui"]>["notify"]> } };
   /** Calls a tool, as Pi does. */
   call(name: string, params?: object, host?: ToolHost): Promise<ToolResult>;
   events(): ReturnType<typeof readEvents>;
