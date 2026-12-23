@@ -2,24 +2,30 @@
 
 ![pi-binder](https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/banner.jpg)
 
-A [Pi](https://pi.dev) extension that gives each agent session a **binder**: one place where the plan, review findings, checks, decisions and evidence of the work are kept.
+**Never lose track of what your coding agent is doing.**
+
+pi-binder gives each [Pi](https://pi.dev) session a **binder**: a persistent record of its plan, progress, review findings, decisions, checks and evidence.
 
 It does two things:
 
-- **Shared memory for the agent.** The plan, its steps, open findings and decisions live outside the context window. They survive compaction and resume, and subagents can read and write the same binder as their parent.
-- **An audit trail you can read.** Open `/binder` to see what was done, what reviewers found and how it was fixed, which checks passed, which decisions were made, and the evidence (logs, screenshots, videos) attached to each item.
+- **Persistent memory for the agent.** The plan, progress, open findings and decisions survive compaction and resume, and subagents share them.
+- **Visibility for you.** Open `/binder` to see what the agent planned and did, which decisions it made and how it verified its work.
 
-## Why
+## Get started
 
-In a long session, the work gets lost in the chat: a plan, then follow-ups, rounds of review, fixes, checks that pass or fail, decisions made along the way. Plans end up as stray files in different worktrees, and review findings scroll out of view.
+1. Install the extension:
 
-The binder keeps all of it in one structured place per session, outside the repo and the context window, so you and the agent (and its subagents) read the same up-to-date picture.
+   ```
+   pi install npm:pi-binder
+   ```
 
-## Install
+2. Give Pi a task:
 
-```
-pi install npm:pi-binder
-```
+   ```
+   Find one small improvement in this repository. Plan it in the binder, implement it, record your decisions and verify it.
+   ```
+
+3. See the result: type `/binder` or press `Ctrl+Alt+B`.
 
 ## What's in a binder
 
@@ -36,15 +42,14 @@ https://github.com/user-attachments/assets/ceaf2ed8-28db-498c-bda7-7ade207b4c97
 | **Record** | Context that is not a task: a *requirement*, *decision*, *note*, *deviation* (work done differently from the plan, or work no step covers), or *pr* (the pull or merge request the agent opened). | active, cancelled, replaced |
 | **Artifact** | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
 
-Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and marks the steps that deviated from the plan.
+Every item has an author: the agent, a subagent, or you.
 
 ## Use
 
 - Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
-- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Records and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`.
-- `/binder <search>` opens another binder by repo, branch, PR, title or session id.
-- Pi's footer shows the session's binder at a glance, with the glyphs of the binder list: `◐ 3/5 !2 ✗1 #36` (steps done, open findings, failed checks, PR). `"footerStatus": false` turns it off.
-- In the chat, each binder tool call is one line (`binder update step step 3 → resolve`) with a short result; expanding it (`ctrl+o`) adds bodies, notes, authors and links. `binder_write_plan` and `binder_edit_plan` show the diff of the plan, like `edit`; an edit's diff is never collapsed. With [pi-tidy](https://www.npmjs.com/package/pi-tidy), add `binder_edit_plan` and `binder_write_plan` to `tidy.alwaysShowTools` to keep the diff out of the folded tool group.
+- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Records and Artifacts.
+- To continue another session's work, ask the agent to "copy the plan from session `<id>`".
+- You can tune what the agent records in the binder with instructions, e.g. in `AGENTS.md`.
 
 ### Use with subagents
 
@@ -60,7 +65,7 @@ subagentOnlyExtensions: /Users/you/.pi/agent/npm/node_modules/pi-binder/src/inde
 
 ## Configuration
 
-Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Every key is optional; all values but `editor` are the defaults:
+`~/.pi/agent/pi-binder.json`, every key is optional:
 
 ```jsonc
 {
@@ -83,7 +88,7 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 }
 ```
 
-Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically. In the binder list (`/binder`, then `l`), `x` moves a binder to the OS trash (or `<storageDir>/.trash/` where there is none) and `X` deletes it for good, both after you confirm.
+Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically. In the binder list (`/binder`, then `l`), `x` moves a binder to the OS trash and `X` deletes it for good, both after you confirm.
 
 ## How it works
 
