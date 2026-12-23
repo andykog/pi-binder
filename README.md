@@ -36,15 +36,14 @@ https://github.com/user-attachments/assets/ceaf2ed8-28db-498c-bda7-7ade207b4c97
 | **Record** | Context that is not a task: a *requirement*, *decision*, *note*, *deviation* (work done differently from the plan, or work no step covers), or *pr* (the pull or merge request the agent opened). | active, cancelled, replaced |
 | **Artifact** | A file attached to a finding, verification or record (log, screenshot, video), kept in the binder. | — |
 
-Every item has an author: the agent, a subagent, or you. The Timeline shows all of them in order; the Steps tab shows each step's latest verification and marks the steps that deviated from the plan.
+Every item has an author: the agent, a subagent, or you.
 
 ## Use
 
 - Ask the agent to plan or record its work in the binder. The binder tools are on in every session by default. With `"enable": "auto"` or `"manual"`, only `binder_enable` is on until it is needed, so an unused binder costs no prompt text.
-- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Records and Artifacts. The footer shows the keys. The Plan tab shows the plan text, then each step with its status and full description; each collapses with `Space`.
-- `/binder <search>` opens another binder by repo, branch, PR, title or session id.
-- Pi's footer shows the session's binder at a glance, with the glyphs of the binder list: `◐ 3/5 !2 ✗1 #36` (steps done, open findings, failed checks, PR). `"footerStatus": false` turns it off.
-- In the chat, each binder tool call is one line (`binder update step step 3 → resolve`) with a short result; expanding it (`ctrl+o`) adds bodies, notes, authors and links. `binder_write_plan` and `binder_edit_plan` show the diff of the plan, like `edit`; an edit's diff is never collapsed. With [pi-tidy](https://www.npmjs.com/package/pi-tidy), add `binder_edit_plan` and `binder_write_plan` to `tidy.alwaysShowTools` to keep the diff out of the folded tool group.
+- `/binder` (or `ctrl+alt+b`) opens the viewer: Timeline, Plan, Steps, Findings, Records and Artifacts.
+- To continue another session's work, ask the agent to "copy the plan from session `<id>`".
+- You can tune what the agent records in the binder with instructions, e.g. in `AGENTS.md`.
 
 ### Use with subagents
 
@@ -60,7 +59,7 @@ subagentOnlyExtensions: /Users/you/.pi/agent/npm/node_modules/pi-binder/src/inde
 
 ## Configuration
 
-Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Every key is optional; all values but `editor` are the defaults:
+`~/.pi/agent/pi-binder.json`, every key is optional:
 
 ```jsonc
 {
@@ -83,7 +82,7 @@ Optional `~/.pi/agent/pi-binder.json` (plain JSON: leave out the comments). Ever
 }
 ```
 
-Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically. In the binder list (`/binder`, then `l`), `x` moves a binder to the OS trash (or `<storageDir>/.trash/` where there is none) and `X` deletes it for good, both after you confirm.
+Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing is deleted automatically. In the binder list (`/binder`, then `l`), `x` moves a binder to the OS trash and `X` deletes it for good, both after you confirm.
 
 ## How it works
 
