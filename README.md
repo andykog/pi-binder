@@ -15,11 +15,21 @@ In a long session, the work gets lost in the chat: a plan, then follow-ups, roun
 
 The binder keeps all of it in one structured place per session, outside the repo and the context window, so you and the agent (and its subagents) read the same up-to-date picture.
 
-## Install
+## Get started
 
-```
-pi install npm:pi-binder
-```
+1. Install the extension:
+
+   ```
+   pi install npm:pi-binder
+   ```
+
+2. Give Pi a task:
+
+   ```
+   Find one small improvement in this repository. Plan it in the binder, implement it, record your decisions and verify it.
+   ```
+
+3. See the result: type `/binder` or press `Ctrl+Alt+B`.
 
 ## What's in a binder
 
