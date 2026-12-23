@@ -30,8 +30,7 @@
   "pi": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "image": "https://raw.githubusercontent.com/andykog/pi-binder/main/docs/images/gallery.jpg"
+    ]
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
