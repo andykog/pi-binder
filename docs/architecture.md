@@ -120,6 +120,7 @@ The tools resolve the binder on every call from the calling session (`openCall` 
 | `src/index.ts` | Pi's entry point: registers the tools, hooks and `/binder` |
 | `src/pi/` | the tools as Pi tools: how Pi runs them and shows them in the chat |
 | `src/opencode/` | the OpenCode plugin: `index.ts` (server part), `tui.tsx` (terminal part) and its viewer |
+| `gui/` | the panel for OpenCode's desktop app, and `rows.ts`, which the terminal viewer uses too |
 | `src/sessions.ts` | root resolution, session lookup by id or prefix |
 | `src/session-read.ts` | reads session files for the viewer: user messages, telemetry, the active path |
 | `src/store.ts` | ids, appends, manifest, artifacts, git facts |
@@ -133,4 +134,4 @@ The tools resolve the binder on every call from the calling session (`openCall` 
 | `src/view/` | what both viewers use and draws nothing: loading binders, labels and colors, plan edits, opening files |
 | `src/tui/` | Pi's `/binder` viewer |
 
-Only `src/index.ts`, `src/hooks.ts`, `src/pi/` and `src/tui/` may import Pi at run time: OpenCode loads the rest, and has no Pi packages. Types are fine anywhere.
+Only `src/index.ts`, `src/hooks.ts`, `src/pi/` and `src/tui/` may import Pi at run time: OpenCode loads the rest, and has no Pi packages. Types are fine anywhere. Files in `gui/` import nothing from outside of `gui/`: the desktop app loads only that folder.

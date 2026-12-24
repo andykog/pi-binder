@@ -7,7 +7,7 @@ import { statusSlots } from "../view/labels.ts";
 import { factsOf } from "../view/model.ts";
 import { BinderRpc, viewerProblem, whereHere } from "./rpc.ts";
 import type { Where } from "./rpc.ts";
-import { openOpencodeCall, resolveOpencodeSession } from "./session.ts";
+import { openRootCall, resolveOpencodeSession } from "./session.ts";
 import type { GetSession, OpencodeBinder } from "./session.ts";
 import { colorOf } from "./theme.ts";
 import { Viewer } from "./viewer.tsx";
@@ -73,8 +73,7 @@ const plugin: Plugin.Definition = {
               context={context}
               panel={panel}
               env={env}
-              // The user edits the plan of the root session, also from a subagent's view.
-              openCall={async () => openOpencodeCall(env, get, (await rootOf(sessionID))?.rootId ?? sessionID)}
+              openCall={() => openRootCall(env, get, sessionID)}
             />
           )}
         </Show>

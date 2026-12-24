@@ -136,13 +136,7 @@ export function listBinders(storageDir: string, currentRootId?: string): BinderS
   for (const name of names) {
     if (name === TRASH_DIR) continue;
     const dir = join(storageDir, name);
-    let stamp: string;
-    try {
-      const stat = statSync(join(dir, "events.jsonl"));
-      stamp = `${stat.mtimeMs}:${stat.size}`;
-    } catch {
-      stamp = existsSync(join(dir, "manifest.json")) ? "manifest" : "";
-    }
+    const stamp = stampOf(dir) || (existsSync(join(dir, "manifest.json")) ? "manifest" : "");
     if (stamp === "") continue;
     const hit = summaries.get(dir);
     if (hit && hit.stamp === stamp) {
@@ -184,6 +178,16 @@ export function matchBinders(list: readonly BinderSummary[], query: string): Bin
 
 // ---------------------------------------------------------------------------------------------------------------------
 // One binder
+
+/** Changes when a binder's events do; empty without events. */
+export function stampOf(dir: string): string {
+  try {
+    const stat = statSync(join(dir, "events.jsonl"));
+    return `${stat.mtimeMs}:${stat.size}`;
+  } catch {
+    return "";
+  }
+}
 
 /** A binder as its own files tell it. */
 export interface BinderContent extends BinderFacts {

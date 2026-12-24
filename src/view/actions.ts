@@ -3,12 +3,11 @@ import { join } from "node:path";
 import { resolveEditorCommand } from "../config.ts";
 import { deriveCached } from "../derive.ts";
 import type { PlanStep } from "../derive.ts";
-import { fromDoc, renumberedText, toDoc } from "../plan-doc.ts";
 import type { Call } from "../tools/index.ts";
 import { defaultRun, clipboardCommands, isWebUrl, openCommand, osc52, revealCommand, trashCommand } from "./system.ts";
 import type { Run } from "./system.ts";
-import { normalizePlan, storeHumanPlan } from "./plan-edit.ts";
-import { authorLabel } from "./style.ts";
+import { normalizePlan, savePlanEdit, storeHumanPlan } from "./plan-edit.ts";
+import type { EditResult } from "./plan-edit.ts";
 
 /**
  * What `e`, `o`, `r`, `y` and `R` do: run the editor with the TUI stopped, write the temp files that diffs, bodies and
@@ -236,29 +235,18 @@ export class Actions {
     if ("problem" in current) return note(`This session can't write its binder: ${current.problem}`);
     const { session, call } = current;
     if (call.session.rootId !== pending.rootId) return note("This session has no binder to write to.");
-    const latest = deriveCached(call.binder.events()).revisions.at(-1);
-    if (!latest) return note("The binder has no plan.");
-    const parsed = fromDoc(text, latest);
-    if ("error" in parsed) return note(`Not saved: ${parsed.error}. Your file is kept: fix it and press \`R\`. ${pending.file}`);
-    if (normalizePlan(toDoc(parsed.markdown, parsed.steps)) === normalizePlan(toDoc(latest.markdown, latest.steps))) {
-      pending.baseline = text;
-      pending.revision = latest.revision;
-      return note("No changes: the plan already has this text.");
-    }
-    if (latest.revision !== pending.revision) {
-      const next = latest.revision + 1;
-      const yes = await session.confirm(
-        "Plan changed",
-        `The plan changed while you edited (revision ${latest.revision} by ${authorLabel(latest.event)}). Save yours as revision ${next} anyway? It replaces the plan text and the steps.`,
-      );
-      if (!yes) return note(`Not saved. Your file is kept: press \`R\` to read it again. ${pending.file}`);
-    }
     try {
-      const stored = storeHumanPlan(call, parsed, (type, content) => session.send(type, content));
+      const save = (from: number): EditResult => savePlanEdit(call, { text, from }, (type, content) => session.send(type, content));
+      let result = save(pending.revision);
+      // Another revision may come in while the question is on screen: then it asks again.
+      while (result.status === "conflict") {
+        if (!(await session.confirm("Plan changed", result.question))) return note(`Not saved. Your file is kept: press \`R\` to read it again. ${pending.file}`);
+        result = save(result.revision);
+      }
+      if (result.status === "invalid") return note(`Not saved: ${result.error}. Your file is kept: fix it and press \`R\`. ${pending.file}`);
       pending.baseline = text;
-      if (!stored) return note("No changes: the plan already has this text.");
-      pending.revision = stored.revision;
-      note([`Saved as revision ${stored.revision}.`, ...renumberedText(stored.renumbered), this.deps.told ?? TOLD].join(" "));
+      pending.revision = result.revision;
+      note(result.status === "saved" ? `${result.note} ${this.deps.told ?? TOLD}` : "No changes: the plan already has this text.");
     } catch (error) {
       note(error instanceof Error ? error.message : String(error));
     }

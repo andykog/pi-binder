@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildList, buildTabs, previewLines, Rows, search } from "../src/opencode/rows.ts";
-import type { Item } from "../src/opencode/rows.ts";
+import { locate, Rows, search } from "../gui/rows.ts";
+import type { Item } from "../gui/rows.ts";
+import { buildList, buildTabs, previewLines } from "../src/opencode/rows.ts";
 import type { BinderEvent } from "../src/store.ts";
 import { listBinders, loadBinderContent } from "../src/view/model.ts";
 import { makeClock } from "../src/view/style.ts";
@@ -74,6 +75,13 @@ describe("the tabs of a binder", () => {
     const { records } = tabsOf([old, now, ev("requirement", { ...at("09:02"), title: "Fast", author: { kind: "human", name: "User" } })]);
     expect(texts(records)).toEqual(["Requirements | ", "◆ Requirement: Fast | User", "Decisions | ", "◈ Decision: Use B | ", "Replaced or cancelled | ", "◈ Decision: Use A | replaced"]);
     expect(texts(records[3]!.children)).toEqual(["→ replaces decision: Use A | ", "→ cites decision: Use A | "]);
+  });
+
+  it("link the artifact of an edited finding to the finding, on its own tab", () => {
+    const first = ev("finding", { ...at("09:00"), title: "Bug", source: "github", external_id: "1", author: { kind: "human", name: "alice" } });
+    const edited = { ...first, id: "fnd_edited", body: "More", artifacts: [{ path: "artifacts/a.txt", sha256: "0", size: 1 }] };
+    const tabs = tabsOf([first, edited]);
+    expect(locate(tabs, tabs.artifacts[0]!.children![0]!.target!)).toEqual({ tab: "findings", key: first.id });
   });
 
   it("show every event on the Timeline under its day, but not the session events", () => {

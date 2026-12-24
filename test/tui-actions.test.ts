@@ -351,6 +351,22 @@ describe("editing the plan", () => {
     expect(s.sent[0]!.content).toContain("The agent's text.");
   });
 
+  it("asks again when another revision comes in while the question is on screen", async () => {
+    const s = await setup({ confirm: false });
+    const agent = (markdown: string) => openCall(rig.env, rig.host()).binder.append({ type: "plan", markdown, steps: [{ n: 1, title: "Store and tools" }], reset: [] });
+    s.v.press("2");
+    s.editors.push((file) => {
+      agent("# The plan\n\nSecond.\n");
+      setText(file, "# The plan\n\nMy text.\n");
+    });
+    s.confirm.mockImplementationOnce(async () => (agent("# The plan\n\nThird.\n"), true));
+    s.v.press("e");
+    await s.v.viewer.settled();
+    expect(s.confirm).toHaveBeenCalledTimes(2);
+    expect(s.confirm.mock.calls[1]![1]).toContain("(revision 3 by main)");
+    expect(derive(rig.events()).revisions.at(-1)!.markdown).toBe("# The plan\n\nThird.\n");
+  });
+
   it("on no, nothing is stored and the file stays; R reads it again (here with yes)", async () => {
     const s = await setup({ confirm: false });
     s.v.press("2");

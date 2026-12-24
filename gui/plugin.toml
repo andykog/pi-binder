@@ -1,0 +1,10 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "pi-binder"
+name = "pi-binder"
+version = "0.1.10"
+contract = "1.22"
+entry = "init.ts"
+description = "The binder of a session: plan, steps, findings, decisions, checks and files"
+capabilities = ["server-rpc"]
+homepage = "https://github.com/andykog/pi-binder#readme"
+license = "MIT"

@@ -1,12 +1,12 @@
-import type { ThemeColor } from "@earendil-works/pi-coding-agent";
 import type { Context } from "@opencode/plugin/tui/context";
 import { SyntaxStyle } from "@opentui/core";
 import type { RGBA } from "@opentui/core";
+import type { Color } from "../../gui/rows.ts";
 
 type Theme = Context["theme"];
 
-/** The color of OpenCode's theme for one of the color names that both viewers use (Pi's). */
-export function colorOf(theme: Theme, color: ThemeColor | undefined): RGBA {
+/** The color of OpenCode's theme for one of the names that all viewers use. */
+export function colorOf(theme: Theme, color: Color | undefined): RGBA {
   switch (color) {
     case "accent":
       return theme.hue.accent[200];

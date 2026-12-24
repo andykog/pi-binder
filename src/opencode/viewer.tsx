@@ -1,9 +1,9 @@
-import { statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { Context, PanelInput } from "@opencode/plugin/tui/context";
 import type { InputRenderable, Renderable, ScrollBoxRenderable } from "@opentui/core";
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
+import { isOpenable, locate, Rows, search } from "../../gui/rows.ts";
+import type { Item, Row, Span, Target } from "../../gui/rows.ts";
 import { TAB_IDS } from "../config.ts";
 import type { TabId } from "../config.ts";
 import { toDoc } from "../plan-doc.ts";
@@ -11,11 +11,10 @@ import { binderDir } from "../store.ts";
 import type { Call, ToolEnv } from "../tools/context.ts";
 import { Actions, realSystem } from "../view/actions.ts";
 import type { System } from "../view/actions.ts";
-import { listBinders, loadBinderContent, matchBinders } from "../view/model.ts";
+import { listBinders, loadBinderContent, matchBinders, stampOf } from "../view/model.ts";
 import type { BinderContent, BinderSummary } from "../view/model.ts";
 import { makeClock } from "../view/style.ts";
-import { buildList, buildTabs, isOpenable, printed, Rows, search } from "./rows.ts";
-import type { Item, Row, Span, Target } from "./rows.ts";
+import { buildList, buildTabs, previewLines, printed, tabCounts } from "./rows.ts";
 import { colorOf, markdownStyle } from "./theme.ts";
 
 /** The `/binder` viewer in OpenCode's session panel. What it shows is made in `rows.ts`; here it is drawn, and the keys work. */
@@ -38,16 +37,6 @@ const TITLES: Record<TabId, string> = { timeline: "Timeline", plan: "Plan", step
 const SCROLL_STEP = 3;
 /** A panel narrower than this shows a count on the current tab only. */
 const NARROW = 66;
-
-/** Changes when a binder's events do. */
-function stampOf(dir: string): string {
-  try {
-    const stat = statSync(join(dir, "events.jsonl"));
-    return `${stat.mtimeMs}:${stat.size}`;
-  } catch {
-    return "";
-  }
-}
 
 type View = { type: "binder"; model: BinderContent } | { type: "list"; list: BinderSummary[] };
 
@@ -230,12 +219,9 @@ export function Viewer(props: ViewerProps) {
     if (target.type === "url") return actions.openUrl(target.url);
     if (target.type === "file") return void inTerminal(() => actions.editFile(target.path, target.line));
     if (v.type !== "binder") return;
-    const item = target.type === "event" ? v.model.d.byId.get(target.id) : undefined;
-    const to: TabId = target.type === "step" ? "steps" : item?.kind === "finding" ? "findings" : item?.kind === "record" ? "records" : "timeline";
-    const ref = target.type === "step" ? `step:${target.index}` : `event:${item?.id ?? target.id}`;
-    const found = tabs()![to].find((i) => i.ref === ref);
+    const found = locate(tabs()!, target);
     if (!found) return void setNote("That item was not found.");
-    showTab(to);
+    showTab(found.tab);
     select(found.key);
     if (!rows().find((r) => r.key === found.key)?.open) toggle(found.key);
     reveal(found.key, true);
@@ -393,10 +379,8 @@ export function Viewer(props: ViewerProps) {
   });
   const count = (id: TabId): string => {
     const v = view();
-    if (v.type !== "binder") return "";
-    const { model } = v;
-    const n = { timeline: 0, plan: 0, steps: 0, findings: model.openFindings, records: model.records, artifacts: model.artifactCount }[id];
-    return id === "steps" && model.stepsTotal > 0 ? ` ${model.stepsDone}/${model.stepsTotal}` : n > 0 ? ` ${n}` : "";
+    const n = v.type === "binder" ? tabCounts(v.model)[id] : undefined;
+    return n ? ` ${n}` : "";
   };
   const Spans = (p: { spans: readonly Span[] }) => (
     <For each={p.spans}>{(s) => <span style={{ fg: color(s.color), bold: s.bold ?? false }}>{printed(s.text)}</span>}</For>
@@ -451,9 +435,9 @@ export function Viewer(props: ViewerProps) {
             <Show when={item.body}>
               <markdown content={printed(item.body!)} syntaxStyle={syntax()} fg={color(undefined)} conceal />
             </Show>
-            <Show when={item.lines}>
+            <Show when={item.lines ?? item.artifact}>
               <text fg={color("muted")} wrapMode="none">
-                {item.lines!().join("\n")}
+                {(item.lines ?? previewLines(item.file!.path, "(binary file: press o to open it)")).join("\n")}
               </text>
             </Show>
           </box>

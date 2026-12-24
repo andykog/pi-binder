@@ -1,6 +1,8 @@
 import type { Plugin } from "@opencode/plugin";
 import { newToolEnv } from "../tools/context.ts";
 import { StepMessages } from "./messages.ts";
+import { panelHandlers } from "./panel.ts";
+import type { PanelHandlers } from "./panel.ts";
 import { BinderRpc, whereHere } from "./rpc.ts";
 import { openOpencodeCall } from "./session.ts";
 import type { GetSession } from "./session.ts";
@@ -38,7 +40,9 @@ const plugin: Plugin.Plugin = {
       }
     });
 
-    await ctx.rpc.register(BinderRpc, { where: async () => ({ ...whereHere(env.config()) }) });
+    // OpenCode checks the input against the schema, which has no types.
+    const panel = panelHandlers(env, get) as unknown as Record<keyof PanelHandlers, (input: unknown) => Promise<Record<string, unknown>>>;
+    await ctx.rpc.register(BinderRpc, { where: async () => ({ ...whereHere(env.config()) }), ...panel });
   },
 };
 

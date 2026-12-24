@@ -1,11 +1,12 @@
 import { deriveCached } from "../derive.ts";
 import type { StepRun } from "../derive.ts";
 import { diffText } from "../diff.ts";
-import { toDoc } from "../plan-doc.ts";
+import { fromDoc, renumberedText, toDoc } from "../plan-doc.ts";
 import type { ParsedDoc, Renumbered } from "../plan-doc.ts";
 import { joinNumbers, NO_PLAN, SeenRevisions, statusLabel, storeParsedPlan } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { Call } from "../tools/index.ts";
+import { authorLabel } from "./style.ts";
 
 /** Editing the plan in `/binder`: the revision the user's edit becomes, and the message that tells the agent. */
 
@@ -32,6 +33,38 @@ export function planEditedText(before: string, after: string, steps: readonly St
     "If you keep a copy of the plan in a file, update it.",
   );
   return lines.join("\n");
+}
+
+/** What became of an edited plan document. Only `saved` changed the binder. */
+export type EditResult =
+  | { status: "saved"; revision: number; /** `Saved as revision 3.` and what else the user should know. */ note: string }
+  /** The plan has this text already. */
+  | { status: "unchanged"; revision: number }
+  /** The document can't be read: which line, and what is wrong there. */
+  | { status: "invalid"; error: string }
+  /** The plan has a newer revision than the one that was edited. To replace it, save again with `from` set to it. */
+  | { status: "conflict"; revision: number; question: string };
+
+/**
+ * Saves the user's edit of the plan document: the one way for all viewers. `from` is the revision that the edit started from, or a
+ * newer one that the user agreed to replace. Throws when the binder has no plan or can't be written.
+ */
+export function savePlanEdit(call: Call, edit: { text: string; from: number }, send: (customType: string, content: string) => void): EditResult {
+  const latest = deriveCached(call.binder.events()).revisions.at(-1);
+  if (!latest) throw new BinderError("The binder has no plan.");
+  const parsed = fromDoc(edit.text, latest);
+  if ("error" in parsed) return { status: "invalid", error: parsed.error };
+  if (normalizePlan(toDoc(parsed.markdown, parsed.steps)) === normalizePlan(toDoc(latest.markdown, latest.steps))) return { status: "unchanged", revision: latest.revision };
+  if (latest.revision !== edit.from) {
+    return {
+      status: "conflict",
+      revision: latest.revision,
+      question: `The plan changed while you edited (revision ${latest.revision} by ${authorLabel(latest.event)}). Save yours as revision ${latest.revision + 1} anyway? It replaces the plan text and the steps.`,
+    };
+  }
+  const stored = storeHumanPlan(call, parsed, send);
+  if (!stored) return { status: "unchanged", revision: latest.revision };
+  return { status: "saved", revision: stored.revision, note: [`Saved as revision ${stored.revision}.`, ...renumberedText(stored.renumbered)].join(" ") };
 }
 
 export const HUMAN = { kind: "human", name: "User" } as const;

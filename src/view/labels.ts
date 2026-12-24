@@ -1,11 +1,11 @@
-import type { ThemeColor } from "@earendil-works/pi-coding-agent";
+import type { Color } from "../../gui/rows.ts";
 import type { StepState } from "../derive.ts";
 import type { BinderFacts } from "./model.ts";
 
 /** Icons, words and colors of states, records and actions: the same in Pi's viewer and in OpenCode's. */
 
 /** How a step status looks, here and on the Plan tab. */
-export const STATUS: Record<StepState, { icon: string; color: ThemeColor; text: string }> = {
+export const STATUS: Record<StepState, { icon: string; color: Color; text: string }> = {
   pending: { icon: "○", color: "muted", text: "pending" },
   in_progress: { icon: "●", color: "warning", text: "in progress" },
   done: { icon: "✓", color: "success", text: "done" },
@@ -13,13 +13,13 @@ export const STATUS: Record<StepState, { icon: string; color: ThemeColor; text: 
   cancelled: { icon: "✕", color: "dim", text: "cancelled" },
 };
 
-export const VERIFICATION: Record<string, { icon: string; color: ThemeColor }> = {
+export const VERIFICATION: Record<string, { icon: string; color: Color }> = {
   pass: { icon: "✓", color: "success" },
   fail: { icon: "✗", color: "error" },
   blocked: { icon: "⊘", color: "warning" },
 };
 
-export const STATE_COLORS: Record<string, ThemeColor> = {
+export const STATE_COLORS: Record<string, Color> = {
   open: "warning",
   blocked: "error",
   resolved: "success",
@@ -29,7 +29,7 @@ export const STATE_COLORS: Record<string, ThemeColor> = {
   fail: "error",
 };
 
-export const RECORDS: Record<string, { icon: string; color: ThemeColor; label: string }> = {
+export const RECORDS: Record<string, { icon: string; color: Color; label: string }> = {
   requirement: { icon: "◆", color: "accent", label: "Requirement" },
   decision: { icon: "◈", color: "accent", label: "Decision" },
   note: { icon: "·", color: "muted", label: "Note" },
@@ -37,7 +37,7 @@ export const RECORDS: Record<string, { icon: string; color: ThemeColor; label: s
   pr: { icon: "↗", color: "accent", label: "PR" },
 };
 
-export const ACTIONS: Record<string, { verb: string; step: string; icon: string; color: ThemeColor }> = {
+export const ACTIONS: Record<string, { verb: string; step: string; icon: string; color: Color }> = {
   start: { verb: "Started", step: "started", icon: "●", color: "warning" },
   resolve: { verb: "Resolved", step: "done", icon: "✓", color: "success" },
   block: { verb: "Blocked", step: "blocked", icon: "⊘", color: "warning" },
@@ -51,7 +51,7 @@ export const CHANGE_GLYPHS = { added: "+", removed: "−", reset: "↻", descrip
 
 export interface Slot {
   text: string;
-  color: ThemeColor;
+  color: Color;
 }
 
 /** The status slots of a binder: plan, steps, open findings, failed checks, records. An empty text leaves a slot blank. */

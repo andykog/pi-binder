@@ -1,6 +1,6 @@
 import { closeSync, openSync, readSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import type { ThemeColor } from "@earendil-works/pi-coding-agent";
+import type { Color, Item, Span, Target } from "../../gui/rows.ts";
 import type { TabId } from "../config.ts";
 import type { FindingView, ItemView, RecordType, StepRun } from "../derive.ts";
 import type { BinderEvent, StoredArtifact } from "../store.ts";
@@ -12,46 +12,7 @@ import type { BinderContent, BinderSummary } from "../view/model.ts";
 import { AUTHOR_COLORS, authorLabel, authorName, formatSize, oneLine, severityColor } from "../view/style.ts";
 import type { Clock } from "../view/style.ts";
 
-/**
- * What the OpenCode viewer shows, as data: the items of each tab, and the rows they make with some of them open. `viewer.tsx` draws it.
- */
-
-export interface Span {
-  text: string;
-  color?: ThemeColor | undefined;
-  bold?: boolean;
-}
-
-/** Where a link goes. */
-export type Target =
-  | { type: "event"; id: string }
-  | { type: "step"; index: number }
-  | { type: "file"; path: string; line?: number | undefined }
-  | { type: "url"; url: string }
-  | { type: "binder"; rootId: string };
-
-export interface Item {
-  /** Unique in its tab. */
-  key: string;
-  /** What a link to it names: `event:<id>` or `step:<index>`. */
-  ref?: string;
-  /** A heading can't be selected. */
-  kind: "entry" | "link" | "heading";
-  title: Span[];
-  /** At the right end of the row. */
-  right?: Span[];
-  /** Shown when the item is open: Markdown, then plain lines, then a dim line of facts, then the items inside. */
-  body?: string;
-  lines?: () => string[];
-  meta?: string;
-  children?: Item[];
-  /** Open until the user closes it. */
-  open?: boolean;
-  /** What `Enter` on a link does. */
-  target?: Target;
-  /** The file that `e`, `o` and `y` work on. */
-  file?: { path: string; line?: number | undefined };
-}
+/** The items of each tab of a binder, and of the binder list, for both OpenCode viewers. `gui/rows.ts` makes rows of them. */
 
 const str = (value: unknown): string | undefined => (typeof value === "string" && value.trim() !== "" ? value : undefined);
 const int = (value: unknown): number | undefined => (typeof value === "number" && Number.isInteger(value) ? value : undefined);
@@ -83,7 +44,7 @@ const PREVIEW_BYTES = 8 * 1024;
 const PREVIEW_LINES = 12;
 
 /** The first lines of a text file, or why there are none. */
-export function previewLines(file: string): string[] {
+export function previewLines(file: string, binary = "(binary file)"): string[] {
   let head: Buffer;
   try {
     const fd = openSync(file, "r");
@@ -96,7 +57,7 @@ export function previewLines(file: string): string[] {
   } catch {
     return ["(file missing)"];
   }
-  if (head.includes(0)) return ["(binary file: press o to open it)"];
+  if (head.includes(0)) return [binary];
   const lines = head.toString("utf8").replace(/\n$/, "").split(/\r?\n/);
   return lines.slice(0, PREVIEW_LINES).map(printed);
 }
@@ -129,7 +90,7 @@ export function buildTabs(model: BinderContent, clock: Clock): Record<TabId, Ite
       kind: "entry",
       title: [{ text: "❏ ", color: "muted" }, { text: artifactName(a) }, ...(a.caption ? [dim(` · ${oneLine(a.caption)}`)] : [])],
       right: [dim(formatSize(a.size))],
-      lines: () => previewLines(path),
+      artifact: { event: event.id, index: i },
       file: { path },
     };
   };
@@ -140,7 +101,7 @@ export function buildTabs(model: BinderContent, clock: Clock): Record<TabId, Ite
   };
 
   /** What all entries have: the title in the author's color, the author, the artifacts. */
-  const entry = (event: BinderEvent, look: { icon: string; color?: ThemeColor | undefined }, title: string, more: { state?: Span[]; facts?: (string | undefined)[]; body?: unknown; links?: Item[] } = {}): Item => {
+  const entry = (event: BinderEvent, look: { icon: string; color?: Color | undefined }, title: string, more: { state?: Span[]; facts?: (string | undefined)[]; body?: unknown; links?: Item[] } = {}): Item => {
     const author = authorName(event, rootId);
     const tone = event.author.kind === "agent" ? undefined : AUTHOR_COLORS[event.author.kind];
     const children = [...(more.links ?? []), ...(event.artifacts ?? []).map((a, i) => artifact(event, a, i))];
@@ -225,7 +186,7 @@ export function buildTabs(model: BinderContent, clock: Clock): Record<TabId, Ite
     const source = rev.copiedFrom?.root_session;
     return {
       ...entry(event, look, joined([`Plan revision ${rev.revision}`, summary]), { links: source ? [link(`${event.id}:copy`, `copied from binder ${source}`, { type: "binder", rootId: source })] : [] }),
-      ...(changes.length > 0 ? { lines: () => changes } : {}),
+      ...(changes.length > 0 ? { lines: changes } : {}),
     };
   };
 
@@ -372,7 +333,7 @@ export function buildTabs(model: BinderContent, clock: Clock): Record<TabId, Ite
   const artifacts = model.events.flatMap((event) =>
     (event.artifacts ?? []).map((a, i): Item => {
       const owner = eventEntry(event).title.map((s) => s.text).join("");
-      return { ...artifact(event, a, i), meta: metaOf(event), children: [link(`${event.id}:a${i}:event`, owner, { type: "event", id: event.id })] };
+      return { ...artifact(event, a, i), meta: metaOf(event), children: [link(`${event.id}:a${i}:event`, owner, { type: "event", id: d.byId.get(event.id)?.id ?? event.id })] };
     }),
   );
 
@@ -385,6 +346,16 @@ export function buildTabs(model: BinderContent, clock: Clock): Record<TabId, Ite
     records: orNone(records, "No records."),
     artifacts: orNone(artifacts, "No artifacts."),
   };
+}
+
+/** The numbers on the tabs. */
+export function tabCounts(model: BinderContent): Partial<Record<TabId, string>> {
+  const counts: Partial<Record<TabId, string>> = {};
+  if (model.stepsTotal > 0) counts.steps = `${model.stepsDone}/${model.stepsTotal}`;
+  if (model.openFindings > 0) counts.findings = String(model.openFindings);
+  if (model.records > 0) counts.records = String(model.records);
+  if (model.artifactCount > 0) counts.artifacts = String(model.artifactCount);
+  return counts;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -411,65 +382,4 @@ export function buildList(list: readonly BinderSummary[], clock: Clock, currentR
     ],
     target: { type: "binder", rootId: b.rootId },
   }));
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Rows
-
-export interface Row {
-  key: string;
-  item: Item;
-  depth: number;
-  open: boolean;
-  /** Has something to open. */
-  openable: boolean;
-}
-
-export const isOpenable = (item: Item): boolean => item.kind === "entry" && (item.body !== undefined || item.lines !== undefined || item.meta !== undefined || (item.children?.length ?? 0) > 0);
-
-const textOf = (item: Item): string => [...item.title, ...(item.right ?? [])].map((s) => s.text).join("") + `\n${item.body ?? ""}\n${item.meta ?? ""}\n${(item.children ?? []).map(textOf).join("\n")}`;
-
-/** The items whose text, inside included, has all words of the query. A heading stays when an item under it does. */
-export function search(items: readonly Item[], query: string): Item[] {
-  const words = query.toLowerCase().split(/\s+/).filter((w) => w !== "");
-  if (words.length === 0) return [...items];
-  const out: Item[] = [];
-  let head: Item | undefined;
-  for (const item of items) {
-    if (item.kind === "heading") {
-      head = item;
-      continue;
-    }
-    const text = textOf(item).toLowerCase();
-    if (!words.every((w) => text.includes(w))) continue;
-    if (head) out.push(head);
-    head = undefined;
-    out.push(item);
-  }
-  return out.length > 0 ? out : [heading("none", "No matches.", true)];
-}
-
-/**
- * The rows of a list with some items open. A row that did not change is the same object as before, so the screen keeps what it drew.
- */
-export class Rows {
-  private last = new Map<string, Row>();
-
-  /** `toggled`: the items that the user opened or closed, against how they start. */
-  layout(items: readonly Item[], toggled: ReadonlySet<string>): Row[] {
-    const rows: Row[] = [];
-    const next = new Map<string, Row>();
-    const add = (item: Item, depth: number): void => {
-      const openable = isOpenable(item);
-      const open = openable && (item.open ?? false) !== toggled.has(item.key);
-      const before = this.last.get(item.key);
-      const row = before && before.item === item && before.open === open && before.depth === depth ? before : { key: item.key, item, depth, open, openable };
-      next.set(item.key, row);
-      rows.push(row);
-      if (open) for (const child of item.children ?? []) add(child, depth + 1);
-    };
-    for (const item of items) add(item, 0);
-    this.last = next;
-    return rows;
-  }
 }

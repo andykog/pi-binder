@@ -1,4 +1,5 @@
-import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
+import type { Theme } from "@earendil-works/pi-coding-agent";
+import type { Color } from "../../gui/rows.ts";
 import type { BinderEvent } from "../store.ts";
 
 /** What the viewer uses of Pi's `Theme`. Tests pass a stub. */
@@ -24,9 +25,9 @@ export function severityLevel(severity: string | undefined): number | undefined 
   return Object.hasOwn(words, s) ? words[s] : undefined;
 }
 
-const LEVEL_COLORS: ThemeColor[] = ["error", "error", "warning", "muted", "dim"];
+const LEVEL_COLORS: Color[] = ["error", "error", "warning", "muted", "dim"];
 
-export function severityColor(severity: string | undefined): ThemeColor | undefined {
+export function severityColor(severity: string | undefined): Color | undefined {
   const level = severityLevel(severity);
   return level === undefined ? undefined : LEVEL_COLORS[level];
 }
@@ -63,7 +64,7 @@ export function authorLabel(event: BinderEvent): string {
   return source && author.kind !== "agent" ? `${name} (${SOURCE_SHORT[source] ?? source})` : name;
 }
 
-export const AUTHOR_COLORS: Record<BinderEvent["author"]["kind"], ThemeColor> = { human: "accent", bot: "warning", agent: "mdLink" };
+export const AUTHOR_COLORS: Record<BinderEvent["author"]["kind"], Color> = { human: "accent", bot: "warning", agent: "mdLink" };
 
 /** The author, colored by kind. */
 export function authorTag(p: Palette, event: BinderEvent, rootId: string): string | undefined {

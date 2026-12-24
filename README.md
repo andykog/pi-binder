@@ -35,7 +35,9 @@ Needs OpenCode 2. Install the plugin, then give OpenCode the same task and type 
 opencode plugin add pi-binder
 ```
 
-Pi and OpenCode share their binders. The OpenCode viewer does not have everything that Pi's has yet: see [pi-binder in OpenCode](https://github.com/andykog/pi-binder/blob/main/docs/opencode.md).
+In the desktop app, OpenCode asks whether to enable the plugin, and again after an update: that is for the binder panel. Open it with `/binder` or `Cmd+Shift+B` (`Ctrl+Shift+B` on Windows and Linux).
+
+Pi and OpenCode share their binders. The OpenCode viewers do not have everything that Pi's has yet: see [pi-binder in OpenCode](https://github.com/andykog/pi-binder/blob/main/docs/opencode.md).
 
 ## What's in a binder
 

@@ -63,6 +63,13 @@ export interface Writer {
   model?: string | undefined;
 }
 
+/** Opens the binder that the user sees in a session: a subagent's view shows its root's binder, and the user edits that one's plan. */
+export async function openRootCall(env: ToolEnv, get: GetSession, sessionID: string): Promise<Call> {
+  const session = await get(sessionID);
+  if (!session) throw new Error(`OpenCode has no session ${sessionID}`);
+  return openOpencodeCall(env, get, (await rootOf(session, get)).id);
+}
+
 /** Opens the binder of an OpenCode session. */
 export async function openOpencodeCall(env: ToolEnv, get: GetSession, sessionID: string, from: Writer = {}): Promise<Call> {
   const session = await get(sessionID);

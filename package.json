@@ -26,12 +26,14 @@
   },
   "files": [
     "src",
+    "gui",
     "README.md",
     "CHANGELOG.md"
   ],
   "exports": {
     ".": "./src/opencode/index.ts",
     "./tui": "./src/opencode/tui.tsx",
+    "./gui-experimental": "./gui/plugin.toml",
     "./package.json": "./package.json"
   },
   "pi": {
@@ -40,7 +42,7 @@
     ]
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.opencode.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.opencode.json && tsc --noEmit -p gui/tsconfig.json",
     "test": "vitest run",
     "test:opencode": "bun test --preload @opentui/solid/preload ./test/opencode-tui",
     "check": "npm run typecheck && npm run test",
