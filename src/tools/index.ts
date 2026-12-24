@@ -1,28 +1,23 @@
-import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { cancelTools } from "./cancel.ts";
-import type { ToolEnv } from "./context.ts";
-import { enableTools } from "./enable.ts";
 import { findingTools } from "./finding.ts";
 import { planTools } from "./plan.ts";
 import { readTools } from "./read.ts";
 import { recordTools } from "./record.ts";
+import type { ToolSpec } from "./shared.ts";
 import { stepTools } from "./step.ts";
 import { verificationTools } from "./verification.ts";
 
 export { BINDER_TOOL_NAMES, enableBinderTools } from "./enable.ts";
 export { createToolEnv, openCall, tryCall } from "./context.ts";
-export type { Call, ToolEnv, ToolHost } from "./context.ts";
+export type { Call, PiEnv, ToolEnv, ToolHost } from "./context.ts";
 
-/** All binder tools: `binder_enable` is active by default, the others are registered inactive. */
-export function binderTools(env: ToolEnv): ToolDefinition<any, any>[] {
-  return [
-    ...enableTools(env),
-    ...planTools(env),
-    ...stepTools(env),
-    ...findingTools(env),
-    ...verificationTools(env),
-    ...recordTools(env),
-    ...cancelTools(env),
-    ...readTools(env),
-  ];
-}
+/** The binder tools of both hosts: all but `binder_enable`, which only Pi has. */
+export const binderToolSpecs: ToolSpec[] = [
+  ...planTools,
+  ...stepTools,
+  ...findingTools,
+  ...verificationTools,
+  ...recordTools,
+  ...cancelTools,
+  ...readTools,
+];

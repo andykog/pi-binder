@@ -4,7 +4,7 @@ import { KeybindingsManager, TUI_KEYBINDINGS } from "@earendil-works/pi-tui";
 import { initTheme } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import piBinder from "../src/index.ts";
-import { listBinders, matchBinders } from "../src/tui/model.ts";
+import { listBinders, matchBinders } from "../src/view/model.ts";
 import { chooseStart, runBinderCommand } from "../src/tui/command.ts";
 import { BinderViewer } from "../src/tui/viewer.ts";
 import { makeTempDir } from "./helpers.ts";

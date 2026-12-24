@@ -1,5 +1,7 @@
 # The `/binder` viewer
 
+This is the viewer in Pi. OpenCode has its own, with the same tabs and fewer features: see [opencode.md](opencode.md).
+
 `/binder` opens a focused overlay of about 90% of the terminal (`src/tui/`). It reads only: the one thing it writes is the plan, when you edit it. It refreshes when `events.jsonl` changes. Without a UI (print or RPC mode) it prints the `binder_status` text instead.
 
 What opens:

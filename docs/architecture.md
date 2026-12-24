@@ -1,6 +1,6 @@
 # How pi-binder works
 
-A binder is an append-only log of events per **root session**. Everything the tools and the viewer show is computed from that log when it is read. What the agent sees is in [agent-api.md](agent-api.md); the viewer is in [viewer.md](viewer.md).
+A binder is an append-only log of events per **root session**. Everything the tools and the viewer show is computed from that log when it is read. What the agent sees is in [agent-api.md](agent-api.md); the viewer is in [viewer.md](viewer.md). This page is about Pi; what differs in OpenCode is in [opencode.md](opencode.md).
 
 ## Sessions and binders
 
@@ -18,7 +18,7 @@ The writing session is recorded on every event (`session`, `recorded_by`). Its n
 `<storageDir>/<root-session-id>/` (default `~/.pi/binder`, mode `0700`), created by the first write (`src/store.ts`):
 
 - `events.jsonl`: the only source of truth. One JSON event per line, all text inline. Nothing is edited or deleted: a change is a new event.
-- `manifest.json`: written once with an exclusive create. Facts that never change: `schema`, `root_session_id`, `root_session_file`, `cwd` (finding paths are relative to it), `repo_name`, `repo_remote`, `started_at`, `forked_from`.
+- `manifest.json`: written once with an exclusive create. Facts that never change: `schema`, `root_session_id`, `root_session_file` (Pi) or `host: "opencode"`, `cwd` (finding paths are relative to it), `repo_name`, `repo_remote`, `started_at`, `forked_from`.
 - `artifacts/<sha256-12>-<name>`: attached files, moved or copied in. The same content is stored once.
 
 `<storageDir>/.trash/` holds the binder folders that `x` in the binder list moved there because the OS trash did not work (`<root-session-id>`, or `<root-session-id>-<ms>` when that name is taken). The list skips it.
@@ -111,13 +111,15 @@ The tools resolve the binder on every call from the calling session (`openCall` 
 
 ## Config
 
-`~/.pi/agent/pi-binder.json` (under `PI_CODING_AGENT_DIR` when set), read on every use and cached by modification time (`src/config.ts`). Keys: `editor`, `enable`, `openItemsNudge`, `footerStatus`, `storageDir`, `artifacts`, `shortcut`, `defaultTab`; see the README. A bad file shows a warning once per session, and the defaults are used.
+`~/.pi/agent/pi-binder.json` (under `PI_CODING_AGENT_DIR` when set), read on every use and cached by modification time (`src/config.ts`). Keys: `editor`, `enable`, `openItemsNudge`, `footerStatus`, `storageDir`, `artifacts`, `shortcut`, `opencodeShortcut`, `defaultTab`; see the README. A bad file shows a warning once per session, and the defaults are used.
 
 ## Code map
 
 | Path | What |
 |---|---|
-| `src/index.ts` | registers the tools, hooks and `/binder` |
+| `src/index.ts` | Pi's entry point: registers the tools, hooks and `/binder` |
+| `src/pi/` | the tools as Pi tools: how Pi runs them and shows them in the chat |
+| `src/opencode/` | the OpenCode plugin: `index.ts` (server part), `tui.tsx` (terminal part) and its viewer |
 | `src/sessions.ts` | root resolution, session lookup by id or prefix |
 | `src/session-read.ts` | reads session files for the viewer: user messages, telemetry, the active path |
 | `src/store.ts` | ids, appends, manifest, artifacts, git facts |
@@ -126,5 +128,9 @@ The tools resolve the binder on every call from the calling session (`openCall` 
 | `src/plan-doc.ts` | the plan document: `toDoc`, `layoutDoc`, `fromDoc` |
 | `src/hooks.ts` | auto-enable and the messages to the agent |
 | `src/config.ts` | the config file and the editor command |
+| `src/diff.ts` | the line diff of two plans |
 | `src/tools/` | one file per kind of tool, plus validation, formatting, status and report |
-| `src/tui/` | the `/binder` viewer |
+| `src/view/` | what both viewers use and draws nothing: loading binders, labels and colors, plan edits, opening files |
+| `src/tui/` | Pi's `/binder` viewer |
+
+Only `src/index.ts`, `src/hooks.ts`, `src/pi/` and `src/tui/` may import Pi at run time: OpenCode loads the rest, and has no Pi packages. Types are fine anywhere.

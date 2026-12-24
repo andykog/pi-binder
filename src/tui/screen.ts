@@ -1,7 +1,7 @@
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
 import type { TabId } from "../config.ts";
-import type { Actions } from "./actions.ts";
-import type { Clock, Palette } from "./style.ts";
+import type { Actions } from "../view/actions.ts";
+import type { Clock, Palette } from "../view/style.ts";
 import type { Thumb } from "./viewport.ts";
 
 /** One footer hint: `Enter` `open`. A click on it presses the key. */

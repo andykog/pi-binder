@@ -1,6 +1,6 @@
 # Agent API
 
-Everything the agent sees of pi-binder:
+Everything the agent sees of pi-binder in Pi. OpenCode has the same tools and rules; what differs is in [opencode.md](opencode.md).
 
 - **Tool declarations:** the description and input schema of each tool. Its guidelines (and `binder_enable`'s snippet) go into the system prompt while the tool is active.
 - **Tool results:** a short text for the model. The same data as JSON goes into `structuredContent` (and `details`), for codemode scripts.

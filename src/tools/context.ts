@@ -5,7 +5,7 @@ import type { CopyPlanLookup, PlanContext } from "../plan.ts";
 import { resolveSession, sessionsDirOf } from "../sessions.ts";
 import type { SessionBinder, SessionHeader } from "../sessions.ts";
 import { openBinder } from "../store.ts";
-import type { Binder, GitProbe } from "../store.ts";
+import type { Binder, GitProbe, WriterState } from "../store.ts";
 
 /** The part of Pi's `ExtensionContext` the tools use. Pi's real context fits; tests pass a small fake. */
 export interface ToolHost {
@@ -22,10 +22,14 @@ export interface ToolHost {
   ui?: { notify(message: string, type?: "info" | "warning" | "error"): void } | undefined;
 }
 
-/** What the tools share across calls and sessions of one Pi process. */
+/** What `binder_enable` needs from Pi. */
+export interface PiTools {
+  getActiveTools(): string[];
+  setActiveTools(names: string[]): void;
+}
+
+/** What the tools share across calls and sessions of one process of the host. */
 export interface ToolEnv {
-  /** Only what `binder_enable` needs from Pi. */
-  pi: { getActiveTools(): string[]; setActiveTools(names: string[]): void };
   /** The last plan revision each session has seen. */
   seen: SeenRevisions;
   /** Read on every call (it is cached by modification time). */
@@ -43,14 +47,15 @@ export interface ToolEnv {
   lastTabs: Map<string, TabId>;
 }
 
-export function createToolEnv(pi: ToolEnv["pi"], overrides: Partial<Omit<ToolEnv, "pi">> = {}): ToolEnv {
-  return { pi, seen: new SeenRevisions(), config: () => loadConfig(), warned: new Set(), wrote: new Set(), planEdited: new Set(), lastTabs: new Map(), ...overrides };
-}
+export type PiEnv = ToolEnv & { pi: PiTools };
+
+export const newToolEnv = (): ToolEnv => ({ seen: new SeenRevisions(), config: () => loadConfig(), warned: new Set(), wrote: new Set(), planEdited: new Set(), lastTabs: new Map() });
+
+export const createToolEnv = (pi: PiTools, overrides: Partial<ToolEnv> = {}): PiEnv => ({ pi, ...newToolEnv(), ...overrides });
 
 /** Everything one tool call works with. */
 export interface Call {
   env: ToolEnv;
-  host: ToolHost;
   config: BinderConfig;
   session: Extract<SessionBinder, { kind: "binder" }>;
   binder: Binder;
@@ -66,29 +71,27 @@ export function warnAboutConfig(env: ToolEnv, host: ToolHost, loaded: LoadedConf
   host.ui?.notify(loaded.warning, "warning");
 }
 
-/** Resolves the session's binder (nothing is created until the first write). Throws `BinderError` for `--no-session`. */
-export function openCall(env: ToolEnv, host: ToolHost): Call {
-  const loaded = env.config();
-  warnAboutConfig(env, host, loaded);
-  const config = loaded.config;
-  const sm = host.sessionManager;
-  const sessionsDir = sessionsDirOf(sm, env.agentDir);
-  const header = sm.getHeader?.() ?? undefined;
-  const resolved = resolveSession(sm.getSessionFile(), { sessionsDir }, header);
-  // `openBinder` throws the "no session file" error for `--no-session`.
-  const stored = openBinder(resolved, {
+/** The calling session, as its host describes it. */
+export interface CallSession {
+  /** `none` for a Pi session without a file. */
+  binder: SessionBinder;
+  cwd: string;
+  writer: () => WriterState;
+  /** Where Pi keeps its session files: a plan can be copied from any of them. */
+  sessionsDir: string;
+}
+
+/** Opens the binder of a session (nothing is created until the first write). Throws `BinderError` when the session has none. */
+export function bindCall(env: ToolEnv, config: BinderConfig, session: CallSession): Call {
+  const stored = openBinder(session.binder, {
     storageDir: config.storageDir,
-    cwd: host.cwd,
+    cwd: session.cwd,
     artifacts: config.artifacts,
-    writer: () => ({
-      name: sm.getSessionName(),
-      model: host.model ? `${host.model.provider}/${host.model.id}` : undefined,
-      entry: sm.getLeafId() ?? undefined,
-    }),
+    writer: session.writer,
     ...(env.git ? { git: env.git } : {}),
   });
-  if (resolved.kind !== "binder") throw new Error("unreachable");
-  const sessionId = resolved.sessionId;
+  if (session.binder.kind !== "binder") throw new Error("unreachable");
+  const sessionId = session.binder.sessionId;
   // Every write goes through this wrapper, so the session is marked as having written.
   const binder: Binder = {
     ...stored,
@@ -105,13 +108,31 @@ export function openCall(env: ToolEnv, host: ToolHost): Call {
   };
   return {
     env,
-    host,
     config,
-    session: resolved,
+    session: session.binder,
     binder,
     plan: { binder, sessionId, seen: env.seen },
-    lookup: { storageDir: config.storageDir, sessionsDir },
+    lookup: { storageDir: config.storageDir, sessionsDir: session.sessionsDir },
   };
+}
+
+/** Opens the binder of a Pi session. Throws `BinderError` for `--no-session`. */
+export function openCall(env: ToolEnv, host: ToolHost): Call {
+  const loaded = env.config();
+  warnAboutConfig(env, host, loaded);
+  const sm = host.sessionManager;
+  const sessionsDir = sessionsDirOf(sm, env.agentDir);
+  const header = sm.getHeader?.() ?? undefined;
+  return bindCall(env, loaded.config, {
+    binder: resolveSession(sm.getSessionFile(), { sessionsDir }, header),
+    cwd: host.cwd,
+    sessionsDir,
+    writer: () => ({
+      name: sm.getSessionName(),
+      model: host.model ? `${host.model.provider}/${host.model.id}` : undefined,
+      entry: sm.getLeafId() ?? undefined,
+    }),
+  });
 }
 
 /** Like `openCall`, but `undefined` when the session has no binder (`--no-session`). */

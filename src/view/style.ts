@@ -1,5 +1,4 @@
 import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
-import { decodeKittyPrintable } from "@earendil-works/pi-tui";
 import type { BinderEvent } from "../store.ts";
 
 /** What the viewer uses of Pi's `Theme`. Tests pass a stub. */
@@ -9,16 +8,6 @@ export const dim = (p: Palette, text: string): string => p.fg("dim", text);
 
 /** One line: runs of whitespace (newlines included) become one space. */
 export const oneLine = (text: string): string => text.replace(/\s+/g, " ").trim();
-
-/** The character a key press types, or undefined (also for Ctrl/Alt chords and pastes). */
-export function printable(data: string): string | undefined {
-  const kitty = decodeKittyPrintable(data);
-  if (kitty !== undefined) return kitty;
-  const chars = [...data];
-  if (chars.length !== 1) return undefined;
-  const code = data.codePointAt(0)!;
-  return code >= 32 && code !== 127 ? data : undefined;
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Severity

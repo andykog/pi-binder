@@ -1,11 +1,8 @@
-import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import type { Static, TSchema } from "typebox";
 import { describeArtifactMove } from "../store.ts";
 import type { ArtifactMove } from "../store.ts";
-import { openCall } from "./context.ts";
-import type { Call, ToolEnv } from "./context.ts";
-import { toolRenderers } from "./render.ts";
+import type { Call } from "./context.ts";
 import type { ToolDisplay } from "./render.ts";
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -72,7 +69,8 @@ export function plainJson<T>(value: T): T {
 // ---------------------------------------------------------------------------------------------------------------------
 // Tool definitions
 
-export interface ToolSpec<P extends TSchema> {
+/** A binder tool without its host: `src/pi/tool.ts` and `src/opencode/tools.ts` make their tools from it. */
+export interface ToolSpec<P extends TSchema = any> {
   name: string;
   label: string;
   description: string;
@@ -88,25 +86,5 @@ export interface ToolSpec<P extends TSchema> {
   run(call: Call, params: Static<P>): ToolOutput;
 }
 
-/** A Pi tool definition for a binder tool. The binder is resolved on every call from the calling session. */
-export function binderTool<P extends TSchema>(env: ToolEnv, spec: ToolSpec<P>): ToolDefinition<any, unknown> {
-  return {
-    name: spec.name,
-    label: spec.label,
-    description: spec.description,
-    ...(spec.promptSnippet ? { promptSnippet: spec.promptSnippet } : {}),
-    ...(spec.promptGuidelines && spec.promptGuidelines.length > 0 ? { promptGuidelines: spec.promptGuidelines } : {}),
-    parameters: spec.parameters,
-    outputSchema: spec.outputSchema,
-    defaultActive: spec.name === "binder_enable",
-    ...toolRenderers(spec.label, spec.display),
-    async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
-      const out = spec.run(openCall(env, ctx), params as Static<P>);
-      return {
-        content: [{ type: "text", text: out.text }],
-        details: out.view ? { ...(out.data as object), view: out.view } : out.data,
-        structuredContent: plainJson(out.data) as never,
-      };
-    },
-  };
-}
+/** Checks a spec's types, then forgets its parameter type, so tools fit in one list. The host validates the parameters against the schema. */
+export const defineTool = <P extends TSchema>(spec: ToolSpec<P>): ToolSpec => spec as unknown as ToolSpec;

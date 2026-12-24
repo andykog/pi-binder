@@ -1,13 +1,12 @@
 import { Type } from "typebox";
 import { deriveCached } from "../derive.ts";
 import { idKind } from "../store.ts";
-import type { ToolEnv } from "./context.ts";
 import { updateCall, updateResult } from "./render.ts";
-import { binderTool } from "./shared.ts";
+import { defineTool } from "./shared.ts";
 import { checkNote, requireItem, titleOf } from "./validate.ts";
 
-export const cancelTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const cancelTools = [
+  defineTool({
     name: "binder_cancel",
     label: "Binder: cancel",
     description: "Cancel a verification whose result was wrong, or a record that no longer holds.",

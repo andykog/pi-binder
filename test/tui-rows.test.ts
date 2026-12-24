@@ -2,7 +2,8 @@ import { stripTerminalSequences } from "@earendil-works/pi-tui";
 import { describe, expect, it } from "vitest";
 import { RowTree } from "../src/tui/rows.ts";
 import type { Node } from "../src/tui/rows.ts";
-import { authorName, formatSize, makeClock, printable, severityLevel } from "../src/tui/style.ts";
+import { printable } from "../src/tui/keys.ts";
+import { authorName, formatSize, makeClock, severityLevel } from "../src/view/style.ts";
 import { plain, tagged } from "./tui-helpers.ts";
 
 const env = { palette: plain, markdown: (text: string) => text.split("\n") };

@@ -1,14 +1,15 @@
 import { join } from "node:path";
 import { matchesKey, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { TRASH_DIR, binderDir, deleteBinder, trashBinder } from "../store.ts";
-import { incomingLinks, listBinders, matchBinders } from "./model.ts";
-import type { BinderSummary } from "./model.ts";
+import { incomingLinks, listBinders, matchBinders } from "../view/model.ts";
+import type { BinderSummary } from "../view/model.ts";
 import { RowTree } from "./rows.ts";
 import type { Node } from "./rows.ts";
 import { padLines } from "./screen.ts";
 import type { Hint, Screen, ScreenDeps } from "./screen.ts";
-import { statusSlots } from "./status.ts";
-import { dim, oneLine, printable } from "./style.ts";
+import { statusSlots } from "../view/labels.ts";
+import { dim, oneLine } from "../view/style.ts";
+import { printable } from "./keys.ts";
 import { Viewport } from "./viewport.ts";
 import type { Thumb } from "./viewport.ts";
 

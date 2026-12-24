@@ -1,6 +1,6 @@
 import { closeSync, openSync, readSync, readdirSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { getAgentDir } from "@earendil-works/pi-coding-agent";
+import { getAgentDir } from "./config.ts";
 
 export interface SessionHeader {
   id: string;
@@ -30,7 +30,7 @@ export function sessionsDirOf(sessionManager: SessionDirSource, agentDir: string
   const dir = sessionManager.getSessionDir();
   if (isInside(defaultRoot, dir)) return defaultRoot;
   const found = resolveSession(sessionManager.getSessionFile(), { sessionsDir: dir });
-  return found.kind === "binder" ? dirname(found.rootFile) : dir;
+  return found.kind === "binder" && found.rootFile !== undefined ? dirname(found.rootFile) : dir;
 }
 
 /** Reads the first line of a session file. Undefined when the file is missing or has no session header. */
@@ -126,11 +126,14 @@ export type SessionBinder =
   | {
       kind: "binder";
       sessionId: string;
-      sessionFile: string;
+      /** Pi's session file; OpenCode keeps its sessions in a database. */
+      sessionFile: string | undefined;
       /** The session's own parent file, as in its header. */
       parentFile: string | undefined;
       rootId: string;
-      rootFile: string;
+      rootFile: string | undefined;
+      /** Only for OpenCode: what Pi's session header says about the root. */
+      opencode?: { rootCwd: string; rootStartedAt: string };
       /** True when the session lives in its root's child folder. */
       isChild: boolean;
       /** Root session id of the binder this session's binder was forked from (the binder's link, also for a child). */

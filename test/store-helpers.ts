@@ -5,7 +5,8 @@ import type { SessionBinder } from "../src/sessions.ts";
 import type { GitProbe } from "../src/store.ts";
 import { writeSession } from "./helpers.ts";
 
-export type BoundSession = Extract<SessionBinder, { kind: "binder" }>;
+/** A Pi session: it has files. */
+export type BoundSession = Extract<SessionBinder, { kind: "binder" }> & { sessionFile: string; rootFile: string };
 
 /** A root session with a real file in `<tmp>/sessions`. */
 export function makeRoot(tmp: string, id = "root-session-1"): BoundSession {

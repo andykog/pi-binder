@@ -4,8 +4,9 @@ import { type Mock, vi } from "vitest";
 import type { BinderConfig, LoadedConfig } from "../src/config.ts";
 import { derive } from "../src/derive.ts";
 import { toDoc } from "../src/plan-doc.ts";
-import { binderTools, createToolEnv } from "../src/tools/index.ts";
-import type { ToolEnv, ToolHost } from "../src/tools/index.ts";
+import { binderTools } from "../src/pi/tool.ts";
+import { createToolEnv } from "../src/tools/index.ts";
+import type { PiEnv, ToolHost } from "../src/tools/index.ts";
 import type { GitProbe } from "../src/store.ts";
 import { readEvents } from "../src/store.ts";
 import { makeTempDir, writeChild } from "./helpers.ts";
@@ -16,7 +17,7 @@ export interface Rig {
   tmp: string;
   storageDir: string;
   work: string;
-  env: ToolEnv;
+  env: PiEnv;
   root: BoundSession;
   active: string[];
   config: { value: LoadedConfig };
@@ -44,7 +45,7 @@ export function makeRig(options: { git?: GitProbe; artifacts?: "move" | "copy"; 
   const root = makeRoot(tmp);
   const active = options.active ?? ["read", "bash", "binder_enable"];
   const config: Rig["config"] = {
-    value: { config: { editor: undefined, enable: "auto", openItemsNudge: true, footerStatus: true, storageDir, artifacts: options.artifacts ?? "move", shortcut: "ctrl+alt+b", defaultTab: "timeline" } satisfies BinderConfig },
+    value: { config: { editor: undefined, enable: "auto", openItemsNudge: true, footerStatus: true, storageDir, artifacts: options.artifacts ?? "move", shortcut: "ctrl+alt+b", opencodeShortcut: "<leader>d", defaultTab: "timeline" } satisfies BinderConfig },
   };
   const env = createToolEnv(
     {

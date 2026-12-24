@@ -1,6 +1,6 @@
 import { stripTerminalSequences, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
-import { dim } from "./style.ts";
-import type { Palette } from "./style.ts";
+import { dim } from "../view/style.ts";
+import type { Palette } from "../view/style.ts";
 
 /**
  * A generic list of rows with open and collapsed items, one selection and keyboard navigation.

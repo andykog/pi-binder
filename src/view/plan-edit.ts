@@ -1,6 +1,6 @@
-import { generateDiffString } from "@earendil-works/pi-coding-agent";
 import { deriveCached } from "../derive.ts";
 import type { StepRun } from "../derive.ts";
+import { diffText } from "../diff.ts";
 import { toDoc } from "../plan-doc.ts";
 import type { ParsedDoc, Renumbered } from "../plan-doc.ts";
 import { joinNumbers, NO_PLAN, SeenRevisions, statusLabel, storeParsedPlan } from "../plan.ts";
@@ -20,7 +20,7 @@ export const normalizePlan = (text: string): string => text.replace(/\r\n/g, "\n
  * statuses, and the steps that the edit reset.
  */
 export function planEditedText(before: string, after: string, steps: readonly StepRun[], reset: readonly number[] = [], intro = "The user edited the plan."): string {
-  const diff = generateDiffString(before, after).diff;
+  const diff = diffText(before, after);
   const lines = [intro];
   if (Buffer.byteLength(diff, "utf8") > DIFF_CAP) lines.push("The diff is too large to show here: read the plan with binder_read_plan.");
   else lines.push("Diff:", diff);

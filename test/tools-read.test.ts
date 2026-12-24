@@ -1,7 +1,8 @@
 import { rmSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import piBinder from "../src/index.ts";
-import { BINDER_TOOL_NAMES, binderTools } from "../src/tools/index.ts";
+import { binderTools } from "../src/pi/tool.ts";
+import { BINDER_TOOL_NAMES } from "../src/tools/index.ts";
 import { fakeGit } from "./store-helpers.ts";
 import { childOf, makeRig, planDoc, text } from "./tools-helpers.ts";
 import type { Rig } from "./tools-helpers.ts";

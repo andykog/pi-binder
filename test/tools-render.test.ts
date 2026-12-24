@@ -3,7 +3,7 @@ import { initTheme } from "@earendil-works/pi-coding-agent";
 import { stripTerminalSequences } from "@earendil-works/pi-tui";
 import type { Component } from "@earendil-works/pi-tui";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { binderTools } from "../src/tools/index.ts";
+import { binderTools } from "../src/pi/tool.ts";
 import { makeRig, planDoc } from "./tools-helpers.ts";
 import type { Rig, ToolResult } from "./tools-helpers.ts";
 import { plain } from "./tui-helpers.ts";

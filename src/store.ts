@@ -142,7 +142,10 @@ export interface NewEvent {
 export interface Manifest {
   schema: 1;
   root_session_id: string;
-  root_session_file: string;
+  /** Missing for Pi. */
+  host?: "opencode";
+  /** Only for Pi: OpenCode keeps its sessions in a database. */
+  root_session_file?: string;
   cwd: string;
   repo_name: string;
   repo_remote: string | null;
@@ -399,16 +402,17 @@ export function openBinder(session: SessionBinder, options: BinderOptions): Bind
   const ensureManifest = () => {
     if (manifest()) return;
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const rootHeader = readSessionHeader(session.rootFile);
+    const rootHeader = session.rootFile === undefined ? undefined : readSessionHeader(session.rootFile);
     const repo = probe.repoInfo(options.cwd);
     const created: Manifest = {
       schema: 1,
       root_session_id: session.rootId,
-      root_session_file: session.rootFile,
-      cwd: rootHeader?.cwd ?? options.cwd,
+      ...(session.opencode ? { host: "opencode" } : {}),
+      ...(session.rootFile === undefined ? {} : { root_session_file: session.rootFile }),
+      cwd: rootHeader?.cwd ?? session.opencode?.rootCwd ?? options.cwd,
       repo_name: repoNameFrom(repo.remote, repo.toplevel ?? options.cwd),
       repo_remote: repo.remote,
-      started_at: rootHeader?.timestamp ?? now().toISOString(),
+      started_at: rootHeader?.timestamp ?? session.opencode?.rootStartedAt ?? now().toISOString(),
       forked_from: session.forkedFrom,
     };
     try {

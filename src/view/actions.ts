@@ -57,10 +57,14 @@ export interface ActionDeps {
   session?: SessionLink | undefined;
   /** A line in the status line. */
   note(text: string): void;
+  /** When the agent hears of a plan edit. Default: with the user's next prompt, as in Pi. */
+  told?: string | undefined;
 }
 
 export const READ_ONLY_NOTE = "Opened a read-only copy: changes you make do not change the binder.";
 export const NO_CHANGES_NOTE = "No changes read. If your editor is still open, save, then press `R` to read the file again.";
+
+const TOLD = "The agent is told with your next prompt.";
 
 interface PendingPlan {
   rootId: string;
@@ -254,7 +258,7 @@ export class Actions {
       pending.baseline = text;
       if (!stored) return note("No changes: the plan already has this text.");
       pending.revision = stored.revision;
-      note([`Saved as revision ${stored.revision}.`, ...renumberedText(stored.renumbered), "The agent is told with your next prompt."].join(" "));
+      note([`Saved as revision ${stored.revision}.`, ...renumberedText(stored.renumbered), this.deps.told ?? TOLD].join(" "));
     } catch (error) {
       note(error instanceof Error ? error.message : String(error));
     }
@@ -282,7 +286,7 @@ export class Actions {
       const plan = { markdown: rev.markdown, steps: rev.steps.map((s) => ({ ...s })), renumbered: [] };
       const stored = storeHumanPlan(call, plan, (type, content) => session.send(type, content), `The user reset the plan to revision ${rev.revision}.`);
       if (!stored) return void note("No changes: the plan already has this text."), false;
-      note(`Plan reset to revision ${rev.revision}, saved as revision ${stored.revision}. The agent is told with your next prompt.`);
+      note(`Plan reset to revision ${rev.revision}, saved as revision ${stored.revision}. ${this.deps.told ?? TOLD}`);
       return true;
     } catch (error) {
       note(error instanceof Error ? error.message : String(error));

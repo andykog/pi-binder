@@ -1,11 +1,13 @@
 {
   "name": "pi-binder",
   "version": "0.1.10",
-  "description": "Pi extension that keeps the engineering narrative of agent work (plan, findings, checks, decisions) in one binder per root session.",
+  "description": "Pi extension and OpenCode plugin that keeps the engineering narrative of agent work (plan, findings, checks, decisions) in one binder per root session.",
   "keywords": [
     "pi-package",
     "pi",
     "pi-extension",
+    "opencode",
+    "opencode-plugin",
     "agent",
     "plan",
     "audit"
@@ -27,30 +29,72 @@
     "README.md",
     "CHANGELOG.md"
   ],
+  "exports": {
+    ".": "./src/opencode/index.ts",
+    "./tui": "./src/opencode/tui.tsx",
+    "./package.json": "./package.json"
+  },
   "pi": {
     "extensions": [
       "./src/index.ts"
     ]
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.opencode.json",
     "test": "vitest run",
+    "test:opencode": "bun test --preload @opentui/solid/preload ./test/opencode-tui",
     "check": "npm run typecheck && npm run test",
     "prepublishOnly": "npm run check"
+  },
+  "dependencies": {
+    "diff": "^8.0.4"
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": "*",
     "@earendil-works/pi-tui": "*",
+    "@opencode/plugin": ">=2.6.0",
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0",
     "typebox": "*"
   },
   "devDependencies": {
     "@earendil-works/pi-ai": "~1.10.0",
     "@earendil-works/pi-coding-agent": "~1.10.0",
     "@earendil-works/pi-tui": "~1.10.0",
+    "@opencode/plugin": "^2.6.7",
+    "@opencode/theme": "^2.6.7",
+    "@opentui/core": "^0.9.18",
+    "@opentui/solid": "^0.9.18",
+    "@types/bun": "^1.5.0",
     "@types/node": "^22.0.0",
+    "solid-js": "^1.9.21",
     "typebox": "~1.4.9",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-ai": {
+      "optional": true
+    },
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "@earendil-works/pi-tui": {
+      "optional": true
+    },
+    "@opencode/plugin": {
+      "optional": true
+    },
+    "@opentui/core": {
+      "optional": true
+    },
+    "@opentui/solid": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
   }
 }

@@ -24,14 +24,14 @@ const write = (text: string, mtimeSeconds?: number) => {
 describe("loadConfig", () => {
   it("uses defaults, without a warning, when there is no file", () => {
     expect(loadConfig({ agentDir, home })).toEqual({
-      config: { editor: undefined, enable: "always", openItemsNudge: false, footerStatus: true, storageDir: "/home/test/.pi/binder", artifacts: "move", shortcut: "ctrl+alt+b", defaultTab: "timeline" },
+      config: { editor: undefined, enable: "always", openItemsNudge: false, footerStatus: true, storageDir: "/home/test/.pi/binder", artifacts: "move", shortcut: "ctrl+alt+b", opencodeShortcut: "<leader>d", defaultTab: "timeline" },
     });
   });
 
   it("reads all keys and expands ~ in storageDir", () => {
-    write(JSON.stringify({ editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, footerStatus: false, storageDir: "~/binders", artifacts: "copy", shortcut: "ctrl+b", defaultTab: "plan" }));
+    write(JSON.stringify({ editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, footerStatus: false, storageDir: "~/binders", artifacts: "copy", shortcut: "ctrl+b", opencodeShortcut: "f6", defaultTab: "plan" }));
     expect(loadConfig({ agentDir, home })).toEqual({
-      config: { editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, footerStatus: false, storageDir: "/home/test/binders", artifacts: "copy", shortcut: "ctrl+b", defaultTab: "plan" },
+      config: { editor: "code -g {file}:{line}", enable: "manual", openItemsNudge: true, footerStatus: false, storageDir: "/home/test/binders", artifacts: "copy", shortcut: "ctrl+b", opencodeShortcut: "f6", defaultTab: "plan" },
     });
   });
 
@@ -67,10 +67,10 @@ describe("loadConfig", () => {
   });
 
   it("uses the default for a key of the wrong type, keeps the valid keys, and names the keys in the warning", () => {
-    write(JSON.stringify({ enable: "sometimes", openItemsNudge: "yes", footerStatus: "no", artifacts: "copy", editor: 5, storageDir: "", shortcut: true, defaultTab: "plans" }));
+    write(JSON.stringify({ enable: "sometimes", openItemsNudge: "yes", footerStatus: "no", artifacts: "copy", editor: 5, storageDir: "", shortcut: true, opencodeShortcut: "", defaultTab: "plans" }));
     const { config, warning } = loadConfig({ agentDir, home });
-    expect(config).toEqual({ editor: undefined, enable: "always", openItemsNudge: false, footerStatus: true, storageDir: "/home/test/.pi/binder", artifacts: "copy", shortcut: "ctrl+alt+b", defaultTab: "timeline" });
-    for (const key of ["enable", "openItemsNudge", "footerStatus", "editor", "storageDir", "shortcut", "defaultTab"]) expect(warning).toContain(`"${key}" must be`);
+    expect(config).toEqual({ editor: undefined, enable: "always", openItemsNudge: false, footerStatus: true, storageDir: "/home/test/.pi/binder", artifacts: "copy", shortcut: "ctrl+alt+b", opencodeShortcut: "<leader>d", defaultTab: "timeline" });
+    for (const key of ["enable", "openItemsNudge", "footerStatus", "editor", "storageDir", "shortcut", "opencodeShortcut", "defaultTab"]) expect(warning).toContain(`"${key}" must be`);
     expect(warning).not.toContain('"artifacts" must be');
   });
 

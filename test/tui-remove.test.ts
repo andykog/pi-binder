@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SeenRevisions } from "../src/plan.ts";
 import { trashBinder } from "../src/store.ts";
 import type { Call } from "../src/tools/context.ts";
-import type { SessionLink, System } from "../src/tui/actions.ts";
-import type { Run } from "../src/tui/system.ts";
+import type { SessionLink, System } from "../src/view/actions.ts";
+import type { Run } from "../src/view/system.ts";
 import { makeTempDir } from "./helpers.ts";
 import { ev, goTo, KEYS, makeViewer, sampleEvents, writeBinder } from "./tui-helpers.ts";
 

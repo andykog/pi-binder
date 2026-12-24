@@ -5,10 +5,9 @@ import { currentDoc, readPlan, rangeText, statusLabel } from "../plan.ts";
 import { normalizeTitle } from "../plan-doc.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { Binder } from "../store.ts";
-import type { ToolEnv } from "./context.ts";
 import { clip, planTitle } from "./format.ts";
 import { buildReport, deviationData, deviationLine, getItem, itemLine } from "./report.ts";
-import { binderTool } from "./shared.ts";
+import { defineTool } from "./shared.ts";
 import { titleOf } from "./validate.ts";
 
 const MAX_STEP_LINES = 30;
@@ -98,8 +97,8 @@ export function buildStatus(binder: Binder): { text: string; data: Record<string
 
 const anyObject = (description: string) => Type.Object({}, { additionalProperties: true, description });
 
-export const readTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const readTools = [
+  defineTool({
     name: "binder_status",
     label: "Binder: status",
     description:
@@ -115,7 +114,7 @@ export const readTools = (env: ToolEnv) => [
     },
   }),
 
-  binderTool(env, {
+  defineTool({
     name: "binder_read_plan",
     label: "Binder: read plan",
     description: "Read the current plan document, paged like read.",
@@ -139,7 +138,7 @@ export const readTools = (env: ToolEnv) => [
     run: (call, p) => readPlan(call.plan, { offset: p.offset, limit: p.limit }),
   }),
 
-  binderTool(env, {
+  defineTool({
     name: "binder_get",
     label: "Binder: get",
     description:

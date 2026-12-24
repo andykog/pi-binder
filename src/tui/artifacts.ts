@@ -4,8 +4,8 @@ import { pathToFileURL } from "node:url";
 import { getCapabilities, hyperlink, Image, replaceControlCharacters } from "@earendil-works/pi-tui";
 import type { BinderEvent, StoredArtifact } from "../store.ts";
 import type { Node, Preview } from "./rows.ts";
-import { dim, formatSize, oneLine } from "./style.ts";
-import type { Palette } from "./style.ts";
+import { dim, formatSize, oneLine } from "../view/style.ts";
+import type { Palette } from "../view/style.ts";
 
 /** Artifact rows (Timeline, Artifacts tab) and their previews: an inline image, or the first lines of a text file. */
 

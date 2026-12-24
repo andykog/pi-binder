@@ -5,8 +5,8 @@ import { stripTerminalSequences } from "@earendil-works/pi-tui";
 import type { MarkdownTheme } from "@earendil-works/pi-tui";
 import { vi } from "vitest";
 import type { BinderEvent, Manifest } from "../src/store.ts";
-import type { SessionLink, System } from "../src/tui/actions.ts";
-import type { Palette } from "../src/tui/style.ts";
+import type { SessionLink, System } from "../src/view/actions.ts";
+import type { Palette } from "../src/view/style.ts";
 import { BinderViewer } from "../src/tui/viewer.ts";
 import type { Start } from "../src/tui/viewer.ts";
 

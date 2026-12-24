@@ -1,12 +1,11 @@
 import { Type } from "typebox";
 import { deriveCached } from "../derive.ts";
 import { updateStep } from "../plan.ts";
-import type { ToolEnv } from "./context.ts";
 import { updateCall, updateResult } from "./render.ts";
-import { CommitField, binderTool, stringEnum } from "./shared.ts";
+import { CommitField, defineTool, stringEnum } from "./shared.ts";
 
-export const stepTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const stepTools = [
+  defineTool({
     name: "binder_update_step",
     label: "Binder: update step",
     description: "Change a step's status: start, resolve (done), block, cancel or reopen (to pending).",

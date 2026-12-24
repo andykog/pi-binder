@@ -1,7 +1,6 @@
 import { statSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { getAgentDir } from "@earendil-works/pi-coding-agent";
 
 /** The tabs of a binder in `/binder`, in order. */
 export const TAB_IDS = ["timeline", "plan", "steps", "findings", "records", "artifacts"] as const;
@@ -19,6 +18,8 @@ export interface BinderConfig {
   artifacts: "move" | "copy";
   /** Key that opens /binder, e.g. "ctrl+alt+b"; false = none. Read when Pi loads the extension. */
   shortcut: string | false;
+  /** The same in OpenCode, in OpenCode's key syntax. */
+  opencodeShortcut: string | false;
   /** The tab a binder opens on in /binder, until the user has been on another one. */
   defaultTab: TabId;
 }
@@ -30,7 +31,7 @@ export interface LoadedConfig {
 }
 
 export interface ConfigOptions {
-  /** Pi agent dir; default: Pi's getAgentDir() (`~/.pi/agent`, or `PI_CODING_AGENT_DIR`). */
+  /** Pi agent dir; default: `getAgentDir()`. */
   agentDir?: string;
   /** Home dir used for `~` expansion; default: os.homedir(). */
   home?: string;
@@ -44,6 +45,15 @@ export function expandHome(path: string, home: string = homedir()): string {
   return path;
 }
 
+/**
+ * Pi's agent dir: `PI_CODING_AGENT_DIR` (Pi sets it for `--agent-dir`), else `~/.pi/agent`. The same as Pi's `getAgentDir`, which
+ * OpenCode doesn't have; both hosts read the config there, so they agree on the storage dir.
+ */
+export function getAgentDir(): string {
+  const dir = process.env.PI_CODING_AGENT_DIR;
+  return dir ? expandHome(dir) : join(homedir(), ".pi", "agent");
+}
+
 function defaults(home: string): BinderConfig {
   return {
     editor: undefined,
@@ -53,6 +63,7 @@ function defaults(home: string): BinderConfig {
     storageDir: join(home, ".pi", "binder"),
     artifacts: "move",
     shortcut: "ctrl+alt+b",
+    opencodeShortcut: "<leader>d",
     defaultTab: "timeline",
   };
 }
@@ -94,10 +105,12 @@ export function parseConfig(raw: unknown, home: string = homedir()): LoadedConfi
     if (obj.artifacts === "move" || obj.artifacts === "copy") config.artifacts = obj.artifacts;
     else bad("artifacts", '"move" or "copy"');
   }
-  if (obj.shortcut !== undefined) {
-    if (obj.shortcut === false) config.shortcut = false;
-    else if (typeof obj.shortcut === "string" && obj.shortcut.trim() !== "") config.shortcut = obj.shortcut.trim();
-    else bad("shortcut", 'a key such as "ctrl+alt+b", or false');
+  for (const key of ["shortcut", "opencodeShortcut"] as const) {
+    const value = obj[key];
+    if (value === undefined) continue;
+    if (value === false) config[key] = false;
+    else if (typeof value === "string" && value.trim() !== "") config[key] = value.trim();
+    else bad(key, 'a key such as "ctrl+alt+b", or false');
   }
   if (obj.defaultTab !== undefined) {
     const tab = TAB_IDS.find((id) => id === obj.defaultTab);

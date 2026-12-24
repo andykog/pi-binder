@@ -4,7 +4,7 @@
 
 **Never lose track of what your coding agent is doing.**
 
-pi-binder gives each [Pi](https://pi.dev) session a **binder**: a persistent record of its plan, progress, review findings, decisions, checks and evidence.
+pi-binder gives each [Pi](https://pi.dev) or [OpenCode](https://opencode.ai) session a **binder**: a persistent record of its plan, progress, review findings, decisions, checks and evidence.
 
 It does two things:
 
@@ -26,6 +26,16 @@ It does two things:
    ```
 
 3. See the result: type `/binder` or press `Ctrl+Alt+B`.
+
+### In OpenCode
+
+Needs OpenCode 2. Install the plugin, then give OpenCode the same task and type `/binder`:
+
+```
+opencode plugin add pi-binder
+```
+
+Pi and OpenCode share their binders. The OpenCode viewer does not have everything that Pi's has yet: see [pi-binder in OpenCode](https://github.com/andykog/pi-binder/blob/main/docs/opencode.md).
 
 ## What's in a binder
 
@@ -65,7 +75,7 @@ subagentOnlyExtensions: /Users/you/.pi/agent/npm/node_modules/pi-binder/src/inde
 
 ## Configuration
 
-`~/.pi/agent/pi-binder.json`, every key is optional:
+`~/.pi/agent/pi-binder.json`, for Pi and OpenCode; every key is optional:
 
 ```jsonc
 {
@@ -83,6 +93,8 @@ subagentOnlyExtensions: /Users/you/.pi/agent/npm/node_modules/pi-binder/src/inde
   "artifacts": "move",
   // Key that opens /binder: "ctrl+alt+b" (default), another key, or false for none.
   "shortcut": "ctrl+alt+b",
+  // The same in OpenCode: "<leader>d" (default), another key, or false for none.
+  "opencodeShortcut": "<leader>d",
   // The tab a binder opens on the first time: "timeline" (default), "plan", "steps", "findings", "records" or "artifacts".
   "defaultTab": "timeline"
 }
@@ -95,3 +107,4 @@ Binders are plain files (`events.jsonl`, `manifest.json`, `artifacts/`). Nothing
 - [What the agent sees](https://github.com/andykog/pi-binder/blob/main/docs/agent-api.md)
 - [How the binder works](https://github.com/andykog/pi-binder/blob/main/docs/architecture.md)
 - [The /binder viewer](https://github.com/andykog/pi-binder/blob/main/docs/viewer.md)
+- [pi-binder in OpenCode](https://github.com/andykog/pi-binder/blob/main/docs/opencode.md)

@@ -1,29 +1,14 @@
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
-import type { ThemeColor } from "@earendil-works/pi-coding-agent";
-import type { StepRun, StepState } from "../derive.ts";
+import type { StepRun } from "../derive.ts";
 import { planTitle } from "../tools/format.ts";
 import { titleOf } from "../tools/validate.ts";
 import type { Node } from "./rows.ts";
-import { ACTIONS, createEntries, RECORDS, withoutLinks } from "./timeline.ts";
+import { ACTIONS, RECORDS, STATUS, VERIFICATION } from "../view/labels.ts";
+import { createEntries, withoutLinks } from "./timeline.ts";
 import type { TimelineEnv } from "./timeline.ts";
-import { dim, oneLine, toned } from "./style.ts";
+import { dim, oneLine, toned } from "../view/style.ts";
 
 /** The Steps tab: the steps of the latest revision, and the earlier steps. */
-
-/** How a step status looks, here and on the Plan tab. */
-export const STATUS: Record<StepState, { icon: string; color: ThemeColor; text: string }> = {
-  pending: { icon: "○", color: "muted", text: "pending" },
-  in_progress: { icon: "●", color: "warning", text: "in progress" },
-  done: { icon: "✓", color: "success", text: "done" },
-  blocked: { icon: "⊘", color: "warning", text: "blocked" },
-  cancelled: { icon: "✕", color: "dim", text: "cancelled" },
-};
-
-const VERIFICATION: Record<string, { icon: string; color: ThemeColor }> = {
-  pass: { icon: "✓", color: "success" },
-  fail: { icon: "✗", color: "error" },
-  blocked: { icon: "⊘", color: "warning" },
-};
 
 const MAX_TITLE_COLUMN = 28;
 

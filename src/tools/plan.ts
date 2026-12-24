@@ -1,16 +1,16 @@
-import { generateDiffString } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { deriveCached } from "../derive.ts";
+import { diffText } from "../diff.ts";
 import { copyPlan, describeNumbers, editPlan, writePlan } from "../plan.ts";
 import type { PlanResult } from "../plan.ts";
 import { toDoc } from "../plan-doc.ts";
 import { BinderError } from "../store.ts";
-import type { Palette } from "../tui/style.ts";
-import type { Call, ToolEnv } from "./context.ts";
+import type { Palette } from "../view/style.ts";
+import type { Call } from "./context.ts";
 import { clip, planTitle } from "./format.ts";
 import { count, planDiff } from "./render.ts";
 import type { ResultView } from "./render.ts";
-import { binderTool } from "./shared.ts";
+import { defineTool } from "./shared.ts";
 import type { ToolOutput } from "./shared.ts";
 import { isBlank } from "./validate.ts";
 
@@ -29,7 +29,7 @@ function withDiff<T>(call: Call, write: () => PlanResult<T>): ToolOutput {
   const before = currentDocText(call);
   const out = write();
   const after = currentDocText(call) ?? "";
-  const diff = before === after ? "" : generateDiffString(before ?? "", after).diff;
+  const diff = before === after ? "" : diffText(before ?? "", after);
   return { ...out, view: { diff, created: before === undefined } };
 }
 
@@ -57,8 +57,8 @@ function planResult(r: ResultView, p: Palette): string | undefined {
   return [...lines, diff].join("\n");
 }
 
-export const planTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const planTools = [
+  defineTool({
     name: "binder_write_plan",
     label: "Binder: write plan",
     description:
@@ -92,7 +92,7 @@ export const planTools = (env: ToolEnv) => [
     },
   }),
 
-  binderTool(env, {
+  defineTool({
     name: "binder_edit_plan",
     label: "Binder: edit plan",
     description:

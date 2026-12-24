@@ -3,13 +3,12 @@ import { deriveCached, findingKey, lookupFinding } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
-import { severityText } from "../tui/style.ts";
-import type { Palette } from "../tui/style.ts";
-import type { ToolEnv } from "./context.ts";
+import { severityText } from "../view/style.ts";
+import type { Palette } from "../view/style.ts";
 import { clip } from "./format.ts";
 import { authorText, count, detail, itemTitle, metaLine, rows, updateCall, updateResult } from "./render.ts";
 import type { Item, ResultView } from "./render.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, binderTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, authorField, defineTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkAction, checkArtifacts, checkAuthor, checkList, checkNote, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 const FINDING_ACTIONS = ["block", "reply", "resolve", "cancel", "reopen"] as const;
@@ -56,8 +55,8 @@ function findingRows(r: ResultView, p: Palette): string {
   );
 }
 
-export const findingTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const findingTools = [
+  defineTool({
     name: "binder_add_findings",
     label: "Binder: add findings",
     description: "Record review findings and outside feedback (PR comments, ...), in a batch.",
@@ -166,7 +165,7 @@ export const findingTools = (env: ToolEnv) => [
     },
   }),
 
-  binderTool(env, {
+  defineTool({
     name: "binder_update_finding",
     label: "Binder: update finding",
     description: "Change a finding. reply: adds to its thread; resolve: fixed; cancel: won't fix, invalid or duplicate.",

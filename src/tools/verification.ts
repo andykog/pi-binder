@@ -3,14 +3,13 @@ import { deriveCached } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError } from "../store.ts";
 import type { NewEvent } from "../store.ts";
-import type { ToolEnv } from "./context.ts";
 import { clip } from "./format.ts";
 import { authorText, count, detail, metaLine, rows } from "./render.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, binderTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, CommitField, artifactLines, defineTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, forItem, isBlank } from "./validate.ts";
 
-export const verificationTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const verificationTools = [
+  defineTool({
     name: "binder_add_verifications",
     label: "Binder: add verifications",
     description:

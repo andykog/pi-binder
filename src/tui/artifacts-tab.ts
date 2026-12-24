@@ -3,7 +3,7 @@ import { artifactNode } from "./artifacts.ts";
 import type { Node } from "./rows.ts";
 import { createEntries } from "./timeline.ts";
 import type { TimelineEnv } from "./timeline.ts";
-import { authorName, dim } from "./style.ts";
+import { authorName, dim } from "../view/style.ts";
 
 /** The owning event on a collapsed row: short, so that the name and the caption keep their room. */
 const OWNER_COLUMN = 28;

@@ -1,15 +1,15 @@
-import { generateDiffString, renderDiff } from "@earendil-works/pi-coding-agent";
+import { renderDiff } from "@earendil-works/pi-coding-agent";
 import { stripTerminalSequences, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import type { PlanRevision, StepChange } from "../derive.ts";
+import { diffText } from "../diff.ts";
 import { toDoc } from "../plan-doc.ts";
 import { planTitle } from "../tools/format.ts";
-import type { BinderModel } from "./model.ts";
+import type { BinderModel } from "../view/model.ts";
 import { RowTree } from "./rows.ts";
 import type { Node } from "./rows.ts";
 import type { ScreenDeps } from "./screen.ts";
-import { STATUS } from "./steps.ts";
-import { authorLabel, dim } from "./style.ts";
-import { CHANGE_GLYPHS, RECORDS } from "./timeline.ts";
+import { authorLabel, dim } from "../view/style.ts";
+import { CHANGE_GLYPHS, RECORDS, STATUS } from "../view/labels.ts";
 
 /**
  * The Plan tab: the latest revision's text (the plan text under the plan title), then its steps with their status, note and full description. Each
@@ -124,7 +124,7 @@ export class PlanTab {
     if (rev.changes.length === 0) lines.push("No step changes.");
     for (const c of rev.changes) lines.push(`${CHANGE_GLYPHS[c.kind]} ${c.n} ${c.title} · ${WORDS[c.kind]}`);
     lines.push("", "Plan");
-    lines.push(before === after ? "No changes." : generateDiffString(before, after).diff);
+    lines.push(before === after ? "No changes." : diffText(before, after));
     return lines.join("\n");
   }
 
@@ -208,7 +208,7 @@ export class PlanTab {
     if (before === after) lines.push(dim(p, "No changes."));
     else {
       if (this.diff?.revision !== rev.revision || this.diff.width !== inner) {
-        const { diff } = generateDiffString(before, after);
+        const diff = diffText(before, after);
         this.diff = { revision: rev.revision, width: inner, lines: renderDiff(diff).split("\n").flatMap((line) => wrapTextWithAnsi(line, inner)) };
       }
       lines.push(...this.diff.lines);

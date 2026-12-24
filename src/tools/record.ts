@@ -3,10 +3,9 @@ import { RECORD_TYPES, deriveCached } from "../derive.ts";
 import { requireStep } from "../plan.ts";
 import { BinderError, idKind } from "../store.ts";
 import type { NewEvent } from "../store.ts";
-import type { ToolEnv } from "./context.ts";
 import { clip } from "./format.ts";
 import { authorText, count, detail, metaLine, rows } from "./render.ts";
-import { ArtifactMovesSchema, ArtifactsField, AuthorField, artifactLines, binderTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
+import { ArtifactMovesSchema, ArtifactsField, AuthorField, artifactLines, defineTool, bodyField, joinLines, moveData, stringEnum } from "./shared.ts";
 import { checkArtifacts, checkAuthor, checkList, checkTitle, compact, firstLine, forItem, isBlank, requireItem, titleOf } from "./validate.ts";
 
 /** `cites` holds event ids or `session:<session-id>#<entry-id>`. */
@@ -19,8 +18,8 @@ function checkCites(cites: string[] | undefined): string[] | undefined {
   return cites;
 }
 
-export const recordTools = (env: ToolEnv) => [
-  binderTool(env, {
+export const recordTools = [
+  defineTool({
     name: "binder_add_records",
     label: "Binder: add records",
     description:

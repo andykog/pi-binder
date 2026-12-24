@@ -1,11 +1,11 @@
 import { getMarkdownTheme } from "@earendil-works/pi-coding-agent";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { KeyId, OverlayHandle } from "@earendil-works/pi-tui";
-import { listBinders, matchBinders } from "./model.ts";
+import { listBinders, matchBinders } from "../view/model.ts";
 import { openCall } from "../tools/index.ts";
 import type { Call, ToolEnv, ToolHost } from "../tools/index.ts";
 import { buildStatus } from "../tools/read.ts";
-import type { SessionLink } from "./actions.ts";
+import type { SessionLink } from "../view/actions.ts";
 import { refreshFooterStatus } from "./status.ts";
 import type { StatusHost } from "./status.ts";
 import { BinderViewer } from "./viewer.ts";

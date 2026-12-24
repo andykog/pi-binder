@@ -1,11 +1,11 @@
 import type { FindingView } from "../derive.ts";
 import { titleOf } from "../tools/validate.ts";
 import type { GroupedRows, Node } from "./rows.ts";
-import { needsAction } from "./model.ts";
+import { needsAction } from "../view/model.ts";
 import { createEntries } from "./timeline.ts";
 import type { TimelineEnv } from "./timeline.ts";
-import { dim, oneLine } from "./style.ts";
-import type { Palette } from "./style.ts";
+import { dim, oneLine } from "../view/style.ts";
+import type { Palette } from "../view/style.ts";
 
 /** The Findings tab: findings with their update thread and state; comments grouped by thread. */
 

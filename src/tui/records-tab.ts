@@ -1,6 +1,6 @@
 import type { RecordType } from "../derive.ts";
 import type { GroupedRows, Node } from "./rows.ts";
-import { dim } from "./style.ts";
+import { dim } from "../view/style.ts";
 import { createEntries } from "./timeline.ts";
 import type { TimelineEnv } from "./timeline.ts";
 

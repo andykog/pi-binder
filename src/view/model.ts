@@ -185,7 +185,8 @@ export function matchBinders(list: readonly BinderSummary[], query: string): Bin
 // ---------------------------------------------------------------------------------------------------------------------
 // One binder
 
-export interface BinderModel extends BinderFacts {
+/** A binder as its own files tell it. */
+export interface BinderContent extends BinderFacts {
   rootId: string;
   dir: string;
   manifest: Manifest | undefined;
@@ -196,12 +197,22 @@ export interface BinderModel extends BinderFacts {
   artifactCount: number;
   /** The links that other binders have to this one, read with the binder. */
   linkedFrom: IncomingLink[];
+}
+
+/** A binder with Pi's session files. */
+export interface BinderModel extends BinderContent {
   /** The session files of the binder: user messages, the active paths, telemetry. Read when the binder is loaded. */
   sessions: SessionIndex;
 }
 
 /** The binder of a root session, or undefined when the folder has neither a manifest nor events. */
 export function loadBinderModel(storageDir: string, rootId: string): BinderModel | undefined {
+  const content = loadBinderContent(storageDir, rootId);
+  return content && { ...content, sessions: buildSessionIndex({ rootId, manifest: content.manifest, events: content.events }) };
+}
+
+/** Like `loadBinderModel`, without the session files, which can be large. */
+export function loadBinderContent(storageDir: string, rootId: string): BinderContent | undefined {
   const dir = binderDir(storageDir, rootId);
   const manifest = readManifest(dir);
   if (!manifest && !existsSync(join(dir, "events.jsonl"))) return undefined;
@@ -219,6 +230,5 @@ export function loadBinderModel(storageDir: string, rootId: string): BinderModel
     stepOf,
     artifactCount: events.reduce((n, e) => n + (e.artifacts?.length ?? 0), 0),
     linkedFrom: incomingLinks(listBinders(storageDir), rootId),
-    sessions: buildSessionIndex({ rootId, manifest, events }),
   };
 }

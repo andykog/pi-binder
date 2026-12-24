@@ -1,7 +1,7 @@
 import { matchesKey, ScrollView } from "@earendil-works/pi-tui";
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
 import type { ImageBlock } from "./rows.ts";
-import { printable } from "./style.ts";
+import { printable } from "./keys.ts";
 
 /** Which way a scroll key moved the view; `top` and `bottom` are `g` and `G`. */
 export type ScrollKey = "up" | "down" | "top" | "bottom";

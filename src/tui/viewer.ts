@@ -2,15 +2,15 @@ import { tmpdir } from "node:os";
 import type { Component, KeybindingsManager, MarkdownTheme, TuiMouseEvent, TuiMouseEventResult } from "@earendil-works/pi-tui";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import type { TabId } from "../config.ts";
-import { Actions, realSystem } from "./actions.ts";
-import type { SessionLink, System, TuiControl } from "./actions.ts";
+import { Actions, realSystem } from "../view/actions.ts";
+import type { SessionLink, System, TuiControl } from "../view/actions.ts";
 import { BinderScreen } from "./binder-screen.ts";
 import { ListScreen } from "./list-screen.ts";
 import { markdownRenderer } from "./markdown.ts";
-import { loadBinderModel } from "./model.ts";
+import { loadBinderModel } from "../view/model.ts";
 import type { Back, Hint, Screen, ScreenDeps } from "./screen.ts";
-import { dim, makeClock } from "./style.ts";
-import type { Palette } from "./style.ts";
+import { dim, makeClock } from "../view/style.ts";
+import type { Palette } from "../view/style.ts";
 
 export interface ViewerDeps {
   /** What the viewer needs of Pi's `TUI`: the terminal height, a render request, and stop and start around an editor. */

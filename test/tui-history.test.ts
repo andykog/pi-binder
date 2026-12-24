@@ -3,7 +3,7 @@ import { resetCapabilitiesCache, setCapabilities } from "@earendil-works/pi-tui"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "./helpers.ts";
 import { at, ev, goTo, KEYS, makeViewer, plain, sampleEvents, writeBinder, writeTabBinder } from "./tui-helpers.ts";
-import type { Palette } from "../src/tui/style.ts";
+import type { Palette } from "../src/view/style.ts";
 
 let dir: string;
 let ids: ReturnType<typeof writeTabBinder>["ids"];

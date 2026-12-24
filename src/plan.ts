@@ -1,10 +1,10 @@
-import { statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { deriveCached } from "./derive.ts";
 import type { Derived, PlanStep, StepRun, StepState, UpdateAction } from "./derive.ts";
 import { fromDoc, layoutDoc, normalizeTitle, renumberedText } from "./plan-doc.ts";
 import type { DocLayout, ParsedDoc, Renumbered } from "./plan-doc.ts";
 import { findSessionFile, resolveSession } from "./sessions.ts";
-import { BinderError, binderDir, readEvents } from "./store.ts";
+import { BinderError, TRASH_DIR, binderDir, readEvents } from "./store.ts";
 import type { Author, Binder, BinderEvent } from "./store.ts";
 
 /**
@@ -447,6 +447,14 @@ const isDir = (path: string): boolean => {
   }
 };
 
+const binderIds = (storageDir: string): string[] => {
+  try {
+    return readdirSync(storageDir).filter((name) => name !== TRASH_DIR && isDir(binderDir(storageDir, name)));
+  } catch {
+    return [];
+  }
+};
+
 /** The root session id of the binder that a session id (full or prefix, any session of the binder) names. */
 export function findSourceBinder(query: string, lookup: CopyPlanLookup): string {
   const q = query.trim();
@@ -454,7 +462,10 @@ export function findSourceBinder(query: string, lookup: CopyPlanLookup): string 
   if (!/[\\/]/.test(q) && q !== "." && q !== ".." && isDir(binderDir(lookup.storageDir, q))) return q;
   const found = findSessionFile(q, { sessionsDir: lookup.sessionsDir });
   if (!found.ok) {
-    if (found.error === "ambiguous") throw new BinderError(`session id "${q}" matches several sessions (${found.matches.join(", ")}): use a longer prefix`);
+    // An OpenCode session has no file: the start of its id is found among the binder folders.
+    const ids = found.error === "ambiguous" ? found.matches : binderIds(lookup.storageDir).filter((id) => id.startsWith(q));
+    if (ids.length > 1) throw new BinderError(`session id "${q}" matches several sessions (${ids.join(", ")}): use a longer prefix`);
+    if (ids.length === 1) return ids[0]!;
     throw new BinderError(`unknown session "${q}": no binder and no session file with that id`);
   }
   const session = resolveSession(found.file, { sessionsDir: lookup.sessionsDir });

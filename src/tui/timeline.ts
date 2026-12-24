@@ -5,11 +5,12 @@ import { telemetryItems } from "../session-read.ts";
 import type { TelemetryGroup, TelemetryItem, UserMessage } from "../session-read.ts";
 import type { BinderEvent } from "../store.ts";
 import { titleOf } from "../tools/validate.ts";
+import { ACTIONS, CHANGE_GLYPHS, RECORDS, STATE_COLORS } from "../view/labels.ts";
 import { artifactNode, artifactTrail } from "./artifacts.ts";
-import type { BinderModel } from "./model.ts";
+import type { BinderModel } from "../view/model.ts";
 import type { Body, LinkTarget, Node } from "./rows.ts";
-import { AUTHOR_COLORS, authorName, authorTag, dim, oneLine, severityColor, severityText, toned } from "./style.ts";
-import type { Clock, Palette } from "./style.ts";
+import { AUTHOR_COLORS, authorName, authorTag, dim, oneLine, severityColor, severityText, toned } from "../view/style.ts";
+import type { Clock, Palette } from "../view/style.ts";
 
 /** The Timeline tab: every event is an entry, in file order (the order they were written). */
 
@@ -24,36 +25,6 @@ export interface TimelineEnv {
 const str = (value: unknown): string | undefined => (typeof value === "string" && value.trim() !== "" ? value : undefined);
 const int = (value: unknown): number | undefined => (typeof value === "number" && Number.isInteger(value) ? value : undefined);
 const markdown = (text: unknown): Body | undefined => (str(text) !== undefined ? { markdown: (text as string).trim() } : undefined);
-
-const STATE_COLORS: Record<string, ThemeColor> = {
-  open: "warning",
-  blocked: "error",
-  resolved: "success",
-  cancelled: "dim",
-  replaced: "dim",
-  pass: "success",
-  fail: "error",
-};
-
-export const RECORDS: Record<string, { icon: string; color: ThemeColor; label: string }> = {
-  requirement: { icon: "◆", color: "accent", label: "Requirement" },
-  decision: { icon: "◈", color: "accent", label: "Decision" },
-  note: { icon: "·", color: "muted", label: "Note" },
-  deviation: { icon: "⇄", color: "warning", label: "Deviation" },
-  pr: { icon: "↗", color: "accent", label: "PR" },
-};
-
-export const ACTIONS: Record<string, { verb: string; step: string; icon: string; color: ThemeColor }> = {
-  start: { verb: "Started", step: "started", icon: "●", color: "warning" },
-  resolve: { verb: "Resolved", step: "done", icon: "✓", color: "success" },
-  block: { verb: "Blocked", step: "blocked", icon: "⊘", color: "warning" },
-  cancel: { verb: "Cancelled", step: "cancelled", icon: "✕", color: "dim" },
-  reopen: { verb: "Reopened", step: "reopened", icon: "↺", color: "warning" },
-  reply: { verb: "Reply on", step: "reply", icon: "↩", color: "muted" },
-};
-
-/** The mark of each kind of step change in a plan revision. */
-export const CHANGE_GLYPHS = { added: "+", removed: "−", reset: "↻", description: "~" } as const;
 
 /** `head 9f8e7d6`, with `+` when the tree was dirty, and `head = commit` when it is the commit the item is about. */
 function headText(event: BinderEvent): string | undefined {
