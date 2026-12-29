@@ -53,7 +53,7 @@ Every list has one selected row (`▌`). The footer shows only the keys that wor
 | `l` | the binder list |
 | `R` | read the plan file again (see Editing the plan) |
 | `ctrl+f` / `ctrl+b`, `ctrl+d` / `ctrl+u`, `g` / `G` | page, half page, top / bottom (also Pi's own scroll keybindings) |
-| `Esc` | close Plan edits, clear a filter or search, or close the overlay |
+| `Esc`, `q` | close Plan edits, clear a filter or search, or close the overlay (while you type a search, `q` is a letter); `q` is not in the footer |
 
 When the content is taller than the view, a thick part of the right border (`┃`) shows where you are in it.
 

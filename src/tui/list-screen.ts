@@ -209,7 +209,7 @@ export class ListScreen implements Screen {
     return this.viewport.thumb;
   }
 
-  /** `X` (delete for good) works but is left out of the footer, so it is not pressed by accident. */
+  /** `X` (delete for good) works but is left out of the footer, so it is not pressed by accident. `q` (same as `Esc`) is left out too. */
   hints(): Hint[] {
     if (this.mode === "search") {
       return [
@@ -231,7 +231,8 @@ export class ListScreen implements Screen {
   handleInput(data: string): void {
     if (this.mode === "search") return this.searchKey(data);
     const kb = this.deps.keybindings;
-    if (kb.matches(data, "tui.select.cancel")) {
+    const char = printable(data);
+    if (kb.matches(data, "tui.select.cancel") || char === "q") {
       if (this.query !== "") this.setQuery("");
       else if (this.marked.size > 0) this.unmarkAll();
       else this.deps.nav.back();
@@ -245,7 +246,6 @@ export class ListScreen implements Screen {
     if (kb.matches(data, "tui.select.up")) return this.tree.move(-1);
     if (kb.matches(data, "tui.select.down")) return this.tree.move(1);
     if (this.viewport.handleKey(data, kb)) return;
-    const char = printable(data);
     if (matchesKey(data, "space")) this.toggleMark();
     else if (char === "/") this.mode = "search";
     else if (char === "x") this.remove(false);
