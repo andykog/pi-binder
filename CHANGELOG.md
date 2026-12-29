@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/andykog/pi-binder/compare/v0.1.10...v0.1.11) (2026-12-29)
+
+
+### Features
+
+* **tui:** make q work like Esc in the binder viewer ([#53](https://github.com/andykog/pi-binder/issues/53)) ([cffe05a](https://github.com/andykog/pi-binder/commit/cffe05a22e76a54dbaf268394fafe6f6300de54f))
+
 ## [0.1.10](https://github.com/andykog/pi-binder/compare/v0.1.9...v0.1.10) (2026-12-22)
 
 
