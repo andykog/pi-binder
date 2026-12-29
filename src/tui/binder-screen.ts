@@ -472,7 +472,6 @@ export class BinderScreen implements Screen {
     if (digit !== undefined) return this.switchTab(digit - 1);
     if (matchesKey(data, "left")) return void nav.goBack();
     if (matchesKey(data, "right")) return void nav.goForward();
-    // `q` works like `Esc` but is left out of the footer.
     if (kb.matches(data, "tui.select.cancel") || char === "q") {
       if (this.tab === "plan" && this.plan.back()) return;
       if (this.tab !== "plan" && this.canClear(this.tab)) {

@@ -209,7 +209,7 @@ export class ListScreen implements Screen {
     return this.viewport.thumb;
   }
 
-  /** `X` (delete for good) works but is left out of the footer, so it is not pressed by accident. `q` (same as `Esc`) is left out too. */
+  /** `X` (delete for good) works but is left out of the footer, so it is not pressed by accident. */
   hints(): Hint[] {
     if (this.mode === "search") {
       return [
