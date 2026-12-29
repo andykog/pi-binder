@@ -472,7 +472,7 @@ export class BinderScreen implements Screen {
     if (digit !== undefined) return this.switchTab(digit - 1);
     if (matchesKey(data, "left")) return void nav.goBack();
     if (matchesKey(data, "right")) return void nav.goForward();
-    if (kb.matches(data, "tui.select.cancel")) {
+    if (kb.matches(data, "tui.select.cancel") || char === "q") {
       if (this.tab === "plan" && this.plan.back()) return;
       if (this.tab !== "plan" && this.canClear(this.tab)) {
         this.filters[this.tab] = DEFAULT_FILTERS[this.tab];
@@ -549,7 +549,7 @@ export class BinderScreen implements Screen {
       this.filters[tab] = next;
       this.refilter.add(tab);
     };
-    if (kb.matches(data, "tui.select.cancel") || kb.matches(data, "tui.select.confirm") || char === "f") this.mode = "normal";
+    if (kb.matches(data, "tui.select.cancel") || kb.matches(data, "tui.select.confirm") || char === "f" || char === "q") this.mode = "normal";
     else if (kb.matches(data, "tui.select.up")) this.tree(tab).move(-1);
     else if (kb.matches(data, "tui.select.down")) this.tree(tab).move(1);
     else if (char === "t") set({ ...f, type: cycle([undefined, ...options.type], f.type) });

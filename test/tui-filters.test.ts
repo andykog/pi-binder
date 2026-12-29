@@ -96,6 +96,24 @@ describe("search with /", () => {
     expect(v.done).toHaveBeenCalled();
   });
 
+  it("q works like Esc, but is a letter while typing a search", () => {
+    const v = open();
+    v.press("/", "q");
+    expect(v.text()).toContain('Filter: search "q"');
+    v.press(KEYS.enter, "q");
+    expect(v.text()).not.toContain("Filter:");
+    v.press("f", "q"); // leaves the filter row
+    v.press("l", "/", "q");
+    expect(v.viewer.current).toBe("list");
+    v.press(KEYS.enter, "q"); // clears the list filter
+    expect(v.viewer.current).toBe("list");
+    v.press("q");
+    expect(v.viewer.current).toBe("binder");
+    expect(v.done).not.toHaveBeenCalled();
+    v.press("q");
+    expect(v.done).toHaveBeenCalledTimes(1);
+  });
+
   it("Backspace edits; letters like l and e are typed, not commands; ↑↓ still select", () => {
     const v = open();
     v.press("/", ..."leex", KEYS.backspace, KEYS.backspace);
