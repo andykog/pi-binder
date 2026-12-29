@@ -17,7 +17,7 @@ import type { GroupedRows, LinkTarget, Node } from "./rows.ts";
 import { padLines } from "./screen.ts";
 import type { Back, Hint, Screen, ScreenDeps } from "./screen.ts";
 import { buildSteps } from "./steps.ts";
-import { dim, printable } from "./style.ts";
+import { dim, printable, typedText } from "./style.ts";
 import { buildTimeline } from "./timeline.ts";
 import { Viewport } from "./viewport.ts";
 import type { ScrollKey, Thumb } from "./viewport.ts";
@@ -200,6 +200,11 @@ export class BinderScreen implements Screen {
     return counts[id] === 0;
   }
 
+  /** The search text of the tab on show. */
+  private get query(): string {
+    return this.tab === "plan" ? this.plan.find.query : this.filters[this.tab].query;
+  }
+
   /** Whether `Esc` has a filter or search to clear on a tab: one that is on and is not the tab's default. */
   private canClear(tab: RowTab): boolean {
     return isFiltered(this.filters[tab]) && !sameFilter(this.filters[tab], DEFAULT_FILTERS[tab]);
@@ -221,8 +226,10 @@ export class BinderScreen implements Screen {
     this.barWidth = width;
     const p = this.deps.palette;
     if (this.mode === "search") {
-      const query = this.filters[this.tab as RowTab].query;
-      return ` ${p.fg("muted", "Search:")} ${query === "" ? dim(p, "type to search this tab") : query}${p.fg("accent", "▏")}`;
+      const find = this.tab === "plan" ? this.plan.find : undefined;
+      const query = this.query;
+      const count = find?.active ? dim(p, `  ${find.position ?? "no matches"}`) : "";
+      return ` ${p.fg("muted", "Search:")} ${query === "" ? dim(p, "type to search this tab") : query}${p.fg("accent", "▏")}${count}`;
     }
     if (this.mode === "filter") {
       const f = this.filters[this.tab as RowTab];
@@ -248,6 +255,7 @@ export class BinderScreen implements Screen {
     const view = this.viewport();
     const tree = this.current();
     if (!tree) return padLines(view.render(this.plan.lines(width), width, height), height);
+    if (this.tab === "plan" && this.plan.find.active) return padLines(this.plan.find.render(tree, view, width, height), height);
     const { lines, focus, reveal, top, images } = tree.render(width);
     let shown = view.render(lines, width, height, focus, reveal, top, images);
     // The view followed new rows to the end: a selection left above it moves to the last row on show.
@@ -264,10 +272,11 @@ export class BinderScreen implements Screen {
 
   hints(): Hint[] {
     if (this.mode === "search") {
+      const plan = this.tab === "plan";
       return [
-        { key: "↑↓", label: "move" },
+        { key: "↑↓", label: plan ? "previous / next match" : "move" },
         { key: "Enter", label: "keep" },
-        { key: "Esc", label: "clear" },
+        { key: "Esc", label: plan ? "cancel" : "clear" },
       ];
     }
     if (this.mode === "filter") {
@@ -291,6 +300,8 @@ export class BinderScreen implements Screen {
         hints.push({ key: "e", label: "editor" });
       } else {
         hints.push({ key: "↑↓", label: "move" });
+        const { position } = this.plan.find;
+        if (position !== undefined) hints.push({ key: "n", label: `next (${position})` }, { key: "N", label: "previous" });
         const row = this.plan.tree().info()?.row;
         if (row?.openable) hints.push({ key: "Space", label: row.open ? "collapse" : "open" });
         if (this.plan.hasPlan) {
@@ -329,6 +340,7 @@ export class BinderScreen implements Screen {
       if (this.tab === "steps" && this.deps.actions.hasPendingPlan(rootId)) hints.push({ key: "R", label: "read file" });
     }
     if (this.tab === "plan" && this.plan.mode === "edits") hints.push({ key: "Esc", label: "close" });
+    else if (this.tab === "plan" && this.plan.find.active) hints.push({ key: "Esc", label: "clear search" });
     else if (this.tab !== "plan" && this.canClear(this.tab)) hints.push({ key: "Esc", label: "clear filter" });
     return hints;
   }
@@ -474,6 +486,7 @@ export class BinderScreen implements Screen {
     if (matchesKey(data, "right")) return void nav.goForward();
     if (kb.matches(data, "tui.select.cancel") || char === "q") {
       if (this.tab === "plan" && this.plan.back()) return;
+      if (this.tab === "plan" && this.plan.find.active) return this.plan.find.clear();
       if (this.tab !== "plan" && this.canClear(this.tab)) {
         this.filters[this.tab] = DEFAULT_FILTERS[this.tab];
         this.refilter.add(this.tab);
@@ -494,7 +507,10 @@ export class BinderScreen implements Screen {
     else if (char === "[") tree.sibling(-1);
     else if (char === "]") tree.sibling(1);
     else if (char === "p") tree.parent();
-    else if (char === "/" && this.tab !== "plan") this.mode = "search";
+    else if (char === "/") {
+      this.mode = "search";
+      if (this.tab === "plan") this.plan.find.start(tree, this.viewport());
+    }
     else if (char === "f" && this.tab !== "plan") this.mode = "filter";
     else if (char === "e") this.edit(tree);
     else if (char === "t" && this.tab === "timeline") this.toggleTelemetry();
@@ -513,28 +529,36 @@ export class BinderScreen implements Screen {
     else tree.keepInView(this.viewport().view.top, this.viewport().view.height, scrolled);
   }
 
-  /** Keys while typing a search: letters go into it, `Enter` keeps it, `Esc` clears it. */
+  /**
+   * Keys while typing a search: letters go into it, `Enter` keeps it, `Esc` clears it. In the plan, `↑` and `↓` go to
+   * the previous and next match, and `Esc` also goes back to where the search started.
+   */
   private searchKey(data: string): void {
     const kb = this.deps.keybindings;
-    const tab = this.tab as RowTab;
-    const tree = this.tree(tab);
+    const tab = this.tab;
+    const tree = this.current()!;
+    const find = tab === "plan" ? this.plan.find : undefined;
     const change = (query: string): void => {
+      if (tab === "plan") return this.plan.find.type(query, tree);
       this.filters[tab] = { ...this.filters[tab], query };
       this.refilter.add(tab);
     };
     if (kb.matches(data, "tui.select.cancel")) {
-      change("");
+      if (find) find.cancel(tree, this.viewport());
+      else change("");
       this.mode = "normal";
-    } else if (kb.matches(data, "tui.select.confirm")) this.mode = "normal";
-    else if (kb.matches(data, "tui.select.up")) tree.move(-1);
-    else if (kb.matches(data, "tui.select.down")) tree.move(1);
-    else if (matchesKey(data, "backspace")) change([...this.filters[tab].query].slice(0, -1).join(""));
+    } else if (kb.matches(data, "tui.select.confirm")) {
+      find?.keep();
+      this.mode = "normal";
+    } else if (kb.matches(data, "tui.select.up")) (find ?? tree).move(-1);
+    else if (kb.matches(data, "tui.select.down")) (find ?? tree).move(1);
+    else if (matchesKey(data, "backspace")) change([...this.query].slice(0, -1).join(""));
     else {
       // Letters are the search, so only chords and the page keys scroll.
       const scrolled = this.viewport().handleKey(data, kb, true);
       if (scrolled) return this.followView(tree, scrolled);
-      const char = printable(data);
-      if (char !== undefined) change(this.filters[tab].query + char);
+      const text = typedText(data);
+      if (text !== undefined) change(this.query + text);
     }
   }
 
@@ -626,11 +650,12 @@ export class BinderScreen implements Screen {
     }
   }
 
-  /** The keys of the plan rows that the other tabs don't have: `d` Plan edits, `e` the plan in the editor. True when handled. */
+  /** The keys of the plan rows that the other tabs don't have: `d` Plan edits, `e` the plan in the editor, `n` / `N` next and previous match. True when handled. */
   private planKey(char: string | undefined): boolean {
     if (char === "d") {
       if (this.plan.showEdits()) this.viewport().scroll.scrollToStart();
     } else if (char === "e") this.editPlan();
+    else if ((char === "n" || char === "N") && this.plan.find.active) this.plan.find.move(char === "n" ? 1 : -1);
     else return false;
     return true;
   }

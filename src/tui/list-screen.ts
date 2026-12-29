@@ -8,7 +8,7 @@ import type { Node } from "./rows.ts";
 import { padLines } from "./screen.ts";
 import type { Hint, Screen, ScreenDeps } from "./screen.ts";
 import { statusSlots } from "./status.ts";
-import { dim, oneLine, printable } from "./style.ts";
+import { dim, oneLine, printable, typedText } from "./style.ts";
 import { Viewport } from "./viewport.ts";
 import type { Thumb } from "./viewport.ts";
 
@@ -268,8 +268,8 @@ export class ListScreen implements Screen {
     else if (matchesKey(data, "backspace")) this.setQuery([...this.query].slice(0, -1).join(""));
     // Letters filter, so only chords and the page keys scroll here.
     else if (!this.viewport.handleKey(data, kb, true)) {
-      const char = printable(data);
-      if (char !== undefined) this.setQuery(this.query + char);
+      const text = typedText(data);
+      if (text !== undefined) this.setQuery(this.query + text);
     }
   }
 

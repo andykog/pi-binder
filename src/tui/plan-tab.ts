@@ -4,6 +4,7 @@ import type { PlanRevision, StepChange } from "../derive.ts";
 import { toDoc } from "../plan-doc.ts";
 import { planTitle } from "../tools/format.ts";
 import type { BinderModel } from "./model.ts";
+import { PlanFind } from "./plan-find.ts";
 import { RowTree } from "./rows.ts";
 import type { Node } from "./rows.ts";
 import type { ScreenDeps } from "./screen.ts";
@@ -43,12 +44,15 @@ export class PlanTab {
   private stale = true;
   /** Rows that were shown before: a new row starts open, one the user collapsed stays collapsed. */
   private readonly known = new Set<string>();
+  /** `/`: the search in the plan (not in Plan edits). */
+  readonly find: PlanFind;
 
   constructor(
     private readonly deps: ScreenDeps,
     private model: BinderModel,
   ) {
     this.rows = new RowTree({ palette: deps.palette, markdown: (t, w) => deps.markdown(t, w), bodyLimit: Number.POSITIVE_INFINITY, rail: false });
+    this.find = new PlanFind(deps.palette);
   }
 
   setModel(model: BinderModel): void {
