@@ -146,8 +146,21 @@ describe("search with /", () => {
     expect(v.text()).not.toContain("test-output.txt");
     v.press("3");
     expect(v.text()).toContain('search "session"'); // kept per tab
-    v.press("2", "/");
-    expect(bar(v)).toContain("[Plan]"); // the Plan tab has no rows to search
+  });
+
+  it("a paste goes into the search box as one line, on every tab and in the binder list; outside of a search it does nothing", () => {
+    const paste = (text: string) => `\x1b[200~${text}\x1b[201~`;
+    const v = open();
+    v.press(paste("q"));
+    expect(v.done).not.toHaveBeenCalled();
+    v.press("/", "a", paste(" lock\r\n  \x1b[1mfile\x1b[0m\n"));
+    expect(bar(v)).toContain("Search: a lock file▏");
+    expect(v.text()).toContain("Why not a lock file?");
+    v.press(KEYS.escape, "2", "/", paste("copy steps"));
+    v.render();
+    expect(bar(v)).toContain("Search: copy steps▏  1/1");
+    v.press(KEYS.escape, "l", "/", paste("feat/binder"), paste("\n"));
+    expect(v.text()).toContain("Filter: feat/binder▏");
   });
 
   it("the binder list is searched with /", () => {

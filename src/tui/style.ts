@@ -1,5 +1,5 @@
 import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
-import { decodeKittyPrintable } from "@earendil-works/pi-tui";
+import { decodeKittyPrintable, stripTerminalSequences } from "@earendil-works/pi-tui";
 import type { BinderEvent } from "../store.ts";
 
 /** What the viewer uses of Pi's `Theme`. Tests pass a stub. */
@@ -18,6 +18,15 @@ export function printable(data: string): string | undefined {
   if (chars.length !== 1) return undefined;
   const code = data.codePointAt(0)!;
   return code >= 32 && code !== 127 ? data : undefined;
+}
+
+/** What an input adds to a search box: the character of a key press, or a paste (Pi sends it whole) as one line. */
+export function typedText(data: string): string | undefined {
+  const paste = /^\x1b\[200~([\s\S]*)\x1b\[201~$/.exec(data)?.[1];
+  if (paste === undefined) return printable(data);
+  // The line end of a copied line is not a part of the search.
+  const text = stripTerminalSequences(paste).replace(/^[\r\n]+|[\r\n]+$/g, "").replace(/\s+/g, " ").replace(/[\x00-\x1f\x7f]/g, "");
+  return text === "" ? undefined : text;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

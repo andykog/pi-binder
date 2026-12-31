@@ -475,9 +475,10 @@ export class RowTree {
   }
 
   private setOpen(key: string, open: boolean): void {
+    // Also when it collapses: its row can be above the view.
+    this.revealPending = true;
     if (open) {
       this.open.add(key);
-      this.revealPending = true;
       this.blockPending = true;
     } else {
       this.open.delete(key);

@@ -45,7 +45,8 @@ Every list has one selected row (`▌`). The footer shows only the keys that wor
 | `p` | the parent item of a row inside an open item |
 | `Space` / `Enter` | open or collapse; `Enter` also follows a link or shows all lines |
 | `←` `→` | back / forward after following a link |
-| `/` | search the tab's text |
+| `/` | search the tab's text: only the rows with every word stay. On the Plan tab it marks the phrase in the text instead (see below) |
+| `n` `N` | next / previous match on the Plan tab |
 | `f` | filter mode: `t` type, `a` author, `s` state, `c` clear, `Esc` done |
 | `e` | open in the editor (see below) |
 | `o` `r` `y` | open a file with the OS opener, reveal it in the file manager, copy its path (`r` in Plan edits: reset the plan to that revision) |
@@ -54,6 +55,8 @@ Every list has one selected row (`▌`). The footer shows only the keys that wor
 | `R` | read the plan file again (see Editing the plan) |
 | `ctrl+f` / `ctrl+b`, `ctrl+d` / `ctrl+u`, `g` / `G` | page, half page, top / bottom (also Pi's own scroll keybindings) |
 | `Esc`, `q` | close Plan edits, clear a filter or search, or close the overlay (while you type a search, `q` is a letter); `q` is not in the footer |
+
+**Searching the plan.** `/` on the Plan tab marks every match and goes to the first one from where you are. The bar shows its number and the total (`2/7`). Case is ignored, and a phrase is found when it wraps to the next line. A collapsed step with a match opens. `↑` / `↓` go to the previous / next match while you type. `Enter` keeps the marks: then `n` / `N` move between the matches, and `Esc` removes the marks. `Esc` while you type goes back to where you were. Plan edits has no search.
 
 When the content is taller than the view, a thick part of the right border (`┃`) shows where you are in it.
 
