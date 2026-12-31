@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/andykog/pi-binder/compare/v0.1.11...v0.1.12) (2026-12-31)
+
+
+### Features
+
+* **tui:** search inside the plan with / ([#55](https://github.com/andykog/pi-binder/issues/55)) ([af2f024](https://github.com/andykog/pi-binder/commit/af2f024877b63f4609a7c6babc0a8a70d58678ca))
+
 ## [0.1.11](https://github.com/andykog/pi-binder/compare/v0.1.10...v0.1.11) (2026-12-29)
 
 
